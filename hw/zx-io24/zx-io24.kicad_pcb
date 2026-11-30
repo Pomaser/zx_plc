@@ -95,7 +95,7 @@
 		(tags "resistor")
 		(property "Reference" "R207"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "08b56570-140d-4276-9529-9e5b2a5f0b06")
 			(effects
 				(font
@@ -242,7 +242,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D100"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "82745e4e-265c-4240-9827-d9a499254178")
 			(effects
 				(font
@@ -518,7 +518,7 @@
 		(descr "SOIC, 16 Pin (https://toshiba.semicon-storage.com/info/docget.jsp?did=12858&prodName=TLP291-4)")
 		(tags "SOIC SO")
 		(property "Reference" "U10"
-			(at 0 -6.1 90)
+			(at -5.39325 -2.5 0)
 			(layer "F.SilkS")
 			(uuid "73606500-9ab2-40d4-8c7a-8e2216dc9b65")
 			(effects
@@ -940,7 +940,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D307"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "9981e160-8216-42e0-8785-dc131a0f0c40")
 			(effects
 				(font
@@ -1217,7 +1217,7 @@
 		(tags "resistor")
 		(property "Reference" "R301"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "1caf3f1f-7360-4d38-b080-fca271825fa6")
 			(effects
 				(font
@@ -1364,7 +1364,7 @@
 		(tags "resistor")
 		(property "Reference" "R304"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "166e22dc-3245-437a-b74c-eab7398e1b8d")
 			(effects
 				(font
@@ -1510,7 +1510,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor")
 		(property "Reference" "C3"
-			(at 0 -1.68 0)
+			(at 0 -2.07325 0)
 			(layer "F.SilkS")
 			(uuid "33c49097-3f64-47e2-8c92-b6fde749ddce")
 			(effects
@@ -1658,7 +1658,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D114"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "36a6e8a2-bc1d-4d84-b3e2-1229d9ba0cd4")
 			(effects
 				(font
@@ -1935,7 +1935,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D312"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "261b865f-c020-4a3e-852f-4ac1177697ac")
 			(effects
 				(font
@@ -2212,7 +2212,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D313"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "1a9501c8-d72f-4435-83f5-a453b833dc07")
 			(effects
 				(font
@@ -2488,7 +2488,7 @@
 		(descr "SOIC, 16 Pin (JEDEC MS-012, variation AC, https://www.jedec.org/document_search?search_api_views_fulltext=MS-012, https://www.analog.com/media/en/package-pcb-resources/package/pkg_pdf/soic_narrow-r/r_16.pdf)")
 		(tags "SOIC SO 16-pin-NSOP R-16 R-16-S D0016A M2B SO16 SOT109-1 751B SOIC_N narrow")
 		(property "Reference" "U7"
-			(at 0 -5.9 0)
+			(at 0 -6.29325 0)
 			(layer "F.SilkS")
 			(uuid "761f0d0a-d2dc-4f73-969f-3889533eff6a")
 			(effects
@@ -2910,7 +2910,7 @@
 		(tags "resistor")
 		(property "Reference" "R320"
 			(at 0 -1.43 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "7a47589a-8c41-4d0b-a434-ea5fc9e4f300")
 			(effects
 				(font
@@ -3056,7 +3056,7 @@
 		(descr "SOIC, 20 Pin (JEDEC MS-013AC, https://www.analog.com/media/en/package-pcb-resources/package/233848rw_20.pdf)")
 		(tags "SOIC SO")
 		(property "Reference" "U5"
-			(at 0 -7.35 0)
+			(at 0 -7.74325 0)
 			(layer "F.SilkS")
 			(uuid "d3d70381-fadd-4220-83d0-0ba02506e15e")
 			(effects
@@ -3509,7 +3509,7 @@
 		(descr "Capacitor SMD 1210 (3225 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C34"
-			(at 0 -2.3 0)
+			(at -4.122381 0 0)
 			(layer "F.SilkS")
 			(uuid "5d7b9ac4-1446-4792-a469-34b15c8e604a")
 			(effects
@@ -3657,7 +3657,7 @@
 		(tags "LED")
 		(property "Reference" "D204"
 			(at 0 -1.65 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "f7be5e15-ee9c-4181-ace3-162edc8aa462")
 			(effects
 				(font
@@ -3853,7 +3853,7 @@
 		(tags "resistor")
 		(property "Reference" "R201"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "bccd1d16-eb32-4dca-b745-777a6fe6d6bd")
 			(effects
 				(font
@@ -4000,7 +4000,7 @@
 		(tags "LED")
 		(property "Reference" "D214"
 			(at 0 -1.65 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "1e1ab9af-a96a-412d-ae7a-20cae0934ccf")
 			(effects
 				(font
@@ -4196,7 +4196,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D106"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "ba430222-8884-4af0-bd7a-e419a6366161")
 			(effects
 				(font
@@ -4472,7 +4472,7 @@
 		(descr "LED SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "LED")
 		(property "Reference" "D410"
-			(at 0 -1.65 0)
+			(at 0 -2.04325 0)
 			(layer "F.SilkS")
 			(uuid "4f92c934-44ad-47ff-bf56-2f3835056f59")
 			(effects
@@ -4668,7 +4668,7 @@
 		(descr "SOIC, 14 Pin (JEDEC MS-012AB, https://www.analog.com/media/en/package-pcb-resources/package/pkg_pdf/soic_narrow-r/r_14.pdf)")
 		(tags "SOIC SO")
 		(property "Reference" "U4"
-			(at 0 -5.28 0)
+			(at 0 -5.67325 0)
 			(layer "F.SilkS")
 			(uuid "33184587-14be-4a9f-bdbb-cdd1e40e8e3c")
 			(effects
@@ -5074,7 +5074,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D102"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "e24ba7cb-0168-4033-bbb6-9e59271139ce")
 			(effects
 				(font
@@ -5351,7 +5351,7 @@
 		(tags "LED")
 		(property "Reference" "D211"
 			(at 0 -1.65 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "a75648b3-9478-40bd-911d-a6eeb9af66ac")
 			(effects
 				(font
@@ -5546,7 +5546,7 @@
 		(descr "SMD Solder 3-pad Jumper, 1x1.5mm rounded Pads, 0.3mm gap, pads 1-2 bridged with 1 copper strip")
 		(tags "net tie solder jumper bridged")
 		(property "Reference" "JP1"
-			(at 0 -1.8 0)
+			(at 0 -2.34325 0)
 			(layer "F.SilkS")
 			(uuid "65223f2e-95e2-4237-9996-15709d183618")
 			(effects
@@ -5859,7 +5859,7 @@
 		(descr "Fuse SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf)")
 		(tags "fuse")
 		(property "Reference" "F2"
-			(at 0 -1.83 0)
+			(at -1.5 -2.22325 0)
 			(layer "F.SilkS")
 			(uuid "d0e09fe8-b953-4804-a12d-7e1e70cd4df2")
 			(effects
@@ -6007,7 +6007,7 @@
 		(tags "capacitor")
 		(property "Reference" "C109"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "b7460ef4-bc25-4286-8db6-5d9dec1e7d68")
 			(effects
 				(font
@@ -6153,7 +6153,7 @@
 		(descr "Capacitor SMD 1210 (3225 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C31"
-			(at 0 -2.3 0)
+			(at -4.122381 0 0)
 			(layer "F.SilkS")
 			(uuid "d5a21de7-1e59-40cf-a1ef-3bf617c4dcb9")
 			(effects
@@ -6301,7 +6301,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D300"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "9ce571bd-50d8-4880-8574-df7bc57c60bf")
 			(effects
 				(font
@@ -6577,7 +6577,7 @@
 		(descr "SOIC, 14 Pin (JEDEC MS-012AB, https://www.analog.com/media/en/package-pcb-resources/package/pkg_pdf/soic_narrow-r/r_14.pdf)")
 		(tags "SOIC SO")
 		(property "Reference" "U3"
-			(at 0 -5.28 0)
+			(at 0 -5.67325 0)
 			(layer "F.SilkS")
 			(uuid "cc965854-ab87-4e4d-a1bb-617597ec140a")
 			(effects
@@ -6982,7 +6982,7 @@
 		(descr "SOIC, 16 Pin (https://toshiba.semicon-storage.com/info/docget.jsp?did=12858&prodName=TLP291-4)")
 		(tags "SOIC SO")
 		(property "Reference" "U15"
-			(at 0 -6.1 270)
+			(at 0 -7.24619 0)
 			(layer "F.SilkS")
 			(uuid "d7c20d52-abb5-4f83-ab50-f6ef1a015765")
 			(effects
@@ -7404,7 +7404,7 @@
 		(tags "LED")
 		(property "Reference" "D203"
 			(at 0 -1.65 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "f6c975dc-f764-43cc-aaf3-1e59fd04dd23")
 			(effects
 				(font
@@ -7599,7 +7599,7 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C10"
-			(at 0 -1.43 0)
+			(at 0 1.82325 0)
 			(layer "F.SilkS")
 			(uuid "04722487-8200-4459-9877-4c87776b8209")
 			(effects
@@ -7747,7 +7747,7 @@
 		(tags "LED")
 		(property "Reference" "D402"
 			(at 0 -1.65 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "ad80e089-6659-48d6-af45-4fcfa3412e13")
 			(effects
 				(font
@@ -7943,7 +7943,7 @@
 		(tags "resistor")
 		(property "Reference" "R214"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "563ac120-52ca-4ee0-b79a-0ed19e7f20a3")
 			(effects
 				(font
@@ -8089,7 +8089,7 @@
 		(descr "Mounting Hole 3.2mm, M3, no annular, generated by kicad-footprint-generator mountinghole.py")
 		(tags "mountinghole M3")
 		(property "Reference" "H3"
-			(at 0 -4.15 0)
+			(at 0.001264 -4.545776 0)
 			(layer "F.SilkS")
 			(uuid "1d362ab7-fc49-45de-970a-cc573e0f2ad5")
 			(effects
@@ -8197,7 +8197,7 @@
 		(tags "resistor")
 		(property "Reference" "R113"
 			(at 0 -1.83 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "d3312742-d8cd-4450-96e7-fefc0bafc5f4")
 			(effects
 				(font
@@ -8343,7 +8343,7 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C11"
-			(at 0 -1.43 0)
+			(at 0 1.82325 0)
 			(layer "F.SilkS")
 			(uuid "4a6a49de-5865-4506-9303-d6236a6beff2")
 			(effects
@@ -8491,7 +8491,7 @@
 		(tags "resistor")
 		(property "Reference" "R108"
 			(at 0 -1.83 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "db604cca-cf55-44c8-89dd-8b835c582f81")
 			(effects
 				(font
@@ -8638,7 +8638,7 @@
 		(tags "LED")
 		(property "Reference" "D202"
 			(at 0 -1.65 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "6b9e82a5-16b3-4b86-a92e-4e846ab33c65")
 			(effects
 				(font
@@ -8834,7 +8834,7 @@
 		(tags "LED")
 		(property "Reference" "D215"
 			(at 0 -1.65 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "0682aef2-0cc8-4048-b247-f9f70fff6c29")
 			(effects
 				(font
@@ -9030,7 +9030,7 @@
 		(tags "capacitor")
 		(property "Reference" "C102"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "51c9e9fb-78f1-49f0-9696-924b8a9de5d4")
 			(effects
 				(font
@@ -9177,7 +9177,7 @@
 		(tags "THT Terminal Block Phoenix PTSM-0,5-8-2.5-H-THR pitch 2.5mm size 22.2x10mm drill 1.2mm pad 3mm")
 		(property "Reference" "X2"
 			(at 8.75 -8.32 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "cccdbaca-e0c9-445e-9166-bf6ac1e8fff6")
 			(effects
 				(font
@@ -9533,12 +9533,12 @@
 		(descr "ZX Spectrum expansion bus socket, 0.1\" card-edge receptacle 2x28 with key at 5, solder tails straddling a 1.6 mm board (upper row on F.Cu, lower row on B.Cu). Check the tail length / pitch of the chosen part.")
 		(tags "ZX-IO24")
 		(property "Reference" "J1"
-			(at 7.5 3 0)
-			(layer "F.SilkS")
+			(at 9.97625 -2.5 90)
+			(layer "F.Fab")
 			(uuid "ea307733-4219-4a5f-81e8-869a6fc084b7")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -9662,7 +9662,7 @@
 			(uuid "8d7d3206-8b33-42e4-b03e-b84c479fbafd")
 		)
 		(fp_text user "28"
-			(at -68.58 7.5 0)
+			(at -70.98 3.25 0)
 			(layer "F.SilkS")
 			(uuid "b4b4e642-5c18-4ab0-8815-cdecbbe2bbf0")
 			(effects
@@ -9673,7 +9673,7 @@
 			)
 		)
 		(fp_text user "1"
-			(at 0 7.5 0)
+			(at 2.2 3.25 0)
 			(layer "F.SilkS")
 			(uuid "08b26b41-16f7-4a9f-8877-dc9caabadb13")
 			(effects
@@ -10092,12 +10092,12 @@
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R340"
-			(at 0 -1.43 0)
+			(at -0.5 -1.70625 0)
 			(layer "F.SilkS")
 			(uuid "7c8446a8-cf76-467d-b607-6f7e93b55a90")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -10240,7 +10240,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D310"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "1379657d-23c3-44fc-8a37-ba34bb6e6852")
 			(effects
 				(font
@@ -10517,7 +10517,7 @@
 		(tags "resistor")
 		(property "Reference" "R211"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "d758cf23-ac27-427d-be66-cf642e7eb4fb")
 			(effects
 				(font
@@ -10664,7 +10664,7 @@
 		(tags "LED")
 		(property "Reference" "D208"
 			(at 0 -1.65 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "4cd21c1c-ac42-4e98-a981-7a0556ddd630")
 			(effects
 				(font
@@ -10860,7 +10860,7 @@
 		(tags "LED")
 		(property "Reference" "D405"
 			(at 0 -1.65 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "ef2c7ba1-9717-447a-9d8d-d432a5852b92")
 			(effects
 				(font
@@ -11056,7 +11056,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D308"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "131d9a63-e6a4-4d56-9005-74ac281884cf")
 			(effects
 				(font
@@ -11332,7 +11332,7 @@
 		(descr "HSOP 11.0x15.9mm Pitch 0.65mm Slug Down Thermal Vias (PowerSO-36) [JEDEC MO-166] (http://www.st.com/resource/en/datasheet/vn808cm-32-e.pdf, http://www.st.com/resource/en/application_note/cd00003801.pdf)")
 		(tags "HSOP 11.0 x 15.9mm Pitch 0.65mm")
 		(property "Reference" "U16"
-			(at 0 -9 0)
+			(at 0 -9.39325 0)
 			(layer "F.SilkS")
 			(uuid "8b4c2c3c-6a1b-4081-a93f-bff3a6d862ec")
 			(effects
@@ -12056,7 +12056,7 @@
 		(tags "resistor")
 		(property "Reference" "R325"
 			(at 0 -1.43 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "a87909f1-6c33-44be-8982-6b7149258aa9")
 			(effects
 				(font
@@ -12202,7 +12202,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor")
 		(property "Reference" "C33"
-			(at 0 -1.68 0)
+			(at 2 2.07325 0)
 			(layer "F.SilkS")
 			(uuid "daeebb64-0cf6-4acb-89da-e489445791e7")
 			(effects
@@ -12350,7 +12350,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D311"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "78710140-04ff-4f68-a211-3c31c2d31502")
 			(effects
 				(font
@@ -12627,7 +12627,7 @@
 		(tags "capacitor")
 		(property "Reference" "C101"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "f0932ea2-0dcc-4939-ac8d-fabed8344dc4")
 			(effects
 				(font
@@ -12773,7 +12773,7 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C17"
-			(at 0 -1.43 0)
+			(at 0 -1.82325 0)
 			(layer "F.SilkS")
 			(uuid "1ae8715d-13a7-47c2-ba35-72fbf90bc6cc")
 			(effects
@@ -12920,7 +12920,7 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C18"
-			(at 0 -1.43 0)
+			(at 0 1.82325 0)
 			(layer "F.SilkS")
 			(uuid "00bbcde6-da31-4f7d-8966-8bc9b4e31c16")
 			(effects
@@ -13068,7 +13068,7 @@
 		(tags "THT Terminal Block Phoenix PTSM-0,5-8-2.5-H-THR pitch 2.5mm size 22.2x10mm drill 1.2mm pad 3mm")
 		(property "Reference" "X1"
 			(at 8.75 -8.32 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "5d04f2dc-75ce-4ad2-b0e1-c3e56c1921c8")
 			(effects
 				(font
@@ -13424,7 +13424,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor")
 		(property "Reference" "C30"
-			(at 0 -1.68 90)
+			(at 2.79325 0 0)
 			(layer "F.SilkS")
 			(uuid "fc2a60f8-67ba-46c6-9978-8b07600b6d81")
 			(effects
@@ -13572,7 +13572,7 @@
 		(tags "LED")
 		(property "Reference" "D201"
 			(at 0 -1.65 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "8b86e50c-a915-4659-a57b-9291878e0696")
 			(effects
 				(font
@@ -13768,7 +13768,7 @@
 		(tags "resistor")
 		(property "Reference" "R324"
 			(at 0 -1.43 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "52ea88c3-2716-423a-9a38-f77e1460f26a")
 			(effects
 				(font
@@ -13915,7 +13915,7 @@
 		(tags "LED")
 		(property "Reference" "D206"
 			(at 0 -1.65 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "a5b6786f-549a-4f95-8532-b83f4a989b87")
 			(effects
 				(font
@@ -14111,7 +14111,7 @@
 		(tags "capacitor")
 		(property "Reference" "C115"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "7a8ad724-e974-4718-a884-5cd918a00b66")
 			(effects
 				(font
@@ -14257,7 +14257,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor")
 		(property "Reference" "C1"
-			(at 0 -1.68 0)
+			(at 0 -2.07325 0)
 			(layer "F.SilkS")
 			(uuid "f59c4373-a329-459c-a0ad-10c37ca72762")
 			(effects
@@ -14405,7 +14405,7 @@
 		(tags "LED")
 		(property "Reference" "D406"
 			(at 0 -1.65 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "4a3f1202-f8be-4e7b-9168-48538d4790e9")
 			(effects
 				(font
@@ -14601,7 +14601,7 @@
 		(tags "resistor")
 		(property "Reference" "R106"
 			(at 0 -1.83 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "788d976e-74b1-4234-9fb9-638784a80ad0")
 			(effects
 				(font
@@ -14748,7 +14748,7 @@
 		(tags "resistor")
 		(property "Reference" "R210"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "deb3a206-14bc-47f4-9f05-c8be97628971")
 			(effects
 				(font
@@ -14895,7 +14895,7 @@
 		(tags "resistor")
 		(property "Reference" "R327"
 			(at 0 -1.43 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "0b21fe47-4c99-417e-944a-5fad87403c85")
 			(effects
 				(font
@@ -15042,7 +15042,7 @@
 		(tags "capacitor")
 		(property "Reference" "C113"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "a29cc298-4f9f-4c30-9569-067a417813df")
 			(effects
 				(font
@@ -15189,7 +15189,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D110"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "8c52bbe8-22ab-4ead-a5de-f681effa7ecb")
 			(effects
 				(font
@@ -15466,7 +15466,7 @@
 		(tags "capacitor")
 		(property "Reference" "C105"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "878d0a81-1958-47a7-b2dc-182de799424c")
 			(effects
 				(font
@@ -15613,7 +15613,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D104"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "b3c2ecf7-4296-4aef-a24d-302070f4be6f")
 			(effects
 				(font
@@ -15890,7 +15890,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D101"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "cacdb6f5-db63-48ce-9183-5348457c9062")
 			(effects
 				(font
@@ -16166,7 +16166,7 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C12"
-			(at 0 -1.43 0)
+			(at 0 1.82325 0)
 			(layer "F.SilkS")
 			(uuid "b5029d74-ce20-4090-9c39-fc1447029f53")
 			(effects
@@ -16314,7 +16314,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D314"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "f801620a-c547-4949-a202-818d54f5688c")
 			(effects
 				(font
@@ -16591,7 +16591,7 @@
 		(tags "LED")
 		(property "Reference" "D210"
 			(at 0 -1.65 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "e8b7533d-9805-4c40-baaf-635889ee69c4")
 			(effects
 				(font
@@ -16787,7 +16787,7 @@
 		(tags "THT Terminal Block Phoenix PTSM-0,5-4-2.5-H-THR pitch 2.5mm size 12.2x10mm drill 1.2mm pad 3mm")
 		(property "Reference" "X4"
 			(at 3.75 -8.32 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "e9d1f592-a2e6-40b8-940a-acb039f033b2")
 			(effects
 				(font
@@ -17072,7 +17072,7 @@
 		(tags "resistor")
 		(property "Reference" "R322"
 			(at 0 -1.43 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "f951a014-dfce-4a05-800d-e0aadc243969")
 			(effects
 				(font
@@ -17218,7 +17218,7 @@
 		(descr "Tantalum Capacitor SMD Kemet-B (3528-21 Metric), IPC-7352 nominal, (Body size from: http://www.kemet.com/Lists/ProductCatalog/Attachments/253/KEM_TC101_STD.pdf)")
 		(tags "capacitor tantalum")
 		(property "Reference" "C2"
-			(at 0 -2.35 0)
+			(at 0 2.74325 0)
 			(layer "F.SilkS")
 			(uuid "53f85ba2-be62-4804-98ff-9dc3b8e9b785")
 			(effects
@@ -17415,7 +17415,7 @@
 		(tags "resistor")
 		(property "Reference" "R101"
 			(at 0 -1.83 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "13184643-9729-4671-ab84-7f40f76249e0")
 			(effects
 				(font
@@ -17561,7 +17561,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor")
 		(property "Reference" "C32"
-			(at 0 -1.68 0)
+			(at -3.522381 0 0)
 			(layer "F.SilkS")
 			(uuid "45964062-57a4-4358-b383-609ae4216f9b")
 			(effects
@@ -17708,7 +17708,7 @@
 		(descr "LED SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "LED")
 		(property "Reference" "D411"
-			(at 0 -1.65 0)
+			(at 0 -2.04325 0)
 			(layer "F.SilkS")
 			(uuid "76fba312-4289-4087-b75d-0b8ecd47c88c")
 			(effects
@@ -17905,7 +17905,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D301"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "c9b6fc42-93c0-4baf-8c02-9bbca7003a59")
 			(effects
 				(font
@@ -18182,7 +18182,7 @@
 		(tags "capacitor")
 		(property "Reference" "C111"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "66b5e63a-c2d8-4660-9b86-f0d9d0e05fcb")
 			(effects
 				(font
@@ -18329,7 +18329,7 @@
 		(tags "resistor")
 		(property "Reference" "R305"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "2831c79d-3917-42b4-a672-4be1ff07dfc1")
 			(effects
 				(font
@@ -18476,7 +18476,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D304"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "43f1e1fa-ec58-4ced-bea1-095a217f2cdb")
 			(effects
 				(font
@@ -18753,7 +18753,7 @@
 		(tags "resistor")
 		(property "Reference" "R215"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "4fb5cc1c-ad14-482a-baa1-8350b8d3f6a2")
 			(effects
 				(font
@@ -18899,12 +18899,12 @@
 		(descr "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R342"
-			(at 0 -1.83 0)
-			(layer "F.SilkS")
+			(at 6.25625 0 90)
+			(layer "F.Fab")
 			(uuid "3e6f6dd5-b756-47ca-9d18-f7036861e0cc")
 			(effects
 				(font
-					(size 1 1)
+					(size 0.8 0.8)
 					(thickness 0.15)
 				)
 			)
@@ -19047,7 +19047,7 @@
 		(tags "resistor")
 		(property "Reference" "R321"
 			(at 0 -1.43 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "bec7d612-a785-441b-81a1-349ab2793658")
 			(effects
 				(font
@@ -19194,7 +19194,7 @@
 		(tags "capacitor")
 		(property "Reference" "C110"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "aa5f1c84-cb08-41a8-9bb4-91c261cfd950")
 			(effects
 				(font
@@ -19341,7 +19341,7 @@
 		(tags "resistor")
 		(property "Reference" "R102"
 			(at 0 -1.83 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "b2648916-9576-4223-a286-29c94aaa98ed")
 			(effects
 				(font
@@ -19488,7 +19488,7 @@
 		(tags "capacitor")
 		(property "Reference" "C108"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "ecad3bd4-19e2-4e0b-b9ce-541198812fea")
 			(effects
 				(font
@@ -19635,7 +19635,7 @@
 		(tags "resistor")
 		(property "Reference" "R105"
 			(at 0 -1.83 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "63bfc0b2-a51a-4007-a05a-66829acc8dbd")
 			(effects
 				(font
@@ -19782,7 +19782,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D315"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "4b41f05c-c0a0-40d0-815c-fbcd6e250468")
 			(effects
 				(font
@@ -20059,7 +20059,7 @@
 		(tags "LED")
 		(property "Reference" "D212"
 			(at 0 -1.65 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "f2994507-6b1c-468b-9065-3d7df25ae5c6")
 			(effects
 				(font
@@ -20255,7 +20255,7 @@
 		(tags "resistor")
 		(property "Reference" "R303"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "e461da57-fd5e-48b4-b03a-33e6505b56c2")
 			(effects
 				(font
@@ -20401,7 +20401,7 @@
 		(descr "Fuse SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf)")
 		(tags "fuse")
 		(property "Reference" "F1"
-			(at 0 -1.83 0)
+			(at -3.554762 0 0)
 			(layer "F.SilkS")
 			(uuid "f60ee323-8651-4462-aea3-0b81e16d614e")
 			(effects
@@ -20549,7 +20549,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D306"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "6bc20778-2915-40cd-8943-5bfbbc1d3ad9")
 			(effects
 				(font
@@ -20825,7 +20825,7 @@
 		(descr "SOIC, 14 Pin (JEDEC MS-012AB, https://www.analog.com/media/en/package-pcb-resources/package/pkg_pdf/soic_narrow-r/r_14.pdf)")
 		(tags "SOIC SO")
 		(property "Reference" "U2"
-			(at 0 -5.28 0)
+			(at 0 -5.67325 0)
 			(layer "F.SilkS")
 			(uuid "b7c40373-a32d-48b5-8eae-1cdf6bf9195d")
 			(effects
@@ -21231,7 +21231,7 @@
 		(tags "resistor")
 		(property "Reference" "R107"
 			(at 0 -1.83 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "9500b763-84f4-4723-b3c5-d8a78569aff7")
 			(effects
 				(font
@@ -21378,7 +21378,7 @@
 		(tags "capacitor")
 		(property "Reference" "C100"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "ef8abba8-31c5-411d-bbac-5ad74f43f610")
 			(effects
 				(font
@@ -21524,7 +21524,7 @@
 		(descr "SOIC, 16 Pin (https://toshiba.semicon-storage.com/info/docget.jsp?did=12858&prodName=TLP291-4)")
 		(tags "SOIC SO")
 		(property "Reference" "U11"
-			(at 0 -6.1 90)
+			(at 0 -7.746191 0)
 			(layer "F.SilkS")
 			(uuid "67c73958-9a64-4c29-bc7e-b6eaa53e9295")
 			(effects
@@ -21946,7 +21946,7 @@
 		(tags "resistor")
 		(property "Reference" "R111"
 			(at 0 -1.83 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "987d585a-91a3-4ed6-9bf2-00ac4d783ac9")
 			(effects
 				(font
@@ -22093,7 +22093,7 @@
 		(tags "resistor")
 		(property "Reference" "R302"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "34930d59-8ebf-4159-9e9e-d4de062ce305")
 			(effects
 				(font
@@ -22240,7 +22240,7 @@
 		(tags "resistor")
 		(property "Reference" "R313"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "9fcd7851-93be-4e9a-91a9-8566c7d5eb15")
 			(effects
 				(font
@@ -22387,7 +22387,7 @@
 		(tags "resistor")
 		(property "Reference" "R209"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "bae5425a-b07e-4a22-8469-1bfd6bd5fd1e")
 			(effects
 				(font
@@ -22534,7 +22534,7 @@
 		(tags "LED")
 		(property "Reference" "D407"
 			(at 0 -1.65 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "418b90af-075e-42c5-9b6d-4c9c49abb629")
 			(effects
 				(font
@@ -22730,7 +22730,7 @@
 		(tags "resistor")
 		(property "Reference" "R112"
 			(at 0 -1.83 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "8ea6b9c2-b8ca-4141-bc0c-1a8c471d9fa1")
 			(effects
 				(font
@@ -22877,7 +22877,7 @@
 		(tags "capacitor")
 		(property "Reference" "C107"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "da9f85c9-5e4d-445c-9ce8-c0bc25064c93")
 			(effects
 				(font
@@ -23023,7 +23023,7 @@
 		(descr "Fuse SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf)")
 		(tags "fuse")
 		(property "Reference" "F3"
-			(at 0 -1.83 0)
+			(at 3.554762 0 0)
 			(layer "F.SilkS")
 			(uuid "bb4fa9a6-44b9-4772-8d25-6b68148ea90d")
 			(effects
@@ -23171,7 +23171,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D108"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "5a6a798c-2a4a-4167-878a-bacaa291cd7b")
 			(effects
 				(font
@@ -23448,7 +23448,7 @@
 		(tags "LED")
 		(property "Reference" "D213"
 			(at 0 -1.65 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "bdb34ef2-0237-4a3a-a417-ee91a5b6f3de")
 			(effects
 				(font
@@ -23644,7 +23644,7 @@
 		(tags "capacitor")
 		(property "Reference" "C103"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "3ed8fe37-51d6-4579-8ebd-f9d84cb7161e")
 			(effects
 				(font
@@ -23790,7 +23790,7 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C13"
-			(at 0 -1.43 0)
+			(at 0 1.82325 0)
 			(layer "F.SilkS")
 			(uuid "33927f27-ede9-4971-ae9f-94fc6d6a4c34")
 			(effects
@@ -23938,7 +23938,7 @@
 		(tags "resistor")
 		(property "Reference" "R115"
 			(at 0 -1.83 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "e58fa50c-1011-43d1-a833-3175b9e534c3")
 			(effects
 				(font
@@ -24084,7 +24084,7 @@
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R1"
-			(at 0 -1.43 0)
+			(at 0 -1.82325 0)
 			(layer "F.SilkS")
 			(uuid "45eb9b4c-cdc6-4354-af77-40d50581d40e")
 			(effects
@@ -24232,7 +24232,7 @@
 		(tags "LED")
 		(property "Reference" "D401"
 			(at 0 -1.65 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "5aa6b5fc-5d2e-418a-b801-b781b731a813")
 			(effects
 				(font
@@ -24428,7 +24428,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D115"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "14f51208-ba33-46ee-a27f-47036542c0af")
 			(effects
 				(font
@@ -24704,7 +24704,7 @@
 		(descr "module CMS SOT223 4 pins")
 		(tags "CMS SOT")
 		(property "Reference" "U1"
-			(at 0 -4.5 0)
+			(at 0 -4.69325 0)
 			(layer "F.SilkS")
 			(uuid "9046f618-af16-45b8-b5f6-cc6be7e58791")
 			(effects
@@ -24960,7 +24960,7 @@
 		(tags "LED")
 		(property "Reference" "D209"
 			(at 0 -1.65 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "493ac8b9-e10b-4cf6-96c0-ce56b4291b68")
 			(effects
 				(font
@@ -25156,7 +25156,7 @@
 		(tags "resistor")
 		(property "Reference" "R100"
 			(at 0 -1.83 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "bec33383-627a-46fe-be9e-5b0c1e710d17")
 			(effects
 				(font
@@ -25303,7 +25303,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D303"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "0e3c8960-422e-413f-ace8-010ad3593011")
 			(effects
 				(font
@@ -25580,7 +25580,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D302"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "66fb5f0c-e23d-4935-9940-a7fdece06fb4")
 			(effects
 				(font
@@ -25857,7 +25857,7 @@
 		(tags "resistor")
 		(property "Reference" "R310"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "9208468f-80d0-4768-bca6-b052abab3da1")
 			(effects
 				(font
@@ -26003,7 +26003,7 @@
 		(descr "Generic 6mm SW tactile push button")
 		(tags "tact sw push 6mm")
 		(property "Reference" "SW1"
-			(at 3.25 -2 0)
+			(at 3.25 -2.59325 0)
 			(layer "F.SilkS")
 			(uuid "0a7a1fdd-e4e2-445e-a1c9-9fe91ed41a47")
 			(effects
@@ -26341,7 +26341,7 @@
 		(descr "Diode SMA (DO-214AC)")
 		(tags "Diode SMA (DO-214AC)")
 		(property "Reference" "D1"
-			(at 0 -2.5 0)
+			(at -4.846191 0 0)
 			(layer "F.SilkS")
 			(uuid "0e5fb139-951a-47c9-840f-4ca2c18d4ce1")
 			(effects
@@ -26609,7 +26609,7 @@
 		(tags "resistor")
 		(property "Reference" "R326"
 			(at 0 -1.43 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "cf380d40-daf0-4099-8ef3-259dbd9f73d5")
 			(effects
 				(font
@@ -26756,7 +26756,7 @@
 		(tags "capacitor")
 		(property "Reference" "C114"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "efda783c-8ba1-41c5-a352-957e1c458743")
 			(effects
 				(font
@@ -26903,7 +26903,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D105"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "050623cc-ceba-4c61-974d-152bead1b9d0")
 			(effects
 				(font
@@ -27180,7 +27180,7 @@
 		(tags "capacitor")
 		(property "Reference" "C106"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "1e794362-00d3-4bbf-ab81-9e19990cdce2")
 			(effects
 				(font
@@ -27327,7 +27327,7 @@
 		(tags "resistor")
 		(property "Reference" "R203"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "dfd5bf93-b10e-4577-acb1-4655180b26f7")
 			(effects
 				(font
@@ -27474,7 +27474,7 @@
 		(tags "resistor")
 		(property "Reference" "R110"
 			(at 0 -1.83 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "c20de8e0-61fe-4a91-987a-6592ecb122d2")
 			(effects
 				(font
@@ -27621,7 +27621,7 @@
 		(tags "resistor")
 		(property "Reference" "R323"
 			(at 0 -1.43 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "d1a44696-70cd-444f-a892-beb4f0b0067b")
 			(effects
 				(font
@@ -27767,7 +27767,7 @@
 		(descr "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R341"
-			(at 0 -1.83 0)
+			(at -4.578572 0 0)
 			(layer "F.SilkS")
 			(uuid "c9522299-a1c3-4ed0-b411-78fe16a1375a")
 			(effects
@@ -27915,7 +27915,7 @@
 		(tags "resistor")
 		(property "Reference" "R114"
 			(at 0 -1.83 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "6aed8005-4b35-43f6-a92f-6cec8105bf8d")
 			(effects
 				(font
@@ -28062,7 +28062,7 @@
 		(tags "THT Terminal Block Phoenix PTSM-0,5-8-2.5-H-THR pitch 2.5mm size 22.2x10mm drill 1.2mm pad 3mm")
 		(property "Reference" "X3"
 			(at 8.75 -8.32 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "d641c6c8-ae2b-4d8b-885e-6413fe2da12a")
 			(effects
 				(font
@@ -28419,7 +28419,7 @@
 		(tags "resistor")
 		(property "Reference" "R206"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "2dcf9e2b-80de-47c5-879d-1148b4d43fbc")
 			(effects
 				(font
@@ -28566,7 +28566,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D107"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "4bacd77e-61d3-4c47-81b6-06aa6a80e4b4")
 			(effects
 				(font
@@ -28843,7 +28843,7 @@
 		(tags "resistor")
 		(property "Reference" "R109"
 			(at 0 -1.83 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "cca16ca8-910c-4247-8c37-ecceed7e800b")
 			(effects
 				(font
@@ -28990,7 +28990,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D309"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "5d5267bb-256d-48a7-96df-5c38cac36f1c")
 			(effects
 				(font
@@ -29267,7 +29267,7 @@
 		(tags "resistor")
 		(property "Reference" "R316"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "f2a24fd4-cb87-440c-97e5-3cbd4e868f5d")
 			(effects
 				(font
@@ -29413,7 +29413,7 @@
 		(descr "SOIC, 16 Pin (https://toshiba.semicon-storage.com/info/docget.jsp?did=12858&prodName=TLP291-4)")
 		(tags "SOIC SO")
 		(property "Reference" "U14"
-			(at 0 -6.1 270)
+			(at 0 -8.74619 0)
 			(layer "F.SilkS")
 			(uuid "012d32c2-0c5d-4cfc-b0ab-602b3d5e249e")
 			(effects
@@ -29835,7 +29835,7 @@
 		(tags "resistor")
 		(property "Reference" "R103"
 			(at 0 -1.83 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "99e124a1-986c-425a-81f5-6477c3d53498")
 			(effects
 				(font
@@ -29982,7 +29982,7 @@
 		(tags "resistor")
 		(property "Reference" "R200"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "5867e449-8faa-436f-a8ce-ba186c7ef905")
 			(effects
 				(font
@@ -30129,7 +30129,7 @@
 		(tags "resistor")
 		(property "Reference" "R202"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "14de2194-f715-41cd-bc67-99f1061ecbc0")
 			(effects
 				(font
@@ -30276,7 +30276,7 @@
 		(tags "LED")
 		(property "Reference" "D200"
 			(at 0 -1.65 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "2e5f77a7-9aaf-41ec-977f-1fda6db4a650")
 			(effects
 				(font
@@ -30472,7 +30472,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D112"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "fe5bdeb1-5e1a-49d6-ab08-4080f5529347")
 			(effects
 				(font
@@ -30749,7 +30749,7 @@
 		(tags "resistor")
 		(property "Reference" "R306"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "2669ef49-64ea-46f4-b5d6-43d21d3260cf")
 			(effects
 				(font
@@ -30895,7 +30895,7 @@
 		(descr "PLCC, 44 pins, through hole")
 		(tags "plcc leaded")
 		(property "Reference" "U6"
-			(at -1.27 -6.4 0)
+			(at -1.27 21.97 90)
 			(layer "F.SilkS")
 			(uuid "bac02ad7-bd1f-47d0-a294-37cd6e96e5b9")
 			(effects
@@ -31578,7 +31578,7 @@
 		(descr "SOIC, 20 Pin (JEDEC MS-013AC, https://www.analog.com/media/en/package-pcb-resources/package/233848rw_20.pdf)")
 		(tags "SOIC SO")
 		(property "Reference" "U17"
-			(at 0 -7.35 0)
+			(at 0 7.74325 0)
 			(layer "F.SilkS")
 			(uuid "1043766e-0b58-4f3c-bd5f-e441504bcafc")
 			(effects
@@ -32031,7 +32031,7 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C15"
-			(at 0 -1.43 0)
+			(at 0 1.82325 0)
 			(layer "F.SilkS")
 			(uuid "b4d84bf6-5138-4ac3-ae27-826289524f73")
 			(effects
@@ -32179,7 +32179,7 @@
 		(tags "resistor")
 		(property "Reference" "R317"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "786af398-dd39-4378-9724-700d95f6af3f")
 			(effects
 				(font
@@ -32326,7 +32326,7 @@
 		(tags "resistor")
 		(property "Reference" "R205"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "30e1383d-96ab-4130-b42a-e72ecb04b65f")
 			(effects
 				(font
@@ -32473,7 +32473,7 @@
 		(tags "resistor")
 		(property "Reference" "R213"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "4a9b7e64-7321-496e-9e75-2d1158a81bc0")
 			(effects
 				(font
@@ -32619,7 +32619,7 @@
 		(descr "Mounting Hole 3.2mm, M3, no annular, generated by kicad-footprint-generator mountinghole.py")
 		(tags "mountinghole M3")
 		(property "Reference" "H2"
-			(at 0 -4.15 0)
+			(at 0.001264 -4.545776 0)
 			(layer "F.SilkS")
 			(uuid "f3cc47bc-76a1-4a22-88af-4901df3e61f6")
 			(effects
@@ -32727,7 +32727,7 @@
 		(tags "resistor")
 		(property "Reference" "R104"
 			(at 0 -1.83 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "53a57891-b9f5-4d05-ae94-2fd09a413af7")
 			(effects
 				(font
@@ -32874,7 +32874,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D109"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "76b20212-0396-4ece-8b43-01a662746f79")
 			(effects
 				(font
@@ -33151,7 +33151,7 @@
 		(tags "resistor")
 		(property "Reference" "R212"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "401e7e44-3f62-4287-aaa2-4b78db029e8b")
 			(effects
 				(font
@@ -33297,7 +33297,7 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C19"
-			(at 0 -1.43 0)
+			(at 0 1.82325 0)
 			(layer "F.SilkS")
 			(uuid "b7bbaa63-521d-43af-a82d-753c79d09d95")
 			(effects
@@ -33444,7 +33444,7 @@
 		(descr "SOIC, 14 Pin (JEDEC MS-012AB, https://www.analog.com/media/en/package-pcb-resources/package/pkg_pdf/soic_narrow-r/r_14.pdf)")
 		(tags "SOIC SO")
 		(property "Reference" "U8"
-			(at 0 -5.28 0)
+			(at 0 -5.67325 0)
 			(layer "F.SilkS")
 			(uuid "70419795-468a-440f-993e-15a4cfd22c4b")
 			(effects
@@ -33849,7 +33849,7 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C14"
-			(at 0 -1.43 0)
+			(at 0 1.82325 0)
 			(layer "F.SilkS")
 			(uuid "201f0007-58bb-4687-823b-411728277b9d")
 			(effects
@@ -33997,7 +33997,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D111"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "d6ffb80a-1173-43c6-85e4-0e8dc1488fef")
 			(effects
 				(font
@@ -34274,7 +34274,7 @@
 		(tags "resistor")
 		(property "Reference" "R314"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "bd00fe87-02f4-4980-89e5-0640d23cfa0d")
 			(effects
 				(font
@@ -34421,7 +34421,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D103"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "b4857ef8-a986-4841-813b-9c7cf93d2bdb")
 			(effects
 				(font
@@ -34697,7 +34697,7 @@
 		(descr "Mounting Hole 3.2mm, M3, no annular, generated by kicad-footprint-generator mountinghole.py")
 		(tags "mountinghole M3")
 		(property "Reference" "H1"
-			(at 0 -4.15 0)
+			(at 0.001264 -4.545776 0)
 			(layer "F.SilkS")
 			(uuid "7df069b3-1d41-4b5b-8e57-076ee5c6edf3")
 			(effects
@@ -34805,7 +34805,7 @@
 		(tags "resistor")
 		(property "Reference" "R312"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "5a6c5418-7297-4124-8aa2-5925d4e01e79")
 			(effects
 				(font
@@ -34951,7 +34951,7 @@
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C16"
-			(at 0 -1.43 0)
+			(at 0 -1.82325 0)
 			(layer "F.SilkS")
 			(uuid "9a5d8a40-b34e-488e-acc6-a95b9ca99e43")
 			(effects
@@ -35099,7 +35099,7 @@
 		(tags "resistor")
 		(property "Reference" "R300"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "d3a407de-d7ea-44ab-84d0-56663a761edc")
 			(effects
 				(font
@@ -35246,7 +35246,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D305"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "9143230e-6460-41e0-9311-d5dcd2099e36")
 			(effects
 				(font
@@ -35523,7 +35523,7 @@
 		(tags "LED")
 		(property "Reference" "D207"
 			(at 0 -1.65 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "a9ed574f-d514-4d38-bc9f-0a38cd00777a")
 			(effects
 				(font
@@ -35719,7 +35719,7 @@
 		(tags "resistor")
 		(property "Reference" "R307"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "d92d43a1-f6c3-44b0-bf18-8f4481a6047c")
 			(effects
 				(font
@@ -35866,7 +35866,7 @@
 		(tags "LED")
 		(property "Reference" "D404"
 			(at 0 -1.65 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "7539fece-e360-4f5f-9848-81953ffe6398")
 			(effects
 				(font
@@ -36062,7 +36062,7 @@
 		(tags "SOD-123")
 		(property "Reference" "D113"
 			(at 0 -2 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "b4d6c9a8-b40d-4d72-81b0-953de150120e")
 			(effects
 				(font
@@ -36339,7 +36339,7 @@
 		(tags "LED")
 		(property "Reference" "D205"
 			(at 0 -1.65 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "ffecd5ba-57b4-4fb4-a407-d69577114b8b")
 			(effects
 				(font
@@ -36535,7 +36535,7 @@
 		(tags "resistor")
 		(property "Reference" "R204"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "e0518b6e-3a2c-4cc8-b5ee-341a3ffaa736")
 			(effects
 				(font
@@ -36682,7 +36682,7 @@
 		(tags "capacitor")
 		(property "Reference" "C104"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "b0dc409d-453b-41e0-a3b1-b2035a0a361e")
 			(effects
 				(font
@@ -36829,7 +36829,7 @@
 		(tags "resistor")
 		(property "Reference" "R208"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "c8d27e00-2ff9-43d2-9a14-ac00bec907f7")
 			(effects
 				(font
@@ -36975,7 +36975,7 @@
 		(descr "SOIC, 16 Pin (https://toshiba.semicon-storage.com/info/docget.jsp?did=12858&prodName=TLP291-4)")
 		(tags "SOIC SO")
 		(property "Reference" "U13"
-			(at 0 -6.1 90)
+			(at -5.39325 0 0)
 			(layer "F.SilkS")
 			(uuid "dacf1eb5-cccd-4cfc-9f0c-530c5679debd")
 			(effects
@@ -37396,7 +37396,7 @@
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R330"
-			(at 0 -1.43 0)
+			(at 0 -4.32325 0)
 			(layer "F.SilkS")
 			(uuid "edf4dd41-e6f3-4ce4-9464-f38aea5f70c0")
 			(effects
@@ -37544,7 +37544,7 @@
 		(tags "resistor")
 		(property "Reference" "R315"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "9e209e75-9eac-482f-a3cb-342f851b130f")
 			(effects
 				(font
@@ -37691,7 +37691,7 @@
 		(tags "LED")
 		(property "Reference" "D400"
 			(at 0 -1.65 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "5894c424-45b2-4222-b47d-b642cfcb07d6")
 			(effects
 				(font
@@ -37886,7 +37886,7 @@
 		(descr "SOIC, 20 Pin (JEDEC MS-013AC, https://www.analog.com/media/en/package-pcb-resources/package/233848rw_20.pdf)")
 		(tags "SOIC SO")
 		(property "Reference" "U9"
-			(at 0 -7.35 0)
+			(at 0 -7.74325 0)
 			(layer "F.SilkS")
 			(uuid "e78cba0f-1d53-4d2f-8133-983407ea0caa")
 			(effects
@@ -38339,7 +38339,7 @@
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D2"
-			(at 0 -2 0)
+			(at 0 2.24325 0)
 			(layer "F.SilkS")
 			(uuid "a631d9c2-4df6-4e35-be6e-a5a6136bfc0a")
 			(effects
@@ -38616,7 +38616,7 @@
 		(descr "SOIC, 16 Pin (https://toshiba.semicon-storage.com/info/docget.jsp?did=12858&prodName=TLP291-4)")
 		(tags "SOIC SO")
 		(property "Reference" "U12"
-			(at 0 -6.1 90)
+			(at 0 7.74619 0)
 			(layer "F.SilkS")
 			(uuid "cf49592f-9e84-431c-979f-0f1cae39dac1")
 			(effects
@@ -39038,7 +39038,7 @@
 		(tags "LED")
 		(property "Reference" "D403"
 			(at 0 -1.65 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "757ceeb7-d939-41e7-83e2-20e51ddcd335")
 			(effects
 				(font
@@ -39234,7 +39234,7 @@
 		(tags "capacitor")
 		(property "Reference" "C112"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "cdec3017-e609-4fbe-8bf1-45414c546306")
 			(effects
 				(font
@@ -39381,7 +39381,7 @@
 		(tags "resistor")
 		(property "Reference" "R311"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "4946f696-73b2-4ad9-9076-7ca6afee6e5f")
 			(effects
 				(font
@@ -39560,73 +39560,366 @@
 		(layer "Edge.Cuts")
 		(uuid "3273d55b-306b-4ed6-8590-d6210c945570")
 	)
-	(gr_text "%IX0.0 ... %IX0.7"
-		(at 14 88 0)
+	(gr_text "0"
+		(at 5 88.655 0)
 		(layer "F.SilkS")
-		(uuid "f6859748-1a60-4e52-8124-c2712a38cff3")
+		(uuid "29fd539e-036e-46c2-bb9b-2769849d87ff")
 		(effects
 			(font
-				(size 1.2 1.2)
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "1"
+		(at 7.5 88.655 0)
+		(layer "F.SilkS")
+		(uuid "3cdc0dd5-c990-4fdb-850b-51b280aae351")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "2"
+		(at 10 88.655 0)
+		(layer "F.SilkS")
+		(uuid "2da8cf7c-cf83-4869-987f-4f397ea3bdf4")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "3"
+		(at 12.5 88.655 0)
+		(layer "F.SilkS")
+		(uuid "d76f52cc-0241-4cd7-bfed-2b725bd71794")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "4"
+		(at 15 88.655 0)
+		(layer "F.SilkS")
+		(uuid "42fe8d89-b8d9-4a04-8e7f-8069fa667be6")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "5"
+		(at 17.5 88.655 0)
+		(layer "F.SilkS")
+		(uuid "d441bd44-d141-4f6a-938a-f5edec8e23a0")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "6"
+		(at 20 88.655 0)
+		(layer "F.SilkS")
+		(uuid "18538e88-465e-4ab2-ae2e-864d508aadf6")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "7"
+		(at 22.5 88.655 0)
+		(layer "F.SilkS")
+		(uuid "6f4aa5ca-aca8-495a-bacf-273597ae090c")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "IN n = column n: R1nn D1nn D2nn D3nn R2nn C1nn"
+		(at 24 64.599999 0)
+		(layer "F.SilkS")
+		(uuid "ce0be460-92bc-4e0e-b0bb-b1d5ac5b7ac4")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "0"
+		(at 28.5 88.655 0)
+		(layer "F.SilkS")
+		(uuid "07467aae-9f30-49a3-9df5-12b4a27351ca")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "1"
+		(at 31 88.655 0)
+		(layer "F.SilkS")
+		(uuid "f039ac22-9b51-4182-95d3-f05e9873ddcd")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "2"
+		(at 33.5 88.655 0)
+		(layer "F.SilkS")
+		(uuid "7db44490-4a7b-4000-b3fc-c8adf27fa277")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "3"
+		(at 36 88.655 0)
+		(layer "F.SilkS")
+		(uuid "3dbef793-e8c1-483b-8130-d6f021247321")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "4"
+		(at 38.5 88.655 0)
+		(layer "F.SilkS")
+		(uuid "cb30eae1-9bab-47dd-93d2-866d08c584c6")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "5"
+		(at 41 88.655 0)
+		(layer "F.SilkS")
+		(uuid "9c7590c2-e639-47c8-b91e-aa6eaa175349")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "6"
+		(at 43.5 88.655 0)
+		(layer "F.SilkS")
+		(uuid "2df5cdc5-46c3-4eed-973c-664e99c82bf6")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "7"
+		(at 46 88.655 0)
+		(layer "F.SilkS")
+		(uuid "84f7194d-b31e-4c23-9a1b-d1b818b4e76b")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "+"
+		(at 52 88.655 0)
+		(layer "F.SilkS")
+		(uuid "f985ed54-0fba-4884-9f67-956e5d1149a0")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "0"
+		(at 54.5 88.655 0)
+		(layer "F.SilkS")
+		(uuid "3e29bb59-ef2e-49c3-84c1-16e7c9c7ca88")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "+"
+		(at 57 88.655 0)
+		(layer "F.SilkS")
+		(uuid "ace1fc4b-5d7a-4361-9a50-ce0ec71cd76e")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "0"
+		(at 59.5 88.655 0)
+		(layer "F.SilkS")
+		(uuid "de370376-a589-48bd-8075-46a998f31c15")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "7"
+		(at 78.755 78.5 0)
+		(layer "F.SilkS")
+		(uuid "f9cccac4-81ec-4520-a2b3-7e80b5dc22c7")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "6"
+		(at 78.755 81 0)
+		(layer "F.SilkS")
+		(uuid "eceb0ce4-496d-4b96-991c-d85b58e78977")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "5"
+		(at 78.755 83.5 0)
+		(layer "F.SilkS")
+		(uuid "458011ce-9025-4b22-afe5-04b8ef776fae")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "4"
+		(at 78.755 86 0)
+		(layer "F.SilkS")
+		(uuid "8529e7af-3eda-4b4b-a613-d135af973e63")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "3"
+		(at 78.755 88.5 0)
+		(layer "F.SilkS")
+		(uuid "0801f067-2a4f-4314-a514-69d716b24f06")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "2"
+		(at 78.755 91 0)
+		(layer "F.SilkS")
+		(uuid "25b5c123-eacd-4e71-8b13-4d2ae30e1ae3")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "1"
+		(at 78.755 93.5 0)
+		(layer "F.SilkS")
+		(uuid "c55988df-84e8-4be3-9a86-20aa38f5d461")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "0"
+		(at 78.755 96 0)
+		(layer "F.SilkS")
+		(uuid "a82d909b-7a85-4bc7-90ef-80675b5b614e")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "%IX0"
+		(at 1.9 86.755 90)
+		(layer "F.SilkS")
+		(uuid "3c8f8b5d-3f56-41c2-b85c-213eeb9439ba")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "%IX1"
+		(at 25.6 86.755 90)
+		(layer "F.SilkS")
+		(uuid "9496e49d-e10c-491a-977d-f42dd53ccb8e")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "24V"
+		(at 49.6 87.255 90)
+		(layer "F.SilkS")
+		(uuid "d157fca3-dd7f-484b-92c9-f43c2ea9b08b")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
 			)
 		)
 	)
 	(gr_text "ZX-IO24"
-		(at 30 28 0)
+		(at 45 8 0)
 		(layer "F.SilkS")
-		(uuid "e88f6cff-334c-4ae5-9bca-cd30c7802446")
+		(uuid "4104173a-bc6f-4524-bb54-e7b804e07c3f")
 		(effects
 			(font
 				(size 1.2 1.2)
-			)
-		)
-	)
-	(gr_text "LOGIC (ZX)"
-		(at 30 54 0)
-		(layer "F.SilkS")
-		(uuid "eef06356-c48d-448f-8d36-20f09b01bc11")
-		(effects
-			(font
-				(size 1.2 1.2)
-			)
-		)
-	)
-	(gr_text "FIELD 24 V"
-		(at 30 62 0)
-		(layer "F.SilkS")
-		(uuid "2f2e334e-1699-4ef7-b846-1929d565a8ce")
-		(effects
-			(font
-				(size 1.2 1.2)
-			)
-		)
-	)
-	(gr_text "%IX1.0 ... %IX1.7"
-		(at 37.5 88 0)
-		(layer "F.SilkS")
-		(uuid "e5c6cfe5-866c-4711-ac68-7aed0784d9b8")
-		(effects
-			(font
-				(size 1.2 1.2)
-			)
-		)
-	)
-	(gr_text "+24 0V +24 0V"
-		(at 56 88 0)
-		(layer "F.SilkS")
-		(uuid "99f7d4d3-359c-4fd8-ae85-c51fc4da2410")
-		(effects
-			(font
-				(size 1.2 1.2)
-			)
-		)
-	)
-	(gr_text "%QX0.0-0.7"
-		(at 78 72 0)
-		(layer "F.SilkS")
-		(uuid "73ca5577-278a-4509-aa63-48ee3cab246f")
-		(effects
-			(font
-				(size 1.2 1.2)
+				(thickness 0.15)
 			)
 		)
 	)

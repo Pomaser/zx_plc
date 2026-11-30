@@ -87,8 +87,8 @@ def zx_socket():
     items += rect(x1 - 0.5, -11.5, x2 + 0.5, 6.5, 'F.CrtYd', 0.05, name + 'c')
     xs = zx_x(5)
     items.append(fp_text('KEY', xs, -5, 'F.Fab', name, size=0.8))
-    items.append(fp_text('1', zx_x(1), 7.5, 'F.SilkS', name))
-    items.append(fp_text('28', zx_x(28), 7.5, 'F.SilkS', name))
+    items.append(fp_text('1', zx_x(1) + 2.2, 3.25, 'F.SilkS', name))
+    items.append(fp_text('28', zx_x(28) - 2.4, 3.25, 'F.SilkS', name))
     items.append(fp_text('board edge - the socket straddles it', (x1 + x2) / 2,
                          -12.5, 'F.Fab', name))
     return footprint(name, 'ZX Spectrum expansion bus socket, 0.1" card-edge '

@@ -468,9 +468,9 @@
 		)
 	)
 	(fp_text user "1"
-		(at 0 7.5 0)
+		(at 2.2 3.25 0)
 		(layer "F.SilkS")
-		(uuid "405451ee-3f56-5867-8a1b-e8722fb05477")
+		(uuid "44394b3e-990a-5b42-a0ba-0c3387603871")
 		(effects
 			(font
 				(size 1 1)
@@ -479,9 +479,9 @@
 		)
 	)
 	(fp_text user "28"
-		(at -68.58 7.5 0)
+		(at -70.98 3.25 0)
 		(layer "F.SilkS")
-		(uuid "daa88fed-15fa-569c-9a50-6191b82dcbb6")
+		(uuid "4f845a3a-c9a3-54a7-b514-95252c902626")
 		(effects
 			(font
 				(size 1 1)

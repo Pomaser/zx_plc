@@ -47,6 +47,7 @@ use both.
 | `gen_fp.py` | the footprints of `lib/zx-io24.pretty` |
 | `gen_pcb.py` | places the board from the netlist (KiCad's Python) |
 | `route.py` | DSN export for Freerouting, SES import + copper pours |
+| `silk.py` | silkscreen: references next to their parts or on F.Fab, terminal channel numbers, legend (no text on pads) |
 | `check.py` | compares the exported netlist with `nets.json` (the intended nets) plus spot checks |
 | `build.sh` | gen_fp + gen_sch, ERC, netlist check, PDF and BOM |
 
@@ -66,6 +67,7 @@ Field 0.4 mm for +24V / GNDPWR / the outputs, clearance 0.2-0.25 mm, vias 0.6 / 
     java -jar freerouting-2.6.0.jar -de .scratch/io24/zx-io24.dsn -do .scratch/io24/zx-io24.ses -mp 100
     flatpak run --command=python3 org.kicad.kicad route.py import .scratch/io24/zx-io24.ses
 
+After the import run `flatpak run --command=python3 org.kicad.kicad silk.py` (the silkscreen).
 The import adds the pours: GND on both layers of the logic part, GNDPWR on the bottom of the field
 part, +24V on the top around U16 / F1 / X4 (the 4 A path). Freerouting 2.6.0 routed every net
 without violations; the DRC then reports only silkscreen overlaps (cosmetic). A few tracks at the
@@ -227,5 +229,7 @@ component side. The symbol names the upper row `U1..U28` and the lower row `L1..
 
 * The J1 socket part (tail length) and the support of the board behind the computer (it hangs
   on the socket; M3 holes H1-H3 for feet / a bracket).
-* A manual review of the autorouted layout (short paths for the bypass capacitors, the silkscreen
-  texts that overlap pads).
+* A manual review of the autorouted layout (short paths for the bypass capacitors).
+* Silkscreen: the dense input / output rows have their references on F.Fab only (legend "IN n =
+  column n: R1nn D1nn D2nn D3nn R2nn C1nn" on the board); the pin 1 arrows of the terminals are
+  clipped by the board edge (DRC warning only).
