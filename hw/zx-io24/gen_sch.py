@@ -27,23 +27,25 @@ FP = {
     'C0805': 'Capacitor_SMD:C_0805_2012Metric',
     'C1206': 'Capacitor_SMD:C_1206_3216Metric',
     'CT': 'Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B',
-    'CE': 'Capacitor_SMD:CP_Elec_8x10',
+    'C1210': 'Capacitor_SMD:C_1210_3225Metric',
     'LED': 'LED_SMD:LED_0805_2012Metric',
     'SOD123': 'Diode_SMD:D_SOD-123',
-    'SMB': 'Diode_SMD:D_SMB',
+    'SMA': 'Diode_SMD:D_SMA',
     'FUSE': 'Fuse:Fuse_1206_3216Metric',
     'SO14': 'Package_SO:SOIC-14_3.9x8.7mm_P1.27mm',
     'SO16': 'Package_SO:SOIC-16_3.9x9.9mm_P1.27mm',
     'SO20W': 'Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm',
     'OPTO': 'Package_SO:SOIC-16_4.55x10.3mm_P1.27mm',
-    'DIP40': 'Package_DIP:DIP-40_W15.24mm_Socket',
+    'PLCC44': 'Package_LCC:PLCC-44_THT-Socket',
     'SOT223': 'Package_TO_SOT_SMD:SOT-223-3_TabPin2',
     'HSOP36': 'Package_SO:HSOP-36-1EP_11.0x15.9mm_P0.65mm_SlugDown_ThermalVias',
     'SW': 'Button_Switch_THT:SW_PUSH_6mm',
     'SJ3': 'Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm',
     'SOCKET': L + 'ZX_Edge_Socket_Straddle_2x28_P2.54mm',
-    'W10': L + 'WAGO_250-210_1x10_P3.5mm',
-    'W4': L + 'WAGO_250-204_1x04_P3.5mm',
+    # Phoenix PTSM 0,5/..-2,5-H THR: push-in, pitch 2.5 mm, 0.14-0.5 mm2,
+    # horizontal wire entry (board edge), 5 mm high
+    'T8': 'TerminalBlock_Phoenix:TerminalBlock_Phoenix_PTSM-0,5-8-2.5-H-THR_1x08_P2.50mm_Horizontal',
+    'T4': 'TerminalBlock_Phoenix:TerminalBlock_Phoenix_PTSM-0,5-4-2.5-H-THR_1x04_P2.50mm_Horizontal',
 }
 
 # -------------------------------------------------------- the ZX bus (128K)
@@ -78,6 +80,31 @@ def zx_symbol():
     make_symbol('ZX_Bus_128', 'J', 'ZX_Bus_128', '',
                 'ZX Spectrum 128 expansion edge connector, 2x28, slot at 5',
                 (-10.16, 35.56, 10.16, -38.1), pins)
+
+
+# 82C55A in PLCC-44: DIP pin n -> PLCC n+1 (1..11), n+2 (12..16 -> 13..18
+# for 11..16), ... with NC at 1, 12, 23, 34 (Intersil 82C55A data sheet)
+def plcc44(dip):
+    d = int(dip)
+    return str(d + 1 + (d > 10) + (d > 20) + (d > 30))
+
+
+def plcc_8255_symbol():
+    s = LIBS.get('Interface:8255')
+    name = '82C55A_PLCC44'
+    s[1] = name
+    for sub in [x for x in s if isinstance(x, list) and x and x[0] == 'symbol']:
+        sub[1] = name + sub[1][len('8255'):]
+        for p in [x for x in sub if isinstance(x, list) and x and x[0] == 'pin']:
+            for f in p:
+                if isinstance(f, list) and f and f[0] == 'number':
+                    f[1] = plcc44(f[1])
+    for p in [x for x in s if isinstance(x, list) and x and x[0] == 'property']:
+        if p[1] == 'Footprint':
+            p[2] = FP['PLCC44']
+        if p[1] == 'Value':
+            p[2] = name
+    LIBS.custom[name] = s
 
 
 def vn808_symbol():
@@ -218,7 +245,8 @@ def bus_sheet():
     n.update({k: 'PA%d' % v for k, v in pa.items()})
     n.update({k: 'PB%d' % v for k, v in pb.items()})
     n.update({k: 'PC%d' % v for k, v in pc.items()})
-    sh.part('U6', 'Interface:8255', '82C55A', FP['DIP40'], 265, 80, nets=n)
+    n = {plcc44(k): v for k, v in n.items()}
+    sh.part('U6', L + '82C55A_PLCC44', '82C55A', FP['PLCC44'], 265, 80, nets=n)
     sh.text('82C55A (CMOS 8255). A0 = bus A5, A1 = bus A6:\n'
             'PA 0x1F = %IX0, PB 0x3F = %IX1, PC 0x5F = %QX0, CWR 0x7F',
             245, 130)
@@ -258,7 +286,7 @@ def bus_sheet():
         c(sh, 'C%d' % (10 + i), '100n', 300 + i * 10, 175, '+5V', 'GND')
     sh.text('C10..C19: 100 nF at U2, U3, U4, U5, U6 (2x), U7, U8, U9, U17',
             290, 190)
-    for k in range(4):                  # M3 mounting holes (not plated)
+    for k in range(3):                  # M3 mounting holes (not plated)
         sh.part('H%d' % (k + 1), 'Mechanical:MountingHole', 'M3',
                 'MountingHole:MountingHole_3.2mm_M3', 300 + k * 12, 215, nets={},
                 bom=False)
@@ -277,9 +305,8 @@ def inputs_sheet():
         xt = 25 + grp * 200
         x0 = xt + 40
         tn = {str(k + 1): 'I%d.%d' % (grp, k) for k in range(8)}
-        tn.update({'9': '+24V', '10': 'GNDPWR'})
-        sh.part('X%d' % (grp + 1), 'Connector_Generic:Conn_01x10',
-                'WAGO 250-210 (%%IX%d.0-7)' % grp, FP['W10'], xt, 110,
+        sh.part('X%d' % (grp + 1), 'Connector_Generic:Conn_01x08',
+                'PTSM 0,5/8 (%%IX%d.0-7)' % grp, FP['T8'], xt, 110,
                 mirror='y', nets=tn, turn=False)
         for k in range(8):
             i = grp * 8 + k
@@ -315,8 +342,8 @@ def inputs_sheet():
             '~9 V (IEC 61131-2 type 1). The 1N4148W takes reverse polarity.\n'
             'Logic side: opto pulls the 10k low, 74HCT14 inverts back:\n'
             '24 V on the input = 1 in PA / PB.', 30, 245)
-    sh.text('Terminals: X1 = %IX0.0-0.7, X2 = %IX1.0-1.7; pin 9 = +24V for\n'
-            'the sensors (after the fuse), pin 10 = 0V.', 30, 270)
+    sh.text('Terminals: X1 = %IX0.0-0.7, X2 = %IX1.0-1.7 (Phoenix PTSM 0,5,\n'
+            'pitch 2.5 mm, max 0.5 mm2). Sensor supply: X4 pins 3 / 4.', 30, 270)
     return sh
 
 
@@ -344,9 +371,8 @@ def outputs_sheet():
             turn=False)
     c(sh, 'C30', '100n/50V', 120, 50, '+24V', 'GNDPWR', fp=FP['C0805'])
     tn = {str(k + 1): 'Q0.%d' % k for k in range(8)}
-    tn.update({'9': 'GNDPWR', '10': 'GNDPWR'})
-    sh.part('X3', 'Connector_Generic:Conn_01x10', 'WAGO 250-210 (%QX0.0-7)',
-            FP['W10'], 300, 80, nets=tn, turn=False)
+    sh.part('X3', 'Connector_Generic:Conn_01x08', 'PTSM 0,5/8 (%QX0.0-7)',
+            FP['T8'], 300, 80, nets=tn, turn=False)
     # output LEDs
     for k in range(8):
         x = 185 + k * 12.7
@@ -358,14 +384,15 @@ def outputs_sheet():
     led(sh, 'D410', 'red FAULT', 130.16, 120, '=st', 'GNDPWR', rev=True)
 
     # --- field supply
-    sh.part('X4', 'Connector_Generic:Conn_01x04', 'WAGO 250-204 (24 V DC in)',
-            FP['W4'], 30, 210, mirror='y', turn=False,
-            nets={'1': '+24V_IN', '2': '+24V_IN', '3': 'GNDPWR', '4': 'GNDPWR'})
+    sh.part('X4', 'Connector_Generic:Conn_01x04', 'PTSM 0,5/4 (24 V)',
+            FP['T4'], 30, 210, mirror='y', turn=False,
+            nets={'1': '+24V_IN', '2': 'GNDPWR', '3': '+24V', '4': 'GNDPWR'})
     sh.part('F1', 'Device:Fuse_Small', '5A slow 1206', FP['FUSE'], 60, 205,
             nets={'1': '+24V_IN', '2': '+24V'})
-    diode(sh, 'D1', 'Device:D_Zener_Small', 'SMBJ30A', FP['SMB'], 80, 215,
+    diode(sh, 'D1', 'Device:D_Zener_Small', 'SMAJ30A', FP['SMA'], 80, 215,
           '+24V', 'GNDPWR', vertical=True)
-    c(sh, 'C31', '100u/50V', 97, 215, '+24V', 'GNDPWR', fp=FP['CE'], pol=True)
+    c(sh, 'C31', '10u/50V', 92, 215, '+24V', 'GNDPWR', fp=FP['C1210'])
+    c(sh, 'C34', '10u/50V', 103, 215, '+24V', 'GNDPWR', fp=FP['C1210'])
     c(sh, 'C32', '100n/50V', 114, 215, '+24V', 'GNDPWR', fp=FP['C0805'])
     r(sh, 'R340', '10k', 131, 210, '+24V', '=pl')
     led(sh, 'D411', 'green 24V', 131, 217.62, '=pl', 'GNDPWR', vertical=True)
@@ -377,20 +404,24 @@ def outputs_sheet():
     flag(sh, '#FLG04', 70, 190, '+24V')
     flag(sh, '#FLG05', 215, 205, '+5VP')
     flag(sh, '#FLG06', 230, 215, 'GNDPWR')
-    sh.text('Field supply 24 V DC: F1 + SMBJ30A (surge; reverse polarity blows F1).\n'
+    sh.text('X4: 1 = +24 V in, 2 = 0 V in, 3 = +24 V out for the sensors (fused),\n'
+            '4 = 0 V (sensors / load return).\n'
+            'Field supply 24 V DC: F1 + SMAJ30A (surge; reverse polarity blows F1).\n'
             '+5VP (field 5 V for the VN808 inputs, max 5.5 V): 2x 1k5 + 5V1 zener,\n'
             '~6 mA, load 8 x 0.5 mA. GNDPWR (field 0 V) is not connected to GND.',
             30, 235)
     sh.text('Output: PC bit = 1 -> U9 drives the opto LED (1k, ~4 mA) -> opto pulls\n'
             'VN808 IN to +5VP -> OUT = +24 V (high-side, PNP). Short-circuit current\n'
             'limit 1.7 A, thermal shutdown, inductive clamp VCC-52 V, STATUS = FAULT.\n'
-            'Terminals: X3 = %QX0.0-0.7, pins 9/10 = 0V for the loads.', 200, 235)
+            'Terminals: X3 = %QX0.0-0.7 (PTSM 0,5); the loads return to 0 V (X4).',
+            200, 235)
     return sh
 
 
 def main():
     zx_symbol()
     vn808_symbol()
+    plcc_8255_symbol()
     kisch.BODY.update({'Interface:8255': 41, L + 'VN808CM-E': 26,
                        L + 'ZX_Bus_128': 38, '74xx:74HCT688': 31,
                        '74xx:74HCT541': 21, '74xx:74HCT238': 16,

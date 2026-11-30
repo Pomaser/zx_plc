@@ -8,7 +8,9 @@ connects ZX-PLC to industrial 24 V DC signals:
   over-temperature protected, `%QX0.0`-`%QX0.7`
 * galvanic isolation of every signal by optocouplers (TLP291-4, 3750 Vrms); the ZX ground and
   the field 0 V are not connected anywhere
-* push-in terminals WAGO 250-210 / 250-204 (3.5 mm, 0.2-1.5 mm²)
+* push-in terminals Phoenix Contact PTSM 0,5 (pitch 2.5 mm, 0.14-0.5 mm², wire entry parallel to
+  the board, 5 mm high)
+* board 90 × 100 mm
 * an LED on every input and output, a 24 V LED and a FAULT LED
 * the board lies flat in the plane of the computer's board (like the UR-4 style interfaces):
   the bus socket on the front edge, the 16 inputs on the rear edge, the 8 outputs and the 24 V
@@ -40,7 +42,7 @@ use both.
 | `zx-io24.pdf` | the schematic as PDF |
 | `bom.csv` | parts list (grouped) |
 | `zx-io24.kicad_pcb` | board **started** by `gen_pcb.py`: outline, isolation keep-out, all footprints with nets, placement; routing is to be done by hand |
-| `lib/zx-io24.kicad_sym`, `lib/zx-io24.pretty/` | VN808CM-E, ZX bus connector, WAGO and bus footprints |
+| `lib/zx-io24.kicad_sym`, `lib/zx-io24.pretty/` | VN808CM-E, 82C55A in PLCC-44, ZX bus connector and its footprint |
 | `gen_sch.py` | **the source of the schematic**: every part and net (uses `kisch.py`, `sexpr.py`) |
 | `gen_fp.py` | the footprints of `lib/zx-io24.pretty` |
 | `gen_pcb.py` | starts the board from the netlist (KiCad's Python) |
@@ -64,7 +66,8 @@ symbols.
   /M1 must be 1, the interface ignores the interrupt acknowledge cycle.
 * **U17 74HCT245** between the bus D0..D7 and the 82C55A: enabled only by /CS, direction by /RD
   (a read of our port drives the bus, a write goes to the 82C55A).
-* **U6 82C55A** (CMOS 8255, DIP-40 in a socket): data through U17, /RD, /WR from the bus,
+* **U6 82C55A** (CMOS 8255, **PLCC-44** in a THT socket; PLCC pin = DIP pin + 1..4, NC at 1, 12,
+  23, 34, from the Intersil data sheet): data through U17, /RD, /WR from the bus,
   A0 = bus A5, A1 = bus A6, RESET from U2A.
 * **Reset:** the bus /RESET goes through a Schmitt inverter U2A (74HCT14) to RESET of the 82C55;
   U2B makes a clean /RST. SW1 (through 100 Ω) pulls the bus /RESET low and resets the computer too.
@@ -143,18 +146,24 @@ the input low otherwise (VIL 1.25 V, VIH 2.25 V, max 5.5 V).
 
 ### Field supply
 
-X4 (24 V DC in) -> F1 5 A slow (SMD 1206 fuse, e.g. Littelfuse 0466005) -> +24V. D1 SMBJ30A clamps
-surges; with reverse polarity it conducts and blows F1. C31 100 µF / 50 V, C32 100 nF, green 24 V
-LED. Total load: 8 × 0.5 A outputs + sensor supply (X1 / X2 pin 9) + ~70 mA for the board.
+X4.1 (24 V DC in) -> F1 5 A slow (SMD 1206 fuse, e.g. Littelfuse 0466005) -> +24V. D1 SMAJ30A
+clamps surges; with reverse polarity it conducts and blows F1. C31 + C34 10 µF / 50 V (1210), C32
+100 nF, green 24 V LED. X4.3 gives the fused +24 V to the sensors. Total load: 8 × 0.5 A outputs
++ the sensors + ~70 mA for the board; a PTSM contact carries 6 A. Return the loads (and a heavy
+sensor current) to the 0 V of the power supply directly, X4.2 / X4.4 are the board's 0 V.
 
 ## Terminals
 
-| Terminal | Pin 1-8 | Pin 9 | Pin 10 |
-|---|---|---|---|
-| X1 (250-210) | `%IX0.0`-`%IX0.7` | +24 V (sensors, fused) | 0 V |
-| X2 (250-210) | `%IX1.0`-`%IX1.7` | +24 V (sensors, fused) | 0 V |
-| X3 (250-210) | `%QX0.0`-`%QX0.7` | 0 V (load return) | 0 V |
-| X4 (250-204) | 1, 2: +24 V in | 3, 4: 0 V | |
+All are Phoenix Contact PTSM 0,5/..-2,5-H THR (push-in spring, pitch 2.5 mm, 0.14-0.5 mm², strip
+6 mm, 6 A, a screwdriver 0.4 × 2.0 mm releases the wire). Other makers' 2.5 mm push-in blocks with
+the same footprint can be used.
+
+| Terminal | Where | Pins |
+|---|---|---|
+| X1 (PTSM 0,5/8) | rear edge | 1-8 = `%IX0.0`-`%IX0.7` |
+| X2 (PTSM 0,5/8) | rear edge | 1-8 = `%IX1.0`-`%IX1.7` |
+| X4 (PTSM 0,5/4) | rear edge | 1 = +24 V in, 2 = 0 V in, 3 = +24 V for the sensors (fused), 4 = 0 V |
+| X3 (PTSM 0,5/8) | side, rear part | 1-8 = `%QX0.0`-`%QX0.7` (pole 1 at the rear) |
 
 ## Bus connector
 
@@ -175,15 +184,16 @@ component side. The symbol names the upper row `U1..U28` and the lower row `L1..
 
 ## Isolation and layout rules
 
-* Board 130 × 125 mm. Logic (front part, ZX GND / +5V) and field (rear band with the inputs and
-  east band with the outputs, GNDPWR / +24V); the optocouplers straddle the L-shaped 4 mm
-  `ISOLATION` rule area, which forbids tracks, vias and pours on all layers. Keep ≥ 4 mm between
-  any logic and field copper (the TLP291-4 pad rows are about 5 mm apart). No ground plane may
+* Board 90 × 100 mm. Logic (front part with the chips, ZX GND / +5V) and field (rear part,
+  GNDPWR / +24V); all six optocouplers straddle one straight 4 mm `ISOLATION` rule area across the
+  board (y 56-60 mm), which forbids tracks, vias and pours on all layers. Keep ≥ 4 mm between any
+  logic and field copper (the TLP291-4 pad rows are about 5 mm apart). No ground plane may
   cross the strip.
-* Input i is a column at the x of its terminal pin (3.5 mm): 3k3, 1N4148W, LED, zener, then the
-  opto channel, then the logic pull-up and 10 nF. Output j is a row at the y of its pin: 1k,
-  opto channel, pull-down, VN808, 10k + LED. The units of the output optos are assigned in
-  reverse so their pin order follows the terminal.
+* Input i is a column at the x of its terminal pin (2.5 mm): 3k3, 1N4148W, LED, zener, then the
+  opto channel, then the logic pull-up and 10 nF. The output LEDs and their 10k are in line with
+  the pins of X3; the output optos (with the 1k above and the pull-downs below) and the VN808 sit
+  compactly next to the input optos (the 90 mm width leaves no room for full output rows).
+* The logic chips are SMD (SOIC) except the PLCC-44 socket; the passives are 0603 / 0805 / 1206.
 * Wide tracks for +24 V, GNDPWR and the outputs (0.5 A: ≥ 0.6 mm in 35 µm copper; the X4 to F1 to
   U16 path for 4 A: ≥ 2.5 mm or a pour).
 * Decoupling: C10..C19 next to the VCC pins of U2..U9 and U17, C30 at U16 pin 1.
@@ -203,5 +213,5 @@ component side. The symbol names the upper row `U1..U28` and the lower row `L1..
 ## Open points
 
 * The J1 socket part (tail length) and the support of the board behind the computer (it hangs
-  on the socket; M3 holes H1-H4 for feet / a bracket).
+  on the socket; M3 holes H1-H3 for feet / a bracket).
 * The layout itself (routing, copper pours per zone, silkscreen of the terminals).

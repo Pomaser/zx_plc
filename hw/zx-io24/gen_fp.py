@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
 """Footprints of ZX-IO24 that the KiCad library does not have.
 
-- WAGO 250-210 / 250-204: push-in PCB terminal blocks, pitch 3.5 mm, the
-  solder pins staggered in two rows 2.3 mm apart (odd poles in the front row,
-  5 mm behind the wire-entry face; body 12 mm deep; L = n x 3.5 + 1.5 mm;
-  drill 1.1 +0.1 mm). Data sheet 250-210, version 23.01.2026.
 - ZX bus socket 2x28 / 2.54 mm, key at 5, straddle mounted on the front
   edge of the board (the board lies in the plane of the computer's board):
   upper contacts on F.Cu pads, lower contacts on B.Cu pads.
@@ -65,32 +61,6 @@ def save(fp):
     open(path, 'w').write(dump(fp) + '\n')
 
 
-def wago(n, item):
-    """250-2xx: pole k (1..n) at x = (k-1)*3.5; odd poles front row y = 0,
-    even poles back row y = -2.3. Wire entry / front face at y = +5."""
-    name = 'WAGO_%s_1x%02d_P3.5mm' % (item, n)
-    items = []
-    for k in range(1, n + 1):
-        x = (k - 1) * 3.5
-        y = 0 if k % 2 else -2.3
-        items.append([S('pad'), str(k), S('thru_hole'),
-                      S('roundrect') if k == 1 else S('circle'),
-                      [S('at'), x, y], [S('size'), 2.0, 2.0], [S('drill'), 1.2],
-                      [S('layers'), '*.Cu', '*.Mask']] +
-                     ([[S('roundrect_rratio'), 0.25]] if k == 1 else []) +
-                     [[S('uuid'), uid('pad', name, k)]])
-    x1, x2 = -2.5, (n - 1) * 3.5 + 2.5
-    items += rect(x1, -7, x2, 5, 'F.Fab', 0.1, name)
-    items += rect(x1 - 0.11, -7.11, x2 + 0.11, 5.11, 'F.SilkS', 0.12, name + 's')
-    items += rect(x1 - 0.5, -7.5, x2 + 0.5, 5.5, 'F.CrtYd', 0.05, name + 'c')
-    items.append(line((x1 - 0.6, 3.5), (x1 - 0.6, 5.11), 'F.SilkS', 0.12, name + 'p1'))
-    items.append(fp_text('wire entry', (x1 + x2) / 2, 3.8, 'F.Fab', name))
-    return footprint(name, 'WAGO %s PCB terminal block, push-in, %d poles, pitch '
-                     '3.5 mm, staggered pins (https://www.wago.com/%s)'
-                     % (item, n, item), 'through_hole', (x1, -8.5), (x1 + 8, 6.5),
-                     items)
-
-
 ZX_PITCH = 2.54
 ZX_POS = [n for n in range(1, 29) if n != 5]
 
@@ -130,8 +100,6 @@ def zx_socket():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    save(wago(10, '250-210'))
-    save(wago(4, '250-204'))
     save(zx_socket())
     print('footprints:', sorted(os.listdir(OUT)))
 

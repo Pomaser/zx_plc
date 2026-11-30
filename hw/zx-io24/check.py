@@ -47,32 +47,34 @@ def main():
         (('J1', 'L9'), ('U5', '2')),     # A0 -> 688 P0
         (('J1', 'L24'), ('U5', '11')),   # A4 -> 688 P4
         (('J1', 'L21'), ('U5', '13')),   # A7 -> 688 P5
-        (('J1', 'L23'), ('U6', '9')),    # A5 -> 8255 A0
-        (('J1', 'L22'), ('U6', '8')),    # A6 -> 8255 A1
+        (('J1', 'L23'), ('U6', '10')),    # A5 -> 8255 A0
+        (('J1', 'L22'), ('U6', '9')),    # A6 -> 8255 A1
         (('J1', 'U6'), ('U17', '2')),    # D0 -> buffer A0
-        (('U17', '18'), ('U6', '34')),   # buffer B0 -> 8255 D0
+        (('U17', '18'), ('U6', '38')),   # buffer B0 -> 8255 D0
         (('J1', 'U3'), ('U17', '9')),    # D7 -> buffer A7
-        (('U17', '11'), ('U6', '27')),   # buffer B7 -> 8255 D7
-        (('U17', '19'), ('U6', '6')),    # buffer enable = /CS
+        (('U17', '11'), ('U6', '30')),   # buffer B7 -> 8255 D7
+        (('U17', '19'), ('U6', '7')),    # buffer enable = /CS
         (('U17', '1'), ('J1', 'U18')),   # buffer direction = /RD
-        (('J1', 'U18'), ('U6', '5')),    # /RD
-        (('J1', 'U19'), ('U6', '36')),   # /WR
-        (('U5', '19'), ('U6', '6')),     # /CS
+        (('J1', 'U18'), ('U6', '6')),    # /RD
+        (('J1', 'U19'), ('U6', '40')),   # /WR
+        (('U5', '19'), ('U6', '7')),     # /CS
         (('J1', 'L20'), ('U2', '1')),    # /RESET -> Schmitt
-        (('U2', '2'), ('U6', '35')),     # RESET -> 8255
+        (('U2', '2'), ('U6', '39')),     # RESET -> 8255
         (('J1', 'L4'), ('F2', '1')),     # +9V -> PTC
         (('F2', '2'), ('U1', '3')),      # PTC -> regulator
-        (('J1', 'L6'), ('U6', '7')),     # GND
+        (('J1', 'L6'), ('U6', '8')),     # GND
         (('J1', 'L3'), ('F3', '1')),     # bus +5V -> PTC
         (('F3', '2'), ('JP1', '3')),     # PTC -> jumper
-        (('U6', '26'), ('JP1', '2')),    # VCC from jumper
-        (('U6', '4'), ('U2', '6')),      # PA0 <- gate 3 (input 0)
-        (('U6', '18'), ('U3', '10')),    # PB0 <- input 8 (U3 gate 5)
-        (('U6', '14'), ('U9', '2')),     # PC0 -> 541 A0
-        (('U6', '10'), ('U9', '9')),     # PC7 -> 541 A7
+        (('U6', '29'), ('JP1', '2')),    # VCC from jumper
+        (('U6', '5'), ('U2', '6')),      # PA0 <- gate 3 (input 0)
+        (('U6', '20'), ('U3', '10')),    # PB0 <- input 8 (U3 gate 5)
+        (('U6', '16'), ('U9', '2')),     # PC0 -> 541 A0
+        (('U6', '11'), ('U9', '9')),     # PC7 -> 541 A7
         (('U9', '18'), ('R300', '1')),   # Y0 -> output 0
         (('X1', '1'), ('R100', '1')),    # %IX0.0 terminal
         (('X2', '8'), ('R115', '1')),    # %IX1.7 terminal
+        (('X4', '1'), ('F1', '1')),      # 24 V in -> fuse
+        (('X4', '3'), ('U16', '1')),     # sensor supply = fused +24 V
         (('X3', '1'), ('U16', '36')),    # %QX0.0 = OUT1
         (('X3', '8'), ('U16', '21')),    # %QX0.7 = OUT8
         (('U14', '9'), ('U16', '6')),    # opto 0 (unit 4) emitter -> IN1
@@ -83,7 +85,7 @@ def main():
             errors += 1
             print('NOT CONNECTED', a, b, pin_net.get(a), pin_net.get(b))
     # isolation: logic GND vs field GNDPWR must be different nets
-    if pin_net.get(('U6', '7')) == pin_net.get(('U16', '19')):
+    if pin_net.get(('U6', '8')) == pin_net.get(('U16', '19')):
         errors += 1
         print('ISOLATION: GND and GNDPWR are one net')
     print('nets: kicad %d, intended %d, errors %d' % (len(got), len(want), errors))
