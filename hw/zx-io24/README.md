@@ -41,11 +41,12 @@ use both.
 | `zx-io24.kicad_pro`, `zx-io24.kicad_sch` | the KiCad 10 project; root sheet + `bus`, `inputs`, `outputs` |
 | `zx-io24.pdf` | the schematic as PDF |
 | `bom.csv` | parts list (grouped) |
-| `zx-io24.kicad_pcb` | board **started** by `gen_pcb.py`: outline, isolation keep-out, all footprints with nets, placement; routing is to be done by hand |
+| `zx-io24.kicad_pcb` | the board: placed by `gen_pcb.py`, routed by Freerouting (`route.py`), copper pours |
 | `lib/zx-io24.kicad_sym`, `lib/zx-io24.pretty/` | VN808CM-E, 82C55A in PLCC-44, ZX bus connector and its footprint |
 | `gen_sch.py` | **the source of the schematic**: every part and net (uses `kisch.py`, `sexpr.py`) |
 | `gen_fp.py` | the footprints of `lib/zx-io24.pretty` |
-| `gen_pcb.py` | starts the board from the netlist (KiCad's Python) |
+| `gen_pcb.py` | places the board from the netlist (KiCad's Python) |
+| `route.py` | DSN export for Freerouting, SES import + copper pours |
 | `check.py` | compares the exported netlist with `nets.json` (the intended nets) plus spot checks |
 | `build.sh` | gen_fp + gen_sch, ERC, netlist check, PDF and BOM |
 
@@ -53,10 +54,22 @@ The schematic is generated: change `gen_sch.py` and run `./build.sh` (needs `kic
 flatpak KiCad is used when no `kicad-cli` is on the PATH). Edits made in Eeschema are lost at the
 next generation. ERC must stay at 0 errors and `check.py` at 0 errors.
 
-`gen_pcb.py` overwrites `zx-io24.kicad_pcb`, so run it only to start the board again (`flatpak
-run --command=python3 org.kicad.kicad gen_pcb.py NETLIST.net`). After schematic changes on a
-routed board use *Update PCB from Schematic* in Pcbnew; the footprints are linked to their
-symbols.
+`gen_pcb.py` overwrites `zx-io24.kicad_pcb` (with the routing), so run it only to start the board
+again (`flatpak run --command=python3 org.kicad.kicad gen_pcb.py NETLIST.net`). After schematic
+changes on a routed board use *Update PCB from Schematic* in Pcbnew; the footprints are linked to
+their symbols.
+
+Routing (net classes in `zx-io24.kicad_pro`: Default 0.25 mm, Supply 0.5 mm for +5V / GND / +9V,
+Field 0.4 mm for +24V / GNDPWR / the outputs, clearance 0.2-0.25 mm, vias 0.6 / 0.3 and 0.8 / 0.4):
+
+    flatpak run --command=python3 org.kicad.kicad route.py export .scratch/io24/zx-io24.dsn
+    java -jar freerouting-2.6.0.jar -de .scratch/io24/zx-io24.dsn -do .scratch/io24/zx-io24.ses -mp 100
+    flatpak run --command=python3 org.kicad.kicad route.py import .scratch/io24/zx-io24.ses
+
+The import adds the pours: GND on both layers of the logic part, GNDPWR on the bottom of the field
+part, +24V on the top around U16 / F1 / X4 (the 4 A path). Freerouting 2.6.0 routed every net
+without violations; the DRC then reports only silkscreen overlaps (cosmetic). A few tracks at the
+optocoupler pads are necked to 0.15 mm (the minimum in the rules, fine for common PCB makers).
 
 ## How it works
 
@@ -214,4 +227,5 @@ component side. The symbol names the upper row `U1..U28` and the lower row `L1..
 
 * The J1 socket part (tail length) and the support of the board behind the computer (it hangs
   on the socket; M3 holes H1-H3 for feet / a bracket).
-* The layout itself (routing, copper pours per zone, silkscreen of the terminals).
+* A manual review of the autorouted layout (short paths for the bypass capacitors, the silkscreen
+  texts that overlap pads).

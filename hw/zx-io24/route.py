@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Autorouting of zx-io24.kicad_pcb with Freerouting (Specctra DSN / SES).
+
+Runs with KiCad's Python (pcbnew):
+    flatpak run --command=python3 org.kicad.kicad route.py export OUT.dsn
+    java -jar freerouting-X.jar -de OUT.dsn -do OUT.ses -mp 100
+    flatpak run --command=python3 org.kicad.kicad route.py import OUT.ses
+"export" writes the board (net classes from zx-io24.kicad_pro: Default
+0.25 mm, Supply 0.5 mm, Field 0.4 mm; the ISOLATION keep-out becomes a
+keep-out for the router). "import" reads the routes back and adds the
+copper pours: GND on both layers of the logic part, GNDPWR on the bottom
+and +24V on the top of the field part (the 4 A path X4 - F1 - VN808 tab).
+"""
+import os
+import sys
+
+import pcbnew
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PCB = os.path.join(HERE, 'zx-io24.kicad_pcb')
+W, H = 90.0, 100.0
+ISO_TOP, ISO_BOT = 56.0, 60.0          # the isolation strip (gen_pcb.py)
+
+
+def mm(v):
+    return pcbnew.FromMM(v)
+
+
+def pour(board, net, layer, box, prio=0):
+    z = pcbnew.ZONE(board)
+    z.SetLayer(layer)
+    z.SetNet(board.FindNet(net))
+    z.SetAssignedPriority(prio)
+    z.SetLocalClearance(mm(0.3))
+    z.SetMinThickness(mm(0.25))
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+    z.SetThermalReliefGap(mm(0.3))
+    z.SetThermalReliefSpokeWidth(mm(0.4))
+    ol = z.Outline()
+    ol.NewOutline()
+    x1, y1, x2, y2 = box
+    for x, y in ((x1, y1), (x2, y1), (x2, y2), (x1, y2)):
+        ol.Append(mm(x), mm(y))
+    board.Add(z)
+
+
+def main():
+    cmd, path = sys.argv[1], os.path.abspath(sys.argv[2])
+    board = pcbnew.LoadBoard(PCB)
+    if cmd == 'export':
+        if not pcbnew.ExportSpecctraDSN(board, path):
+            raise SystemExit('DSN export failed')
+        print('written', path)
+        return
+    if cmd != 'import':
+        raise SystemExit('export | import')
+    if not pcbnew.ImportSpecctraSES(board, path):
+        raise SystemExit('SES import failed')
+    for z in list(board.Zones()):           # old pours (not the keep-out)
+        if not z.GetIsRuleArea():
+            board.Remove(z)
+    e = 0.3                                 # inside the board outline
+    logic = (e, e, W - e, ISO_TOP)
+    field = (e, ISO_BOT, W - e, H - e)
+    pour(board, 'GND', pcbnew.B_Cu, logic)
+    pour(board, 'GND', pcbnew.F_Cu, logic)
+    pour(board, 'GNDPWR', pcbnew.B_Cu, field)
+    pour(board, '+24V', pcbnew.F_Cu, (48.5, ISO_BOT, W - e, 90.0))
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    board.Save(PCB)
+    print('routes + pours ->', PCB)
+
+
+if __name__ == '__main__':
+    main()
