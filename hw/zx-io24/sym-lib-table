@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "zx-io24")(type "KiCad")(uri "${KIPRJMOD}/lib/zx-io24.kicad_sym")(options "")(descr "ZX-IO24 symbols"))
+)

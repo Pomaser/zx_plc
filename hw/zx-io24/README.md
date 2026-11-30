@@ -1,0 +1,175 @@
+# ZX-IO24: isolated 24 V I/O interface for ZX-PLC
+
+A board for the expansion bus of the ZX Spectrum 128 (48K, +2 too; +2A / +3 with a jumper) that
+connects ZX-PLC to industrial 24 V DC signals:
+
+* **16 inputs** 24 V DC, IEC 61131-2 type 1 (PNP sensors, current sinking), `%IX0.0`-`%IX1.7`
+* **8 outputs** 24 V DC / 0.5 A, high-side (PNP, current sourcing), short-circuit and
+  over-temperature protected, `%QX0.0`-`%QX0.7`
+* galvanic isolation of every signal by optocouplers (TLP291-4, 3750 Vrms); the ZX ground and
+  the field 0 V are not connected anywhere
+* push-in terminals WAGO 250-210 / 250-204 (3.5 mm, 0.2-1.5 mm²)
+* an LED on every input and output, a 24 V LED and a FAULT LED
+* the bus passes through to the edge fingers at the rear (other interfaces behind it)
+* a RESET button (resets the computer and the interface, as on the UR-4)
+* the logic is powered by the computer, the field side by the external 24 V supply
+
+It has the **register map of the TESLA UR-4** (82C55A, see [docs/ur-4](../../docs/ur-4/)), so
+ZX-PLC drives it without changes: **Setup > UR-4 I/O**.
+
+| Port | Address | Function |
+|---|---|---|
+| PA | 0x1F (31) | `%IX0.0`-`%IX0.7`, input, 24 V = 1 |
+| PB | 0x3F (63) | `%IX1.0`-`%IX1.7`, input, 24 V = 1 |
+| PC | 0x5F (95) | `%QX0.0`-`%QX0.7`, output, 1 = 24 V on the terminal |
+| CWR | 0x7F (127) | control word; ZX-PLC writes 0x92 (146): PA, PB in, PC out |
+
+The decoder selects the ports when A7 = 0, A0..A4 = 1, /IORQ = 0 and /M1 = 1 (the A5 / A6 lines
+pick the register). Like the UR-4 it shares port 0x1F with a Kempston joystick interface: do not
+use both.
+
+## Files
+
+| File | |
+|---|---|
+| `zx-io24.kicad_pro`, `zx-io24.kicad_sch` | the KiCad 10 project; root sheet + `bus`, `inputs`, `outputs` |
+| `zx-io24.pdf` | the schematic as PDF |
+| `bom.csv` | parts list (grouped) |
+| `zx-io24.kicad_pcb` | board **started** by `gen_pcb.py`: outline, all footprints with nets, rough placement; routing is to be done by hand |
+| `lib/zx-io24.kicad_sym`, `lib/zx-io24.pretty/` | VN808CM-E, ZX bus connector, WAGO and bus footprints |
+| `gen_sch.py` | **the source of the schematic**: every part and net (uses `kisch.py`, `sexpr.py`) |
+| `gen_fp.py` | the footprints of `lib/zx-io24.pretty` |
+| `gen_pcb.py` | starts the board from the netlist (KiCad's Python) |
+| `check.py` | compares the exported netlist with `nets.json` (the intended nets) plus spot checks |
+| `build.sh` | gen_fp + gen_sch, ERC, netlist check, PDF and BOM |
+
+The schematic is generated: change `gen_sch.py` and run `./build.sh` (needs `kicad-cli`; the
+flatpak KiCad is used when no `kicad-cli` is on the PATH). Edits made in Eeschema are lost at the
+next generation. ERC must stay at 0 errors and `check.py` at 0 errors.
+
+`gen_pcb.py` overwrites `zx-io24.kicad_pcb`, so run it only to start the board again (`flatpak
+run --command=python3 org.kicad.kicad gen_pcb.py NETLIST.net`). After schematic changes on a
+routed board use *Update PCB from Schematic* in Pcbnew; the footprints are linked to their
+symbols.
+
+## How it works
+
+### Bus side (ZX GND, +5 V)
+
+* **U5 74HCT688** compares A0..A4, A7, /IORQ, /M1 with 1,1,1,1,1,0,0,1 and gives /CS. Because
+  /M1 must be 1, the interface ignores the interrupt acknowledge cycle.
+* **U6 82C55A** (CMOS 8255, DIP-40 in a socket): D0..D7, /RD, /WR from the bus, A0 = bus A5,
+  A1 = bus A6, RESET from U2A.
+* **Reset:** the bus /RESET goes through a Schmitt inverter U2A (74HCT14) to RESET of the 82C55;
+  U2B makes a clean /RST. SW1 (through 100 Ω) pulls the bus /RESET low and resets the computer too.
+* **Output enable (U7, U8A).** After a reset all 82C55 ports are inputs, and port C has a bus-hold
+  that pulls it to 1. Without care every output would switch on until the program configures the
+  chip. Therefore the buffer U9 (74HCT541) to the output optocouplers is enabled by the flip-flop
+  U8A (74HCT74):
+  * RESET sets it (/S = /RST): outputs disabled; U9 /G2 = RESET disables them during the reset too.
+  * U7 (74HCT238) gives a rising edge at the start of every write of a **mode word** to 0x7F
+    (/CS, /WR, D7 = 1). U8A then stores D0: port C lower half as output (D0 = 0, e.g. 0x92) enables
+    the outputs, as input (D0 = 1, e.g. 0x9B) disables them. The data are valid on the Z80 bus
+    before /WR goes low in an I/O write, so the edge at the start is safe.
+  * ZX-PLC writes 0x92 when it switches the UR-4 I/O on and 0x9B when it switches it off.
+    Bit set / reset words (D7 = 0) do not touch the flip-flop.
+  * The UR-4 detection of ZX-PLC (`ur_toggle`) writes 0x55 / 0xAA to PC after 0x92 and reads it
+    back, so the outputs get two pulses of about 10 µs. The optocouplers and the VN808 (turn-on
+    delay tens of µs) mostly swallow them. If that matters, the detection could use a mode word
+    with only port C upper as output (0x93, outputs stay disabled) and test the upper nibble.
+* **Logic supply:** solder jumper JP1, 1-2 (default) = +5 V from the bus +9 V through U1
+  (AMS1117-5.0), 2-3 = the bus +5 V directly (+2A / +3, which have no +9 V). Consumption about
+  40 mA with every output on (8 × ~4 mA opto LEDs + 16 × 0.5 mA pull-ups + the CMOS chips).
+
+### Inputs (field side GNDPWR, per channel)
+
+```
+ X1/X2 ── 3k3 ──┬── LED green ── zener 6V2 ── opto LED ── 0V (GNDPWR)
+                └── 1N4148W ── 0V          (reverse polarity)
+```
+
+| Input voltage | current | state |
+|---|---|---|
+| < ~9 V (LED 2.0 + zener 6.2 + opto 1.2 V) | 0 | OFF (type 1: OFF up to 5 V) |
+| 15 V | (15 - 9.4) / 3.3k = 1.7 mA | ON (type 1: ON from 15 V, 2 mA nominal) |
+| 24 V | 4.4 mA | ON; 3k3 dissipates 64 mW (1206) |
+| 30 V | 6.2 mA | ON; 0.13 W |
+
+On the logic side the opto transistor pulls a 10 k pull-up low (10 nF filter), and U2..U4
+(74HCT14, Schmitt) invert it back: 24 V on the input reads as 1 in PA / PB. 0.5 mA collector current
+needs a CTR of 30 % at 1.7 mA; the TLP291-4 has at least 50 %.
+
+### Outputs (field side, per channel)
+
+PC bit = 1 -> U9 drives the opto LED through 1 k (~3.8 mA) -> the opto transistor pulls the input
+of **U16 VN808CM-E** (ST octal high-side driver) to +5VP -> OUTx = +24 V. A 10 k pull-down keeps
+the input low otherwise (VIL 1.25 V, VIH 2.25 V, max 5.5 V).
+
+* VN808CM-E: 0.7 A per channel (R_DS(on) 0.16 Ω), current limit 1.7 A, thermal shutdown per
+  channel and of the case, inductive clamp at VCC - 52 V (relays and valves need no free-wheeling
+  diode, but one at the coil is still kind to the driver), turns off when its GND is lost.
+  STATUS (any channel over temperature) lights the red FAULT LED.
+* +5VP (field 5 V for the VN808 inputs): 2 × 1k5 (1206) + 5V1 zener from +24 V, ~6 mA at 24 V;
+  the load is at most 8 × 0.5 mA.
+* Power: 8 × (0.5 A)² × 0.16 Ω = 0.32 W at 25 °C (about 0.6 W hot); the PowerSO-36 tab is
+  VCC (+24 V): give it a copper area with the thermal vias of the footprint.
+* Yellow LED + 10 k on every output terminal (2.2 mA at 24 V).
+
+### Field supply
+
+X4 (24 V DC in) -> F1 5 A slow (SMD 1206 fuse, e.g. Littelfuse 0466005) -> +24V. D1 SMBJ30A clamps
+surges; with reverse polarity it conducts and blows F1. C31 100 µF / 50 V, C32 100 nF, green 24 V
+LED. Total load: 8 × 0.5 A outputs + sensor supply (X1 / X2 pin 9) + ~70 mA for the board.
+
+## Terminals
+
+| Terminal | Pin 1-8 | Pin 9 | Pin 10 |
+|---|---|---|---|
+| X1 (250-210) | `%IX0.0`-`%IX0.7` | +24 V (sensors, fused) | 0 V |
+| X2 (250-210) | `%IX1.0`-`%IX1.7` | +24 V (sensors, fused) | 0 V |
+| X3 (250-210) | `%QX0.0`-`%QX0.7` | 0 V (load return) | 0 V |
+| X4 (250-204) | 1, 2: +24 V in | 3, 4: 0 V | |
+
+## Bus connector
+
+Pinout from the Sinclair Wiki (ZX Spectrum 128 edge connector). The rows are numbered **from right
+to left looking into the rear of the computer**, 5 is the key slot, the upper row is the component
+side. The symbol names the upper row `U1..U28` and the lower row `L1..L28`. Both connectors carry all
+signals 1:1.
+
+* **J1**: a 2 × 28, 0.1" dual-readout card-edge socket with a key in position 5, plugged onto the
+  computer. The footprint expects two rows of solder tails 5.08 mm apart (EDAC 345 style):
+  **check it against the connector you buy before ordering the PCB** (row pitch, which row carries
+  the upper contacts, mounting). The board then lies behind the computer, components up.
+* **J2**: edge fingers at the rear edge (the same layout as the computer's edge, slot at 5), for
+  interfaces behind it. Order the PCB 1.6 mm thick with hard gold on the fingers and a 30° bevel.
+* +2A / +3 differ on some pins (U4, U20, U23, U28, L4, L15-L18, L25). The board uses only D0-D7,
+  A0-A7, /IORQ, /RD, /WR, /M1, /RESET, +5 V, +9 V and GND.
+
+## Isolation and layout rules
+
+* Logic (west, ZX GND / +5V) and field (east, GNDPWR / +24V) zones; the optocouplers straddle the
+  4 mm `ISOLATION` rule area, which forbids tracks, vias and pours on all layers. Keep ≥ 4 mm
+  between any logic and field copper (the TLP291-4 pad rows are about 5 mm apart). No ground
+  plane may cross the strip.
+* Wide tracks for +24 V, GNDPWR and the outputs (0.5 A: ≥ 0.6 mm in 35 µm copper; the X4 to F1 to
+  U16 path for 4 A: ≥ 2.5 mm or a pour).
+* Decoupling: C10..C18 next to the VCC pins of U2..U9, C30 at U16 pin 1.
+
+## Assembly and test
+
+1. Solder the SMD parts, then the 82C55A socket, J1, SW1 and the terminals.
+2. Without the 82C55A and without the computer: apply 24 V to X4. The green 24 V LED is on, +5VP
+   = 5.1 V, all outputs 0 V. An input at 24 V lights its green LED.
+3. In the computer (switched off when plugging in), JP1 as needed. Load ZX-PLC, **Setup > UR-4
+   I/O** must be accepted (no "No UR-4 interface"). Until then all outputs must stay off.
+4. Run a program that copies inputs to outputs; check every input (24 V = TRUE in the simulation)
+   and every output (TRUE = 24 V and the yellow LED). Short an output to 0 V: it limits, after
+   a while the FAULT LED lights, the other outputs keep working.
+5. Switch UR-4 I/O off: all outputs off.
+
+## Open points
+
+* The J1 socket part and its footprint (see above); the board shape and mounting behind the
+  computer case.
+* The layout itself (routing, copper pours per zone, silkscreen of the terminals).

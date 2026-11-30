@@ -1,0 +1,175 @@
+(kicad_sch
+	(version 20250610)
+	(generator "zx-io24-gen")
+	(generator_version "10.0")
+	(uuid "da952c3c-5977-5352-b602-e522a35d07bc")
+	(paper "A4")
+	(title_block
+		(title "ZX-IO24: isolated 24 V I/O for ZX-PLC")
+		(company "ZX-PLC")
+		(rev "1")
+	)
+	(lib_symbols)
+	(sheet
+		(at 30 50)
+		(size 55 25)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "df9f02bd-a7b8-5821-a79c-5fbea03d69dc")
+		(property "Sheetname" "Bus"
+			(at 30 49.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "bus.kicad_sch"
+			(at 30 75.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "zx-io24"
+				(path "/da952c3c-5977-5352-b602-e522a35d07bc"
+					(page "2")
+				)
+			)
+		)
+	)
+	(text "ZX bus, decoder, 82C55, output enable"
+		(exclude_from_sim no)
+		(at 32 55 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left top)
+		)
+		(uuid "0c86fa37-1cab-5ff5-ae42-4a96c2bdff99")
+	)
+	(sheet
+		(at 100 50)
+		(size 55 25)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "e1044c87-c951-59f5-b011-cbdf81bcec48")
+		(property "Sheetname" "Inputs"
+			(at 100 49.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "inputs.kicad_sch"
+			(at 100 75.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "zx-io24"
+				(path "/da952c3c-5977-5352-b602-e522a35d07bc"
+					(page "3")
+				)
+			)
+		)
+	)
+	(text "16 isolated inputs 24 V DC (type 1)"
+		(exclude_from_sim no)
+		(at 102 55 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left top)
+		)
+		(uuid "fce8a812-495c-5809-b49f-baac774310db")
+	)
+	(sheet
+		(at 170 50)
+		(size 55 25)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "ce12d262-8a9e-5d10-9bad-ad185aec12d5")
+		(property "Sheetname" "Outputs"
+			(at 170 49.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "outputs.kicad_sch"
+			(at 170 75.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "zx-io24"
+				(path "/da952c3c-5977-5352-b602-e522a35d07bc"
+					(page "4")
+				)
+			)
+		)
+	)
+	(text "8 isolated outputs 24 V DC / 0.5 A (PNP)"
+		(exclude_from_sim no)
+		(at 172 55 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left top)
+		)
+		(uuid "4bfd8373-3e36-5649-8240-0fa2c12ec452")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

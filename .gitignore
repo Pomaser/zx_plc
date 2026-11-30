@@ -10,3 +10,8 @@ tools/zx0/zx0
 tools/zx0/dzx0
 web/loading.png
 src/demo_proj.zx0
+hw/**/*-backups/
+hw/**/fp-info-cache
+hw/**/*.kicad_prl
+hw/**/_autosave-*
+hw/**/~*.lck
