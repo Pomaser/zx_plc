@@ -5,11 +5,9 @@
   solder pins staggered in two rows 2.3 mm apart (odd poles in the front row,
   5 mm behind the wire-entry face; body 12 mm deep; L = n x 3.5 + 1.5 mm;
   drill 1.1 +0.1 mm). Data sheet 250-210, version 23.01.2026.
-- ZX bus edge fingers 2x28 / 2.54 mm with the key slot at position 5 (the
-  pass-through at the rear edge). Upper row (component side) on F.Cu.
-- ZX bus socket 2x28 / 2.54 mm, two rows of solder tails 5.08 mm (0.2")
-  apart, for a 0.1" dual-readout card-edge receptacle (EDAC 345 style).
-  CHECK the tail layout against the connector actually bought.
+- ZX bus socket 2x28 / 2.54 mm, key at 5, straddle mounted on the front
+  edge of the board (the board lies in the plane of the computer's board):
+  upper contacts on F.Cu pads, lower contacts on B.Cu pads.
 
 Pin 1 of the bus is at the right end looking into the rear of the computer,
 i.e. at +x when the board lies behind the computer, components up, with the
@@ -101,69 +99,39 @@ def zx_x(n):
     return round(-(n - 1) * ZX_PITCH, 4)
 
 
-def zx_fingers():
-    """Edge fingers. Board edge at y = 0, the board lies at y < 0."""
-    name = 'ZX_Edge_Fingers_2x28_P2.54mm'
+def zx_socket():
+    """Straddle-mount card-edge socket: its two rows of solder tails clamp the
+    front edge of the board. Board edge at y = 0, the board lies at y > 0,
+    the socket body (and the computer) at y < 0. U = upper contacts, F.Cu."""
+    name = 'ZX_Edge_Socket_Straddle_2x28_P2.54mm'
     items = []
     for n in ZX_POS:
         for side, layer in (('U', 'F'), ('L', 'B')):
-            items.append([S('pad'), '%s%d' % (side, n), S('connect'), S('rect'),
-                          [S('at'), zx_x(n), -4.25], [S('size'), 1.8, 7.5],
-                          [S('layers'), '%s.Cu' % layer, '%s.Mask' % layer],
-                          [S('uuid'), uid('pad', name, side, n)]])
-    # key slot at position 5: 1.6 mm wide, 8 mm deep (Edge.Cuts)
-    xs = zx_x(5)
-    items.append(line((xs - 0.8, 0), (xs - 0.8, -8), 'Edge.Cuts', 0.1, name + 'k1'))
-    items.append(line((xs - 0.8, -8), (xs + 0.8, -8), 'Edge.Cuts', 0.1, name + 'k2'))
-    items.append(line((xs + 0.8, -8), (xs + 0.8, 0), 'Edge.Cuts', 0.1, name + 'k3'))
-    x1, x2 = zx_x(28) - 1.27, zx_x(1) + 1.27
-    items += rect(x1, -9, x2, 0, 'F.CrtYd', 0.05, name)
-    items.append(fp_text('1', zx_x(1), -10, 'F.SilkS', name))
-    items.append(fp_text('28', zx_x(28), -10, 'F.SilkS', name))
-    items.append(fp_text('ZX BUS OUT - board edge, chamfer 30 deg', (x1 + x2) / 2,
-                         1.5, 'F.Fab', name))
-    return footprint(name, 'ZX Spectrum expansion bus, edge fingers 2x28 2.54 mm, '
-                     'slot at 5; U = upper / component side (F.Cu), L = lower '
-                     '(B.Cu). The board edge must run along y = 0 and be broken '
-                     'at the slot.', 'smd', (x2 + 2, -4), ((x1 + x2) / 2, -12),
-                     items)
-
-
-def zx_socket():
-    """Card-edge receptacle, dual-row DIP tails: U row at y = 0, L row at
-    y = -5.08 (towards the computer / the board edge)."""
-    name = 'ZX_Edge_Socket_2x28_P2.54mm'
-    items = []
-    for n in ZX_POS:
-        for side, y in (('U', 0), ('L', -5.08)):
-            first = (n == 1)
-            items.append([S('pad'), '%s%d' % (side, n), S('thru_hole'),
-                          S('rect') if first else S('circle'),
-                          [S('at'), zx_x(n), y], [S('size'), 1.7, 1.7],
-                          [S('drill'), 1.0], [S('layers'), '*.Cu', '*.Mask'],
+            items.append([S('pad'), '%s%d' % (side, n), S('smd'), S('rect'),
+                          [S('at'), zx_x(n), 3.25], [S('size'), 1.6, 5.5],
+                          [S('layers'), '%s.Cu' % layer, '%s.Mask' % layer,
+                           '%s.Paste' % layer],
                           [S('uuid'), uid('pad', name, side, n)]])
     x1, x2 = zx_x(28) - 5.5, zx_x(1) + 5.5      # body incl. the end flanges
-    items += rect(x1, -7.6, x2, 2.5, 'F.Fab', 0.1, name)
-    items += rect(x1 - 0.11, -7.71, x2 + 0.11, 2.61, 'F.SilkS', 0.12, name + 's')
-    items += rect(x1 - 0.5, -8.1, x2 + 0.5, 3, 'F.CrtYd', 0.05, name + 'c')
+    items += rect(x1, -11, x2, 0, 'F.Fab', 0.1, name)
+    items += rect(x1 - 0.5, -11.5, x2 + 0.5, 6.5, 'F.CrtYd', 0.05, name + 'c')
     xs = zx_x(5)
-    items.append(fp_text('KEY', xs, -2.54, 'F.SilkS', name, size=0.8))
-    items.append(fp_text('1', zx_x(1), 3.8, 'F.SilkS', name))
-    items.append(fp_text('28', zx_x(28), 3.8, 'F.SilkS', name))
-    items.append(fp_text('CHECK tails vs. connector datasheet', (x1 + x2) / 2,
-                         -9.5, 'F.Fab', name))
-    return footprint(name, 'ZX Spectrum expansion bus socket, 0.1" dual readout '
-                     'card-edge receptacle 2x28, key at 5, tail rows 5.08 mm '
-                     '(EDAC 345 style). U row = upper contacts. Verify with the '
-                     'chosen part.', 'through_hole', (x2 + 2, -2.5),
-                     ((x1 + x2) / 2, -11), items)
+    items.append(fp_text('KEY', xs, -5, 'F.Fab', name, size=0.8))
+    items.append(fp_text('1', zx_x(1), 7.5, 'F.SilkS', name))
+    items.append(fp_text('28', zx_x(28), 7.5, 'F.SilkS', name))
+    items.append(fp_text('board edge - the socket straddles it', (x1 + x2) / 2,
+                         -12.5, 'F.Fab', name))
+    return footprint(name, 'ZX Spectrum expansion bus socket, 0.1" card-edge '
+                     'receptacle 2x28 with key at 5, solder tails straddling a '
+                     '1.6 mm board (upper row on F.Cu, lower row on B.Cu). '
+                     'Check the tail length / pitch of the chosen part.', 'smd',
+                     (x2 + 2, 3), ((x1 + x2) / 2, -14), items)
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
     save(wago(10, '250-210'))
     save(wago(4, '250-204'))
-    save(zx_fingers())
     save(zx_socket())
     print('footprints:', sorted(os.listdir(OUT)))
 

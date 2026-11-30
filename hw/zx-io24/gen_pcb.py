@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
-"""Start the ZX-IO24 board: outline, footprints with nets, rough placement.
+"""Start the ZX-IO24 board: outline, footprints with nets, placement.
 
 Runs with KiCad's Python (pcbnew), e.g.
     flatpak run --command=python3 org.kicad.kicad gen_pcb.py NETLIST.net
 It reads the netlist exported from the schematic, loads every footprint, links
 it to its schematic symbol (so "Update PCB from Schematic" matches it), sets
-the nets and places the parts in their zones. Tracks are left to the layout
-by hand. Re-running overwrites zx-io24.kicad_pcb: use it only to start over.
+the nets and places the parts. Tracks are left to the layout by hand.
+Re-running overwrites zx-io24.kicad_pcb: use it only to start over.
 
-Board (top view, the computer is north of the board, components up):
-    north edge: J1, the bus socket, plugs onto the computer's edge
-    south edge: J2, edge fingers (pass-through), X3 / X4 terminals
-    east edge:  X1, X2 input terminals
-    west part = logic (ZX GND, +5V); east part = field (GNDPWR, 24 V);
-    the optocouplers straddle a 4 mm keep-out strip between them.
+The board lies flat in the plane of the computer's board (top view, the
+computer is north of the board, components up):
+    north (front) edge: J1, the bus socket straddling the board edge
+    south (rear) edge:  X1, X2 = the 16 inputs
+    east side:          X3 = the 8 outputs, X4 = 24 V DC in
+Every input has its own column of parts in line with its terminal pin
+(3.5 mm pitch: 3k3, 1N4148W, LED, zener, opto, pull-up, filter capacitor);
+every output has its own row in line with its pin (1k, opto, pull-down,
+LED + 10k). The logic (ZX GND) is the front part, the field (GNDPWR) the
+rear band and the east band; the optocouplers straddle the L-shaped
+ISOLATION keep-out between them.
 """
 import os
 import sys
@@ -25,9 +30,13 @@ sys.path.insert(0, HERE)
 from sexpr import find, findall, parse  # noqa: E402
 
 SYSFP = os.environ.get('KICAD_FOOTPRINT_DIR', '/app/share/kicad/footprints')
-W, H = 200.0, 110.0            # board size (mm)
-ISO_X = 103.0                  # centre of the isolation strip
+W, H = 130.0, 125.0            # board size (mm)
+ISO_Y = 82.0                   # centre of the horizontal isolation strip
+ISO_X = 78.0                   # centre of the vertical one
 ISO_W = 4.0
+PITCH = 3.5                    # WAGO 250 pin spacing
+X1_X, X2_X = 8.0, 46.5         # pole 1 of the input terminals
+X3_Y = 64.0                    # pole 1 of the output terminal (poles go north)
 
 
 def mm(x, y):
@@ -47,39 +56,69 @@ def load_fp(libname):
     return fp
 
 
-def field_side(ref):
-    """Field-side parts by their reference ranges (see gen_sch.py)."""
-    kind, num = ref.rstrip('0123456789'), int(ref.lstrip('ABCDEFGHIJKLMNOPQRSTUVWXYZ#'))
-    if kind == 'D' or kind == 'F':
-        return True
-    if kind == 'R':
-        return 100 <= num < 200 or num >= 310
-    if kind == 'C':
-        return 30 <= num < 40
-    return False
+def in_x(i):
+    """x of input i (0..15) = its terminal pin."""
+    return X1_X + PITCH * i if i < 8 else X2_X + PITCH * (i - 8)
 
 
-# fixed positions: ref -> (x, y, rotation)
-FIXED = {
-    'J1': (80, 10, 0),           # socket: pin 1 at x = 80, L row to the north
-    'J2': (80, H, 0),            # fingers: board edge at y = H
-    'X1': (W - 5, 46, 90),       # wire entry faces east, pole 1 at the south
-    'X2': (W - 5, 92, 90),
-    'X3': (118, H - 5, 0),       # wire entry faces south
-    'X4': (165, H - 5, 0),
-    'U6': (18, 42, 90),          # 82C55A, DIP-40 (origin = pin 1)
-    'U5': (20, 55, 0), 'U7': (38, 55, 0), 'U8': (54, 55, 0), 'U9': (72, 55, 0),
-    'U2': (92, 25, 0), 'U3': (92, 45, 0), 'U4': (92, 65, 0),
-    'U1': (15, 94, 0), 'JP1': (28, 94, 0), 'SW1': (92, 96, 0),
-    'U16': (150, 85, 90),        # VN808, PowerSO-36
-    'F1': (185, 92, 0), 'D1': (180, 82, 0), 'C31': (170, 72, 0),
-    'H1': (4, 22, 0), 'H2': (W - 16, 4, 0), 'H3': (4, H - 14, 0),
-    'H4': (W - 16, H - 4, 0),
-}
-for k in range(4):                                       # input optos
-    FIXED['U%d' % (10 + k)] = (ISO_X, 14 + k * 14, 180)  # LED side east
-for k in range(2):                                       # output optos
-    FIXED['U%d' % (14 + k)] = (ISO_X, 72 + k * 14, 0)    # LED side west
+def out_y(j):
+    """y of output j (0..7) = its terminal pin."""
+    return X3_Y - PITCH * j
+
+
+def placement():
+    """ref -> (x, y, rotation in degrees, counter-clockwise)."""
+    p = {
+        'J1': (73, 0, 0),             # pin 1 at x = 73, board edge y = 0
+        'X1': (X1_X, H - 5, 0),       # wire entry faces south
+        'X2': (X2_X, H - 5, 0),
+        'X3': (W - 5, X3_Y, 90),      # wire entry faces east, pole 1 south
+        'X4': (W - 5, 112, 90),
+        # logic
+        'U6': (6, 28, 90),            # 82C55A, DIP-40 (origin = pin 1)
+        'U17': (64, 20, 0),           # 74HCT245 next to J1
+        'U5': (12, 42, 0), 'U7': (27, 42, 0), 'U8': (38, 42, 0),
+        'U9': (52, 42, 0),
+        'U2': (14, 61, 0), 'U3': (32, 61, 0), 'U4': (50, 61, 0),
+        'U1': (65, 33, 0), 'JP1': (65, 40, 0), 'F2': (61, 46, 0),
+        'F3': (67, 46, 0), 'SW1': (56, 53, 0),   # SW1 origin = pad 1
+        'C1': (58.5, 33, 0), 'C2': (60, 39.5, 90), 'C3': (67, 50.5, 0),
+        # field, outputs
+        'U16': (96, 52, 0),           # VN808, outputs face east
+        'C30': (96, 63, 0), 'R330': (92, 40, 0), 'D410': (98, 40, 0),
+        # field supply near X4
+        'F1': (112, 110, 0), 'D1': (112, 103, 0), 'C31': (100, 108, 0),
+        'H1': (W - 4, 4, 0), 'H2': (W - 4, H - 4, 0), 'H3': (88, H - 5, 0),
+        'H4': (86, 10, 0),
+    }
+    for i in range(16):               # input columns
+        x = in_x(i)
+        p['R%d' % (100 + i)] = (x, 107, 90)     # 3k3 1206
+        p['D%d' % (100 + i)] = (x, 102, 90)     # 1N4148W
+        p['D%d' % (200 + i)] = (x, 97.5, 90)    # LED green
+        p['D%d' % (300 + i)] = (x, 92.5, 90)    # zener 6V2
+        p['R%d' % (200 + i)] = (x, 74, 90)      # pull-up 10k (logic)
+        p['C%d' % (100 + i)] = (x, 70, 90)      # 10n (logic)
+    for g in range(4):                # input optos, LED side (pins 1-8) south
+        x = (in_x(4 * g) + in_x(4 * g + 3)) / 2
+        p['U%d' % (10 + g)] = (x, ISO_Y, 90)
+    for j in range(8):                # output rows
+        y = out_y(j)
+        p['R%d' % (300 + j)] = (71.5, y, 0)     # 1k (logic)
+        p['R%d' % (310 + j)] = (86, y, 0)       # pull-down 10k
+        p['R%d' % (320 + j)] = (109.5, y, 0)    # LED resistor 10k
+        p['D%d' % (400 + j)] = (114, y, 0)      # LED yellow
+    for g in range(2):                # output optos, LED side (pins 1-8) west
+        y = (out_y(4 * g) + out_y(4 * g + 3)) / 2
+        p['U%d' % (14 + g)] = (ISO_X, y, 0)
+    # the rest in small grids
+    logic = ['R1'] + ['C%d' % (10 + k) for k in range(10)]
+    for k, ref in enumerate(logic):
+        p[ref] = (4 + k * 4.6, 52.5, 0)
+    field = ['C32', 'C33', 'D2', 'R340', 'D411', 'R341', 'R342']
+    for k, ref in enumerate(field):
+        p[ref] = (86 + (k % 5) * 6, 90 + (k // 5) * 5, 0)
+    return p
 
 
 def main():
@@ -87,8 +126,7 @@ def main():
     out = os.path.join(HERE, 'zx-io24.kicad_pcb')
     board = pcbnew.NewBoard(out)
     board.SetCopperLayerCount(2)
-    ds = board.GetDesignSettings()
-    ds.m_CopperEdgeClearance = pcbnew.FromMM(0.5)
+    board.GetDesignSettings().m_CopperEdgeClearance = pcbnew.FromMM(0.3)
 
     nets = {}
     pad_net = {}
@@ -100,9 +138,9 @@ def main():
         for node in findall(n, 'node'):
             pad_net[(find(node, 'ref')[1], find(node, 'pin')[1])] = name
 
-    comps = findall(find(t, 'components'), 'comp')
-    grid = {'logic': [6, 70], 'field': [112, 10]}
-    for c in comps:
+    place = placement()
+    missing = []
+    for c in findall(find(t, 'components'), 'comp'):
         ref = find(c, 'ref')[1]
         fp = load_fp(find(c, 'footprint')[1])
         fp.SetReference(ref)
@@ -110,36 +148,23 @@ def main():
         sp = find(find(c, 'sheetpath'), 'tstamps')[1]
         stamp = find(c, 'tstamps')[1]
         fp.SetPath(pcbnew.KIID_PATH(sp + stamp))
-        my = []
         for pad in fp.Pads():
             name = pad_net.get((ref, pad.GetNumber()))
             if name:
                 pad.SetNet(nets[name])
-                my.append(name)
-        if ref in FIXED:
-            x, y, r = FIXED[ref]
+        if ref in place:
+            x, y, r = place[ref]
         else:
-            zone = 'field' if field_side(ref) else 'logic'
-            g = grid[zone]
-            x, y, r = g[0], g[1], 0
-            if zone == 'logic':          # rows between the ICs and J2
-                g[0] += 5
-                if g[0] > 84:
-                    g[0], g[1] = 6, g[1] + 4
-            else:                        # field zone west of X1 / X2
-                g[1] += 4
-                if g[1] > 70:
-                    g[0], g[1] = g[0] + 6, 10
+            missing.append(ref)
+            x, y, r = W + 10, 10 + 5 * len(missing), 0
         fp.SetPosition(mm(x, y))
         fp.SetOrientationDegrees(r)
         board.Add(fp)
+    if missing:
+        print('NOT PLACED (right of the board):', ' '.join(missing))
 
-    # outline with the key slot gap of J2 (the slot itself is in J2)
-    slot_x = 80 - 4 * 2.54
-    pts = [(0, 0), (W, 0), (W, H), (slot_x + 0.8, H)]
-    seg = [(pts[i], pts[i + 1]) for i in range(3)]
-    seg += [((slot_x - 0.8, H), (0, H)), ((0, H), (0, 0))]
-    for a, b in seg:
+    for a, b in (((0, 0), (W, 0)), ((W, 0), (W, H)), ((W, H), (0, H)),
+                 ((0, H), (0, 0))):
         s = pcbnew.PCB_SHAPE(board)
         s.SetShape(pcbnew.SHAPE_T_SEGMENT)
         s.SetStart(mm(*a))
@@ -148,7 +173,7 @@ def main():
         s.SetWidth(pcbnew.FromMM(0.1))
         board.Add(s)
 
-    # isolation keep-out: no copper, tracks, vias or pour in the strip
+    # isolation keep-out (L shape): no tracks, vias or pours in the strip
     z = pcbnew.ZONE(board)
     z.SetIsRuleArea(True)
     z.SetDoNotAllowTracks(True)
@@ -160,24 +185,21 @@ def main():
     z.SetZoneName('ISOLATION')
     ol = z.Outline()
     ol.NewOutline()
-    for x, y in ((ISO_X - ISO_W / 2, 0), (ISO_X + ISO_W / 2, 0),
-                 (ISO_X + ISO_W / 2, H), (ISO_X - ISO_W / 2, H)):
+    h = ISO_W / 2
+    for x, y in ((ISO_X - h, 0), (ISO_X + h, 0), (ISO_X + h, ISO_Y + h),
+                 (0, ISO_Y + h), (0, ISO_Y - h), (ISO_X - h, ISO_Y - h)):
         ol.Append(pcbnew.FromMM(x), pcbnew.FromMM(y))
     board.Add(z)
 
-    # silkscreen notes
-    for txt, x, y, layer in (
-            ('ZX-IO24  isolated 24 V I/O for ZX-PLC', 30, 101, pcbnew.F_SilkS),
-            ('LOGIC (ZX)', 60, 66, pcbnew.F_SilkS),
-            ('FIELD 24 V', 140, 66, pcbnew.F_SilkS),
-            ('%IX0.0-0.7', W - 14, 30, pcbnew.F_SilkS),
-            ('%IX1.0-1.7', W - 14, 75, pcbnew.F_SilkS),
-            ('%QX0.0-0.7', 136, H - 13, pcbnew.F_SilkS),
-            ('24V DC', 170, H - 13, pcbnew.F_SilkS)):
+    for txt, x, y in (('ZX-IO24', 40, 34), ('LOGIC (ZX)', 40, 76.5),
+                      ('FIELD 24 V', 105, 30),
+                      ('%IX0.0 ... %IX0.7', X1_X + 14, H - 14),
+                      ('%IX1.0 ... %IX1.7', X2_X + 14, H - 14),
+                      ('%QX0.0-0.7', W - 14, 30), ('24V DC', W - 14, 96)):
         tx = pcbnew.PCB_TEXT(board)
         tx.SetText(txt)
         tx.SetPosition(mm(x, y))
-        tx.SetLayer(layer)
+        tx.SetLayer(pcbnew.F_SilkS)
         tx.SetTextSize(mm(1.2, 1.2))
         board.Add(tx)
 

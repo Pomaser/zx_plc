@@ -41,8 +41,7 @@ FP = {
     'HSOP36': 'Package_SO:HSOP-36-1EP_11.0x15.9mm_P0.65mm_SlugDown_ThermalVias',
     'SW': 'Button_Switch_THT:SW_PUSH_6mm',
     'SJ3': 'Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm',
-    'SOCKET': L + 'ZX_Edge_Socket_2x28_P2.54mm',
-    'FINGERS': L + 'ZX_Edge_Fingers_2x28_P2.54mm',
+    'SOCKET': L + 'ZX_Edge_Socket_Straddle_2x28_P2.54mm',
     'W10': L + 'WAGO_250-210_1x10_P3.5mm',
     'W4': L + 'WAGO_250-204_1x04_P3.5mm',
 }
@@ -55,13 +54,13 @@ ZX_UPPER = ['A15', 'A13', 'D7', 'U4', None, 'D0', 'D1', 'D2', 'D6', 'D5', 'D3',
             'D4', '~{INT}', '~{NMI}', '~{HALT}', '~{MREQ}', '~{IORQ}', '~{RD}',
             '~{WR}', '-5V', '~{WAIT}', '+12V', '12VAC', '~{M1}', '~{RFSH}',
             'A8', 'A10', 'U28']
-ZX_LOWER = ['A14', 'A12', '+5V_ZX', '+9V', None, 'GND', 'GND', 'CK', 'A0', 'A1',
+ZX_LOWER = ['A14', 'A12', '+5V_ZX', '+9V_ZX', None, 'GND', 'GND', 'CK', 'A0', 'A1',
             'A2', 'A3', 'L13', 'GND', 'L15', 'L16', 'L17', 'L18', '~{BUSRQ}',
             '~{RESET}', 'A7', 'A6', 'A5', 'A4', '~{ROMCS}', '~{BUSACK}', 'A9',
             'A11']
 # pin names shown on the symbol
 ZX_UNAME = {'U4': 'NC', 'U28': 'NC'}
-ZX_LNAME = {'+5V_ZX': '+5V', 'L13': 'NC', 'L15': 'NC', 'L16': 'NC', 'L17': 'NC',
+ZX_LNAME = {'+5V_ZX': '+5V', '+9V_ZX': '+9V', 'L13': 'NC', 'L15': 'NC', 'L16': 'NC', 'L17': 'NC',
             'L18': 'NC'}
 
 
@@ -137,23 +136,25 @@ def hct14_power(sh, ref, x, y):
 
 def bus_sheet():
     sh = Sheet('Bus', 'bus.kicad_sch', 'ZX bus, decoder, 82C55, output enable')
-    # --- the two edge connectors, wired 1:1 (pass-through)
-    for ref, x, fp, name in (('J1', 45, FP['SOCKET'], 'ZX_Bus_128 socket (from computer)'),
-                             ('J2', 115, FP['FINGERS'], 'ZX_Bus_128 fingers (pass-through)')):
-        nets = {}
-        for i in range(28):
-            if ZX_UPPER[i] is None:
-                continue
-            nets['U%d' % (i + 1)] = ZX_UPPER[i]
-            nets['L%d' % (i + 1)] = ZX_LOWER[i]
-        nets['L6'] = nets['L7'] = '=GND#j'     # neighbours: one GND symbol
-        sh.part(ref, L + 'ZX_Bus_128', name, fp, x, 85, nets=nets, turn=False)
-    sh.text('J1: card-edge socket 2x28 / 2.54 mm, key at 5, plugs onto the\n'
-            'computer. J2: edge fingers at the rear, same signals 1:1.\n'
+    # --- the bus socket (straddle mounted: the board lies in the plane of the
+    #     computer's board); only the used signals are connected
+    used = {'D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'A0', 'A1', 'A2',
+            'A3', 'A4', 'A5', 'A6', 'A7', '~{IORQ}', '~{RD}', '~{WR}', '~{M1}',
+            '~{RESET}', '+5V_ZX', '+9V_ZX', 'GND'}
+    nets = {}
+    for i in range(28):
+        if ZX_UPPER[i] is None:
+            continue
+        for side, sig in (('U', ZX_UPPER[i]), ('L', ZX_LOWER[i])):
+            nets['%s%d' % (side, i + 1)] = sig if sig in used else None
+    nets['L6'] = nets['L7'] = '=GND#j'          # neighbours: one GND symbol
+    sh.part('J1', L + 'ZX_Bus_128', 'ZX bus socket 2x28', FP['SOCKET'], 45, 85,
+            nets=nets, turn=False)
+    sh.text('J1: card-edge socket 2x28 / 2.54 mm with a key at 5, soldered\n'
+            'straddling the front edge of the board (upper contacts on the top\n'
+            'side), so the board lies in the plane of the computer\'s board.\n'
             'Pin 1 is the right end looking into the rear of the computer.\n'
-            '+2A/+3 differ: U4 ROM1OE, U20 NC, U23 -12V, U28 RESET,\n'
-            'L4 NC (no +9V: JP1 2-3), L15 ROM2OE, L16-18 DRD/DWR/MTR,\n'
-            'L25 NC. All are only passed through.',
+            '+2A/+3: no +9V on L4 (JP1 2-3); the other used pins are the same.',
             20, 135)
 
     # --- logic supply: +9V -> AMS1117-5.0, or the bus +5V (solder jumper)
@@ -161,15 +162,21 @@ def bus_sheet():
             65, 175, nets={'3': '+9V', '2': '+5V_REG', '1': 'GND'})
     c(sh, 'C1', '10u/25V', 40, 180, '+9V', 'GND', fp=FP['C0805'])
     c(sh, 'C2', '22u/10V tant.', 88, 180, '+5V_REG', 'GND', fp=FP['CT'], pol=True)
+    # bus protection: resettable fuses in both supply feeds
+    sh.part('F2', 'Device:Polyfuse_Small', 'PTC 0.2A', FP['FUSE'], 40, 160,
+            rot_=90, nets={'1': '+9V_ZX', '2': '+9V'})
+    sh.part('F3', 'Device:Polyfuse_Small', 'PTC 0.2A', FP['FUSE'], 125, 160,
+            rot_=90, nets={'1': '+5V_ZX', '2': '+5V_ZXF'})
     sh.part('JP1', 'Jumper:SolderJumper_3_Bridged12', 'REG / BUS', FP['SJ3'],
-            112, 172, nets={'1': '+5V_REG', '3': '+5V_ZX', '2': '+5V'},
+            112, 172, nets={'1': '+5V_REG', '3': '+5V_ZXF', '2': '+5V'},
             tpos=((0, -5.08, None), (0, -2.54, None)), bom=False)
     c(sh, 'C3', '10u', 130, 180, '+5V', 'GND', fp=FP['C0805'])
     flag(sh, '#FLG01', 142, 170, '+5V')
     flag(sh, '#FLG02', 152, 170, '+9V')
     flag(sh, '#FLG03', 162, 180, 'GND')
     sh.text('JP1 1-2 (default): +5V from the bus +9V through U1 (48K, 128, +2).\n'
-            'JP1 2-3: +5V straight from the bus (+2A / +3 have no +9V).',
+            'JP1 2-3: +5V straight from the bus (+2A / +3 have no +9V).\n'
+            'F2 / F3 (PTC) protect the computer\'s supply against a fault here.',
             40, 195)
 
     # --- reset: button + Schmitt buffer
@@ -197,8 +204,16 @@ def bus_sheet():
     pa = {'4': 0, '3': 1, '2': 2, '1': 3, '40': 4, '39': 5, '38': 6, '37': 7}
     pb = {str(18 + k): k for k in range(8)}
     pc = {'14': 0, '15': 1, '16': 2, '17': 3, '13': 4, '12': 5, '11': 6, '10': 7}
-    n = {'34': 'D0', '33': 'D1', '32': 'D2', '31': 'D3', '30': 'D4', '29': 'D5',
-         '28': 'D6', '27': 'D7', '5': '~{RD}', '36': '~{WR}', '6': '~{CS}',
+    # data bus buffer: drives the computer's bus only while our port is read
+    n = {str(2 + k): 'D%d' % k for k in range(8)}
+    n.update({str(18 - k): 'PD%d' % k for k in range(8)})
+    n.update({'1': '~{RD}', '19': '~{CS}', '20': '+5V', '10': 'GND'})
+    sh.part('U17', '74xx:74HC245', '74HCT245', FP['SO20W'], 215, 80, nets=n)
+    sh.text('U17: enabled only by /CS (our ports), direction by /RD\n'
+            '(read: 82C55 -> bus). Otherwise the board never drives the bus.',
+            200, 122)
+    n = {'34': 'PD0', '33': 'PD1', '32': 'PD2', '31': 'PD3', '30': 'PD4',
+         '29': 'PD5', '28': 'PD6', '27': 'PD7', '5': '~{RD}', '36': '~{WR}', '6': '~{CS}',
          '9': 'A5', '8': 'A6', '35': 'RESET', '26': '+5V', '7': 'GND'}
     n.update({k: 'PA%d' % v for k, v in pa.items()})
     n.update({k: 'PB%d' % v for k, v in pb.items()})
@@ -238,9 +253,11 @@ def bus_sheet():
     sh.part('U9', '74xx:74HCT541', '74HCT541', FP['SO20W'], 350, 80, nets=n)
 
     # --- decoupling
-    for i, ref in enumerate(['U2', 'U3', 'U4', 'U5', 'U6', 'U6', 'U7', 'U8', 'U9']):
+    for i, ref in enumerate(['U2', 'U3', 'U4', 'U5', 'U6', 'U6', 'U7', 'U8', 'U9',
+                             'U17']):
         c(sh, 'C%d' % (10 + i), '100n', 300 + i * 10, 175, '+5V', 'GND')
-    sh.text('C10..C18: 100 nF at U2, U3, U4, U5, U6 (2x), U7, U8, U9', 290, 190)
+    sh.text('C10..C19: 100 nF at U2, U3, U4, U5, U6 (2x), U7, U8, U9, U17',
+            290, 190)
     for k in range(4):                  # M3 mounting holes (not plated)
         sh.part('H%d' % (k + 1), 'Mechanical:MountingHole', 'M3',
                 'MountingHole:MountingHole_3.2mm_M3', 300 + k * 12, 215, nets={},
@@ -311,7 +328,8 @@ def outputs_sheet():
     for j in range(8):
         y = 30 + j * 17.78
         r(sh, 'R%d' % (300 + j), '1k', x0, y, 'QD%d' % j, '=oa%d' % j, horiz=True)
-        u, unit = 'U%d' % (14 + j // 4), j % 4 + 1
+        # reversed units: X3 on the side counts upwards, the opto pins downwards
+        u, unit = 'U%d' % (14 + j // 4), 4 - j % 4
         a, k_, cc, e = opto_pins[unit]
         sh.part(u, 'Isolator:TLP291-4', 'TLP291-4', FP['OPTO'], x0 + 12.7, y + 2.54,
                 unit=unit, nets={a: '=oa%d' % j, k_: 'GND', cc: '+5VP',

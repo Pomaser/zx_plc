@@ -652,7 +652,7 @@ interface answers, otherwise "No UR-4 interface" is shown. It is off after the s
   [ur-4/manual_ur-4.md](ur-4/manual_ur-4.md).
 * **ZX-IO24** ([hw/zx-io24](../hw/zx-io24/README.md)) is an interface of our own with the same
   ports: 16 inputs and 8 outputs for 24 V DC (0.5 A, PNP), isolated by optocouplers, on push-in
-  terminals. Setup > UR-4 I/O drives it unchanged; 24 V on an input is TRUE. Its outputs stay off
+  terminals, lying flat behind the computer. Setup > UR-4 I/O drives it unchanged; 24 V on an input is TRUE. Its outputs stay off
   until the control word 146 is written.
 
 ## 12. Watch and force table

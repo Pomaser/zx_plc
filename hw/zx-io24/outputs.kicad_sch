@@ -3585,12 +3585,12 @@
 	(symbol
 		(lib_id "Isolator:TLP291-4")
 		(at 52.07 33.02 0)
-		(unit 1)
+		(unit 4)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "6e64a025-c9a8-59cc-8791-22ec651a9009")
+		(uuid "23773831-597c-5021-9ac7-7c6863b273b4")
 		(property "Reference" "U14"
 			(at 52.07 39.37 0)
 			(effects
@@ -3625,47 +3625,26 @@
 				)
 			)
 		)
-		(pin "1"
-			(uuid "58d4459e-42fe-5fe6-bfcc-1bf3b1c66497")
+		(pin "10"
+			(uuid "56cf64bd-4d5a-50f4-97c1-a6ff3e8d5eee")
 		)
-		(pin "15"
-			(uuid "e8eb2a8a-3f7b-5919-a6cb-fde16da8a830")
+		(pin "7"
+			(uuid "2b44de5a-07f9-5c0f-99aa-bd8ab773e946")
 		)
-		(pin "16"
-			(uuid "7fff6e03-d17c-5bd3-a946-8fc1ed54635b")
+		(pin "8"
+			(uuid "df1cc670-8664-5c2c-9c7e-2fabe2357b3b")
 		)
-		(pin "2"
-			(uuid "64008bcd-6f93-563f-9d8f-224c41b677c9")
+		(pin "9"
+			(uuid "999e8d2d-9f8f-52c7-b093-d4290aa607ed")
 		)
 		(instances
 			(project "zx-io24"
 				(path "/da952c3c-5977-5352-b602-e522a35d07bc/ce12d262-8a9e-5d10-9bad-ad185aec12d5"
 					(reference "U14")
-					(unit 1)
+					(unit 4)
 				)
 			)
 		)
-	)
-	(wire
-		(pts
-			(xy 59.69 35.56)
-			(xy 62.23 35.56)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "554ea1f5-bcf6-56f3-808f-7c31d5118d1e")
-	)
-	(label "QIN0"
-		(at 62.23 35.56 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "1fe95bbf-4035-5956-8a6b-54a386813539")
 	)
 	(wire
 		(pts
@@ -3822,6 +3801,27 @@
 				)
 			)
 		)
+	)
+	(wire
+		(pts
+			(xy 59.69 35.56)
+			(xy 62.23 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "554ea1f5-bcf6-56f3-808f-7c31d5118d1e")
+	)
+	(label "QIN0"
+		(at 62.23 35.56 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "1fe95bbf-4035-5956-8a6b-54a386813539")
 	)
 	(symbol
 		(lib_id "Device:R_Small")
@@ -4055,12 +4055,12 @@
 	(symbol
 		(lib_id "Isolator:TLP291-4")
 		(at 52.07 50.8 0)
-		(unit 2)
+		(unit 3)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "61d7d41b-7e5c-532c-8c15-e5cb375d404f")
+		(uuid "23f6ab96-f36b-51aa-bafb-82fc1e6cf73b")
 		(property "Reference" "U14"
 			(at 52.07 57.15 0)
 			(effects
@@ -4095,23 +4095,23 @@
 				)
 			)
 		)
-		(pin "13"
-			(uuid "b519fec2-f485-5aba-8855-ed17855f4fd9")
+		(pin "11"
+			(uuid "70f83686-0ac0-53b0-90c6-d7451be95b1e")
 		)
-		(pin "14"
-			(uuid "778c8373-e668-5187-8cd3-5f5e58c6630a")
+		(pin "12"
+			(uuid "e909fa55-cc9b-52b6-b606-b79286fae818")
 		)
-		(pin "3"
-			(uuid "984a554a-98ca-5847-9364-187c5d8ac3cd")
+		(pin "5"
+			(uuid "e6a123a3-c0ba-5732-a7b7-e68ab67dff7f")
 		)
-		(pin "4"
-			(uuid "7c514bec-0a67-5141-9e47-0d905a934fe9")
+		(pin "6"
+			(uuid "c45eb2c2-1e15-5587-b4a9-ebfcc0ed9150")
 		)
 		(instances
 			(project "zx-io24"
 				(path "/da952c3c-5977-5352-b602-e522a35d07bc/ce12d262-8a9e-5d10-9bad-ad185aec12d5"
 					(reference "U14")
-					(unit 2)
+					(unit 3)
 				)
 			)
 		)
@@ -4525,12 +4525,12 @@
 	(symbol
 		(lib_id "Isolator:TLP291-4")
 		(at 52.07 68.58 0)
-		(unit 3)
+		(unit 2)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "23f6ab96-f36b-51aa-bafb-82fc1e6cf73b")
+		(uuid "61d7d41b-7e5c-532c-8c15-e5cb375d404f")
 		(property "Reference" "U14"
 			(at 52.07 74.93 0)
 			(effects
@@ -4565,23 +4565,23 @@
 				)
 			)
 		)
-		(pin "11"
-			(uuid "70f83686-0ac0-53b0-90c6-d7451be95b1e")
+		(pin "13"
+			(uuid "b519fec2-f485-5aba-8855-ed17855f4fd9")
 		)
-		(pin "12"
-			(uuid "e909fa55-cc9b-52b6-b606-b79286fae818")
+		(pin "14"
+			(uuid "778c8373-e668-5187-8cd3-5f5e58c6630a")
 		)
-		(pin "5"
-			(uuid "e6a123a3-c0ba-5732-a7b7-e68ab67dff7f")
+		(pin "3"
+			(uuid "984a554a-98ca-5847-9364-187c5d8ac3cd")
 		)
-		(pin "6"
-			(uuid "c45eb2c2-1e15-5587-b4a9-ebfcc0ed9150")
+		(pin "4"
+			(uuid "7c514bec-0a67-5141-9e47-0d905a934fe9")
 		)
 		(instances
 			(project "zx-io24"
 				(path "/da952c3c-5977-5352-b602-e522a35d07bc/ce12d262-8a9e-5d10-9bad-ad185aec12d5"
 					(reference "U14")
-					(unit 3)
+					(unit 2)
 				)
 			)
 		)
@@ -4995,12 +4995,12 @@
 	(symbol
 		(lib_id "Isolator:TLP291-4")
 		(at 52.07 86.36 0)
-		(unit 4)
+		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "23773831-597c-5021-9ac7-7c6863b273b4")
+		(uuid "6e64a025-c9a8-59cc-8791-22ec651a9009")
 		(property "Reference" "U14"
 			(at 52.07 92.71 0)
 			(effects
@@ -5035,26 +5035,47 @@
 				)
 			)
 		)
-		(pin "10"
-			(uuid "56cf64bd-4d5a-50f4-97c1-a6ff3e8d5eee")
+		(pin "1"
+			(uuid "58d4459e-42fe-5fe6-bfcc-1bf3b1c66497")
 		)
-		(pin "7"
-			(uuid "2b44de5a-07f9-5c0f-99aa-bd8ab773e946")
+		(pin "15"
+			(uuid "e8eb2a8a-3f7b-5919-a6cb-fde16da8a830")
 		)
-		(pin "8"
-			(uuid "df1cc670-8664-5c2c-9c7e-2fabe2357b3b")
+		(pin "16"
+			(uuid "7fff6e03-d17c-5bd3-a946-8fc1ed54635b")
 		)
-		(pin "9"
-			(uuid "999e8d2d-9f8f-52c7-b093-d4290aa607ed")
+		(pin "2"
+			(uuid "64008bcd-6f93-563f-9d8f-224c41b677c9")
 		)
 		(instances
 			(project "zx-io24"
 				(path "/da952c3c-5977-5352-b602-e522a35d07bc/ce12d262-8a9e-5d10-9bad-ad185aec12d5"
 					(reference "U14")
-					(unit 4)
+					(unit 1)
 				)
 			)
 		)
+	)
+	(wire
+		(pts
+			(xy 59.69 88.9)
+			(xy 62.23 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a044de94-1ba3-57f7-9baf-9ab6c291d562")
+	)
+	(label "QIN3"
+		(at 62.23 88.9 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "cf03de3a-a2d2-517c-935e-191bb11cd4a7")
 	)
 	(wire
 		(pts
@@ -5211,27 +5232,6 @@
 				)
 			)
 		)
-	)
-	(wire
-		(pts
-			(xy 59.69 88.9)
-			(xy 62.23 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a044de94-1ba3-57f7-9baf-9ab6c291d562")
-	)
-	(label "QIN3"
-		(at 62.23 88.9 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "cf03de3a-a2d2-517c-935e-191bb11cd4a7")
 	)
 	(symbol
 		(lib_id "Device:R_Small")
@@ -5465,12 +5465,12 @@
 	(symbol
 		(lib_id "Isolator:TLP291-4")
 		(at 52.07 104.14 0)
-		(unit 1)
+		(unit 4)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "6dfd78d9-0513-55c5-80f0-671ea9d0a8fe")
+		(uuid "f90fc3e9-51f3-5db5-8cdb-2e73d622ffda")
 		(property "Reference" "U15"
 			(at 52.07 110.49 0)
 			(effects
@@ -5505,47 +5505,26 @@
 				)
 			)
 		)
-		(pin "1"
-			(uuid "c855ffb7-7738-5b0d-b9ed-33396f93b7df")
+		(pin "10"
+			(uuid "a4283b71-71f0-5d57-8cc2-ddd9c12b6f27")
 		)
-		(pin "15"
-			(uuid "41601bec-8bfd-5282-8398-a757c09af16e")
+		(pin "7"
+			(uuid "3c00efdf-9287-5ef3-811b-76451f878312")
 		)
-		(pin "16"
-			(uuid "5d13de6a-ce63-5f86-8987-31f11e224f31")
+		(pin "8"
+			(uuid "64e7b887-6e3c-5c64-ba3a-348ac130c006")
 		)
-		(pin "2"
-			(uuid "c1e039f0-64e6-522b-a675-cf8b8bdc8ca1")
+		(pin "9"
+			(uuid "0d2bed40-05cb-50ec-8b7a-dcc24aec4f37")
 		)
 		(instances
 			(project "zx-io24"
 				(path "/da952c3c-5977-5352-b602-e522a35d07bc/ce12d262-8a9e-5d10-9bad-ad185aec12d5"
 					(reference "U15")
-					(unit 1)
+					(unit 4)
 				)
 			)
 		)
-	)
-	(wire
-		(pts
-			(xy 59.69 106.68)
-			(xy 62.23 106.68)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0b816f8c-e8b1-51bb-9560-b45595856189")
-	)
-	(label "QIN4"
-		(at 62.23 106.68 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "85628527-affd-5ef7-b6e7-5959f7f27892")
 	)
 	(wire
 		(pts
@@ -5702,6 +5681,27 @@
 				)
 			)
 		)
+	)
+	(wire
+		(pts
+			(xy 59.69 106.68)
+			(xy 62.23 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0b816f8c-e8b1-51bb-9560-b45595856189")
+	)
+	(label "QIN4"
+		(at 62.23 106.68 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "85628527-affd-5ef7-b6e7-5959f7f27892")
 	)
 	(symbol
 		(lib_id "Device:R_Small")
@@ -5935,12 +5935,12 @@
 	(symbol
 		(lib_id "Isolator:TLP291-4")
 		(at 52.07 121.92 0)
-		(unit 2)
+		(unit 3)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0335b719-fd34-5e45-9a59-747b4094d2cb")
+		(uuid "7ebb5200-9e30-574a-a035-f6fdb2a51a51")
 		(property "Reference" "U15"
 			(at 52.07 128.27 0)
 			(effects
@@ -5975,23 +5975,23 @@
 				)
 			)
 		)
-		(pin "13"
-			(uuid "afd6159b-8bcf-5f7a-b601-dd0d9ace6dc0")
+		(pin "11"
+			(uuid "e31ca021-49fa-5ed8-ae8c-63e91fc5e01d")
 		)
-		(pin "14"
-			(uuid "98ed4488-a22b-580d-b2f6-99872cf6da0e")
+		(pin "12"
+			(uuid "4f99e1fd-5d8a-56d1-8578-4e81cf357cb2")
 		)
-		(pin "3"
-			(uuid "03c3214d-b059-5817-81e0-c6612ccf2226")
+		(pin "5"
+			(uuid "184d3951-ea08-5296-8a99-d969e1445174")
 		)
-		(pin "4"
-			(uuid "e338f21f-8992-5145-b74b-26170d3d86e4")
+		(pin "6"
+			(uuid "90b3e9f0-607b-55ef-9232-efcb27b4bb18")
 		)
 		(instances
 			(project "zx-io24"
 				(path "/da952c3c-5977-5352-b602-e522a35d07bc/ce12d262-8a9e-5d10-9bad-ad185aec12d5"
 					(reference "U15")
-					(unit 2)
+					(unit 3)
 				)
 			)
 		)
@@ -6405,12 +6405,12 @@
 	(symbol
 		(lib_id "Isolator:TLP291-4")
 		(at 52.07 139.7 0)
-		(unit 3)
+		(unit 2)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7ebb5200-9e30-574a-a035-f6fdb2a51a51")
+		(uuid "0335b719-fd34-5e45-9a59-747b4094d2cb")
 		(property "Reference" "U15"
 			(at 52.07 146.05 0)
 			(effects
@@ -6445,23 +6445,23 @@
 				)
 			)
 		)
-		(pin "11"
-			(uuid "e31ca021-49fa-5ed8-ae8c-63e91fc5e01d")
+		(pin "13"
+			(uuid "afd6159b-8bcf-5f7a-b601-dd0d9ace6dc0")
 		)
-		(pin "12"
-			(uuid "4f99e1fd-5d8a-56d1-8578-4e81cf357cb2")
+		(pin "14"
+			(uuid "98ed4488-a22b-580d-b2f6-99872cf6da0e")
 		)
-		(pin "5"
-			(uuid "184d3951-ea08-5296-8a99-d969e1445174")
+		(pin "3"
+			(uuid "03c3214d-b059-5817-81e0-c6612ccf2226")
 		)
-		(pin "6"
-			(uuid "90b3e9f0-607b-55ef-9232-efcb27b4bb18")
+		(pin "4"
+			(uuid "e338f21f-8992-5145-b74b-26170d3d86e4")
 		)
 		(instances
 			(project "zx-io24"
 				(path "/da952c3c-5977-5352-b602-e522a35d07bc/ce12d262-8a9e-5d10-9bad-ad185aec12d5"
 					(reference "U15")
-					(unit 3)
+					(unit 2)
 				)
 			)
 		)
@@ -6875,12 +6875,12 @@
 	(symbol
 		(lib_id "Isolator:TLP291-4")
 		(at 52.07 157.48 0)
-		(unit 4)
+		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f90fc3e9-51f3-5db5-8cdb-2e73d622ffda")
+		(uuid "6dfd78d9-0513-55c5-80f0-671ea9d0a8fe")
 		(property "Reference" "U15"
 			(at 52.07 163.83 0)
 			(effects
@@ -6915,26 +6915,47 @@
 				)
 			)
 		)
-		(pin "10"
-			(uuid "a4283b71-71f0-5d57-8cc2-ddd9c12b6f27")
+		(pin "1"
+			(uuid "c855ffb7-7738-5b0d-b9ed-33396f93b7df")
 		)
-		(pin "7"
-			(uuid "3c00efdf-9287-5ef3-811b-76451f878312")
+		(pin "15"
+			(uuid "41601bec-8bfd-5282-8398-a757c09af16e")
 		)
-		(pin "8"
-			(uuid "64e7b887-6e3c-5c64-ba3a-348ac130c006")
+		(pin "16"
+			(uuid "5d13de6a-ce63-5f86-8987-31f11e224f31")
 		)
-		(pin "9"
-			(uuid "0d2bed40-05cb-50ec-8b7a-dcc24aec4f37")
+		(pin "2"
+			(uuid "c1e039f0-64e6-522b-a675-cf8b8bdc8ca1")
 		)
 		(instances
 			(project "zx-io24"
 				(path "/da952c3c-5977-5352-b602-e522a35d07bc/ce12d262-8a9e-5d10-9bad-ad185aec12d5"
 					(reference "U15")
-					(unit 4)
+					(unit 1)
 				)
 			)
 		)
+	)
+	(wire
+		(pts
+			(xy 59.69 160.02)
+			(xy 62.23 160.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a263fa5a-e295-52ec-94da-b496f50c0ede")
+	)
+	(label "QIN7"
+		(at 62.23 160.02 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d1fa9d49-b3fc-58ea-ba4f-6747b433fd8d")
 	)
 	(wire
 		(pts
@@ -7091,27 +7112,6 @@
 				)
 			)
 		)
-	)
-	(wire
-		(pts
-			(xy 59.69 160.02)
-			(xy 62.23 160.02)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a263fa5a-e295-52ec-94da-b496f50c0ede")
-	)
-	(label "QIN7"
-		(at 62.23 160.02 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "d1fa9d49-b3fc-58ea-ba4f-6747b433fd8d")
 	)
 	(symbol
 		(lib_id "Device:R_Small")

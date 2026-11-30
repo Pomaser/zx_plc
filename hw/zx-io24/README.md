@@ -10,7 +10,11 @@ connects ZX-PLC to industrial 24 V DC signals:
   the field 0 V are not connected anywhere
 * push-in terminals WAGO 250-210 / 250-204 (3.5 mm, 0.2-1.5 mm²)
 * an LED on every input and output, a 24 V LED and a FAULT LED
-* the bus passes through to the edge fingers at the rear (other interfaces behind it)
+* the board lies flat in the plane of the computer's board (like the UR-4 style interfaces):
+  the bus socket on the front edge, the 16 inputs on the rear edge, the 8 outputs and the 24 V
+  supply on the side; the parts of every channel are in line with its terminal pin
+* protects the computer's bus: a data bus buffer that drives only while our port is read,
+  resettable fuses in the supply feeds, full address decoding
 * a RESET button (resets the computer and the interface, as on the UR-4)
 * the logic is powered by the computer, the field side by the external 24 V supply
 
@@ -35,7 +39,7 @@ use both.
 | `zx-io24.kicad_pro`, `zx-io24.kicad_sch` | the KiCad 10 project; root sheet + `bus`, `inputs`, `outputs` |
 | `zx-io24.pdf` | the schematic as PDF |
 | `bom.csv` | parts list (grouped) |
-| `zx-io24.kicad_pcb` | board **started** by `gen_pcb.py`: outline, all footprints with nets, rough placement; routing is to be done by hand |
+| `zx-io24.kicad_pcb` | board **started** by `gen_pcb.py`: outline, isolation keep-out, all footprints with nets, placement; routing is to be done by hand |
 | `lib/zx-io24.kicad_sym`, `lib/zx-io24.pretty/` | VN808CM-E, ZX bus connector, WAGO and bus footprints |
 | `gen_sch.py` | **the source of the schematic**: every part and net (uses `kisch.py`, `sexpr.py`) |
 | `gen_fp.py` | the footprints of `lib/zx-io24.pretty` |
@@ -58,8 +62,10 @@ symbols.
 
 * **U5 74HCT688** compares A0..A4, A7, /IORQ, /M1 with 1,1,1,1,1,0,0,1 and gives /CS. Because
   /M1 must be 1, the interface ignores the interrupt acknowledge cycle.
-* **U6 82C55A** (CMOS 8255, DIP-40 in a socket): D0..D7, /RD, /WR from the bus, A0 = bus A5,
-  A1 = bus A6, RESET from U2A.
+* **U17 74HCT245** between the bus D0..D7 and the 82C55A: enabled only by /CS, direction by /RD
+  (a read of our port drives the bus, a write goes to the 82C55A).
+* **U6 82C55A** (CMOS 8255, DIP-40 in a socket): data through U17, /RD, /WR from the bus,
+  A0 = bus A5, A1 = bus A6, RESET from U2A.
 * **Reset:** the bus /RESET goes through a Schmitt inverter U2A (74HCT14) to RESET of the 82C55;
   U2B makes a clean /RST. SW1 (through 100 Ω) pulls the bus /RESET low and resets the computer too.
 * **Output enable (U7, U8A).** After a reset all 82C55 ports are inputs, and port C has a bus-hold
@@ -78,8 +84,28 @@ symbols.
     delay tens of µs) mostly swallow them. If that matters, the detection could use a mode word
     with only port C upper as output (0x93, outputs stay disabled) and test the upper nibble.
 * **Logic supply:** solder jumper JP1, 1-2 (default) = +5 V from the bus +9 V through U1
-  (AMS1117-5.0), 2-3 = the bus +5 V directly (+2A / +3, which have no +9 V). Consumption about
-  40 mA with every output on (8 × ~4 mA opto LEDs + 16 × 0.5 mA pull-ups + the CMOS chips).
+  (AMS1117-5.0), 2-3 = the bus +5 V directly (+2A / +3, which have no +9 V). Each feed has a
+  resettable fuse (F2 on +9 V, F3 on +5 V, PTC 0.2 A hold, 1206, e.g. Bourns MF-NSMF020).
+  Consumption about 40 mA with every output on (8 × ~4 mA opto LEDs + 16 × 0.5 mA pull-ups + the
+  CMOS chips).
+
+### Protection of the computer's bus
+
+What similar Spectrum interfaces do and what this board does:
+
+* **No contention on the data bus.** The board drives D0..D7 only when the Z80 reads one of its
+  ports: U17 is enabled by /CS of the full decoder (A0..A4, A7, /IORQ, /M1), so memory cycles,
+  other ports and the interrupt acknowledge (/M1 low, when the data bus carries the IM2 vector)
+  never see it. A fault of the 82C55A cannot reach the bus: U17 separates it.
+* **Light load.** Every bus line goes to one or two CMOS / HCT inputs (µA, no TTL load), the
+  outputs of U17 have the HCT drive of a normal bus driver.
+* **Supply.** The board takes ~40 mA; F2 / F3 (PTC) limit a fault so it cannot overload the
+  computer's 7805 or the +9 V of its power supply. The 24 V side has its own supply and is
+  isolated: a short, surge or wrong wiring on the terminals cannot reach the bus.
+* **Reset.** The RESET button pulls the bus /RESET low through 100 Ω (as the UR-4); U2A buffers
+  /RESET with a Schmitt input.
+* **Never plug or unplug the board while the computer is on** (true for every Spectrum
+  interface). Plug it in before the 24 V supply is switched on.
 
 ### Inputs (field side GNDPWR, per channel)
 
@@ -132,29 +158,35 @@ LED. Total load: 8 × 0.5 A outputs + sensor supply (X1 / X2 pin 9) + ~70 mA for
 
 ## Bus connector
 
-Pinout from the Sinclair Wiki (ZX Spectrum 128 edge connector). The rows are numbered **from right
-to left looking into the rear of the computer**, 5 is the key slot, the upper row is the component
-side. The symbol names the upper row `U1..U28` and the lower row `L1..L28`. Both connectors carry all
-signals 1:1.
+Pinout from the Sinclair Wiki (ZX Spectrum 128 edge connector): 28 positions on the upper and
+28 on the lower side, pitch 2.54 mm (pin 1 to 28: 68.58 mm), numbered **from right to left looking
+into the rear of the computer**, 5 is the key slot (between 4 and 6), the upper row is the
+component side. The symbol names the upper row `U1..U28` and the lower row `L1..L28`.
 
-* **J1**: a 2 × 28, 0.1" dual-readout card-edge socket with a key in position 5, plugged onto the
-  computer. The footprint expects two rows of solder tails 5.08 mm apart (EDAC 345 style):
-  **check it against the connector you buy before ordering the PCB** (row pitch, which row carries
-  the upper contacts, mounting). The board then lies behind the computer, components up.
-* **J2**: edge fingers at the rear edge (the same layout as the computer's edge, slot at 5), for
-  interfaces behind it. Order the PCB 1.6 mm thick with hard gold on the fingers and a 30° bevel.
+* **J1**: a 2 × 28, 0.1" card-edge socket for a 1.6 mm board (slot ~1.8 mm) with a key in
+  position 5. Its two rows of solder tails **straddle the front edge** of the board: the upper
+  contacts are soldered to the pads on the top side, the lower contacts to the pads on the
+  bottom. The board then lies flat, in the plane of the computer's board, components up; the
+  socket body stands in front of the board edge. Check the tail length of the bought socket
+  against the 5.5 mm pads.
+* No pass-through: the unused pins of J1 are not connected.
 * +2A / +3 differ on some pins (U4, U20, U23, U28, L4, L15-L18, L25). The board uses only D0-D7,
   A0-A7, /IORQ, /RD, /WR, /M1, /RESET, +5 V, +9 V and GND.
 
 ## Isolation and layout rules
 
-* Logic (west, ZX GND / +5V) and field (east, GNDPWR / +24V) zones; the optocouplers straddle the
-  4 mm `ISOLATION` rule area, which forbids tracks, vias and pours on all layers. Keep ≥ 4 mm
-  between any logic and field copper (the TLP291-4 pad rows are about 5 mm apart). No ground
-  plane may cross the strip.
+* Board 130 × 125 mm. Logic (front part, ZX GND / +5V) and field (rear band with the inputs and
+  east band with the outputs, GNDPWR / +24V); the optocouplers straddle the L-shaped 4 mm
+  `ISOLATION` rule area, which forbids tracks, vias and pours on all layers. Keep ≥ 4 mm between
+  any logic and field copper (the TLP291-4 pad rows are about 5 mm apart). No ground plane may
+  cross the strip.
+* Input i is a column at the x of its terminal pin (3.5 mm): 3k3, 1N4148W, LED, zener, then the
+  opto channel, then the logic pull-up and 10 nF. Output j is a row at the y of its pin: 1k,
+  opto channel, pull-down, VN808, 10k + LED. The units of the output optos are assigned in
+  reverse so their pin order follows the terminal.
 * Wide tracks for +24 V, GNDPWR and the outputs (0.5 A: ≥ 0.6 mm in 35 µm copper; the X4 to F1 to
   U16 path for 4 A: ≥ 2.5 mm or a pour).
-* Decoupling: C10..C18 next to the VCC pins of U2..U9, C30 at U16 pin 1.
+* Decoupling: C10..C19 next to the VCC pins of U2..U9 and U17, C30 at U16 pin 1.
 
 ## Assembly and test
 
@@ -170,6 +202,6 @@ signals 1:1.
 
 ## Open points
 
-* The J1 socket part and its footprint (see above); the board shape and mounting behind the
-  computer case.
+* The J1 socket part (tail length) and the support of the board behind the computer (it hangs
+  on the socket; M3 holes H1-H4 for feet / a bracket).
 * The layout itself (routing, copper pours per zone, silkscreen of the terminals).
