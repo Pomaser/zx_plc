@@ -14,7 +14,7 @@ view, the computer is north of the board, components up):
     south (rear) edge:  X1, X2 = the 16 inputs, X4 = 24 V in + sensor supply
     east side, rear:    X3 = the 8 outputs
 The terminals are Phoenix PTSM 0,5 (pitch 2.5 mm). Every input has its own
-column of parts in line with its terminal pin (3k3, 1N4148W, LED, zener,
+column of parts in line with its terminal pin (2k4, 1N4148W, LED, zener,
 opto channel, pull-up, filter capacitor); the output LEDs + resistors are in
 line with the pins of X3, the rest of the output path is compact. The logic
 (ZX GND) is the front part, the field (GNDPWR) the rear part; all six
@@ -105,7 +105,7 @@ def placement():
     }
     for i in range(16):               # input columns (part, then its reference)
         x = in_x(i)
-        p['R%d' % (100 + i)] = (x, 105, 90)     # 3k3 1206
+        p['R%d' % (100 + i)] = (x, 105, 90)     # 2k4 0.5 W 1206
         p['D%d' % (100 + i)] = (x, 96, 90)      # 1N4148W
         p['D%d' % (200 + i)] = (x, 87.5, 90)    # LED green
         p['D%d' % (300 + i)] = (x, 79, 90)      # zener 6V2

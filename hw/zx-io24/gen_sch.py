@@ -313,7 +313,7 @@ def inputs_sheet():
             y = 30 + k * 22.86
             field = 'I%d.%d' % (grp, k)
             ref = lambda base: '%s%d' % (base, 100 + i)
-            r(sh, ref('R'), '3k3 1206', x0, y, field, '=a%d' % i, horiz=True,
+            r(sh, ref('R'), '2k4 0.5W 1206', x0, y, field, '=a%d' % i, horiz=True,
               fp=FP['R1206'])
             diode(sh, ref('D'), 'Device:D_Small', '1N4148W', FP['SOD123'],
                   x0 + 7.62, y + 2.54, '=a%d' % i, 'GNDPWR', vertical=True,
@@ -337,9 +337,10 @@ def inputs_sheet():
                     unit=gu, nets={gi: '=k%d' % i, go: port})
     hct14_power(sh, 'U3', 340, 235)
     hct14_power(sh, 'U4', 370, 235)
-    sh.text('Field side (0V = GNDPWR, isolated): IN -> 3k3 -> LED -> 6V2 zener\n'
-            '-> opto LED. ON from ~15 V (1.7 mA), 4.4 mA at 24 V, OFF below\n'
-            '~9 V (IEC 61131-2 type 1). The 1N4148W takes reverse polarity.\n'
+    sh.text('Field side (0V = GNDPWR, isolated): IN -> 2k4 (0.5 W) -> LED -> 6V2\n'
+            'zener -> opto LED. ON at 8-13 V, >= 2.06 mA at 15 V, 6.1 mA at 24 V,\n'
+            'OFF below 8 V (IEC 61131-2 type 1, ngspice sim/sim_io.py). The\n'
+            '1N4148W takes reverse polarity (R: 0.36 W at -30 V).\n'
             'Logic side: opto pulls the 10k low, 74HCT14 inverts back:\n'
             '24 V on the input = 1 in PA / PB.', 30, 245)
     sh.text('Terminals: X1 = %IX0.0-0.7, X2 = %IX1.0-1.7 (Phoenix PTSM 0,5,\n'

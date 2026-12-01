@@ -3168,7 +3168,7 @@
 				)
 			)
 		)
-		(property "Value" "3k3 1206"
+		(property "Value" "2k4 0.5W 1206"
 			(at 64.77 33.02 90)
 			(effects
 				(font
@@ -4045,7 +4045,7 @@
 				)
 			)
 		)
-		(property "Value" "3k3 1206"
+		(property "Value" "2k4 0.5W 1206"
 			(at 64.77 55.88 90)
 			(effects
 				(font
@@ -4922,7 +4922,7 @@
 				)
 			)
 		)
-		(property "Value" "3k3 1206"
+		(property "Value" "2k4 0.5W 1206"
 			(at 64.77 78.74 90)
 			(effects
 				(font
@@ -5799,7 +5799,7 @@
 				)
 			)
 		)
-		(property "Value" "3k3 1206"
+		(property "Value" "2k4 0.5W 1206"
 			(at 64.77 101.6 90)
 			(effects
 				(font
@@ -6676,7 +6676,7 @@
 				)
 			)
 		)
-		(property "Value" "3k3 1206"
+		(property "Value" "2k4 0.5W 1206"
 			(at 64.77 124.46 90)
 			(effects
 				(font
@@ -7553,7 +7553,7 @@
 				)
 			)
 		)
-		(property "Value" "3k3 1206"
+		(property "Value" "2k4 0.5W 1206"
 			(at 64.77 147.32 90)
 			(effects
 				(font
@@ -8430,7 +8430,7 @@
 				)
 			)
 		)
-		(property "Value" "3k3 1206"
+		(property "Value" "2k4 0.5W 1206"
 			(at 64.77 170.18 90)
 			(effects
 				(font
@@ -9307,7 +9307,7 @@
 				)
 			)
 		)
-		(property "Value" "3k3 1206"
+		(property "Value" "2k4 0.5W 1206"
 			(at 64.77 193.04 90)
 			(effects
 				(font
@@ -10431,7 +10431,7 @@
 				)
 			)
 		)
-		(property "Value" "3k3 1206"
+		(property "Value" "2k4 0.5W 1206"
 			(at 265.43 33.02 90)
 			(effects
 				(font
@@ -11308,7 +11308,7 @@
 				)
 			)
 		)
-		(property "Value" "3k3 1206"
+		(property "Value" "2k4 0.5W 1206"
 			(at 265.43 55.88 90)
 			(effects
 				(font
@@ -12185,7 +12185,7 @@
 				)
 			)
 		)
-		(property "Value" "3k3 1206"
+		(property "Value" "2k4 0.5W 1206"
 			(at 265.43 78.74 90)
 			(effects
 				(font
@@ -13062,7 +13062,7 @@
 				)
 			)
 		)
-		(property "Value" "3k3 1206"
+		(property "Value" "2k4 0.5W 1206"
 			(at 265.43 101.6 90)
 			(effects
 				(font
@@ -13939,7 +13939,7 @@
 				)
 			)
 		)
-		(property "Value" "3k3 1206"
+		(property "Value" "2k4 0.5W 1206"
 			(at 265.43 124.46 90)
 			(effects
 				(font
@@ -14816,7 +14816,7 @@
 				)
 			)
 		)
-		(property "Value" "3k3 1206"
+		(property "Value" "2k4 0.5W 1206"
 			(at 265.43 147.32 90)
 			(effects
 				(font
@@ -15693,7 +15693,7 @@
 				)
 			)
 		)
-		(property "Value" "3k3 1206"
+		(property "Value" "2k4 0.5W 1206"
 			(at 265.43 170.18 90)
 			(effects
 				(font
@@ -16570,7 +16570,7 @@
 				)
 			)
 		)
-		(property "Value" "3k3 1206"
+		(property "Value" "2k4 0.5W 1206"
 			(at 265.43 193.04 90)
 			(effects
 				(font
@@ -19050,7 +19050,7 @@
 		)
 		(uuid "a187bf70-850f-5ae5-8ac0-dfacf7cd459a")
 	)
-	(text "Field side (0V = GNDPWR, isolated): IN -> 3k3 -> LED -> 6V2 zener\n-> opto LED. ON from ~15 V (1.7 mA), 4.4 mA at 24 V, OFF below\n~9 V (IEC 61131-2 type 1). The 1N4148W takes reverse polarity.\nLogic side: opto pulls the 10k low, 74HCT14 inverts back:\n24 V on the input = 1 in PA / PB."
+	(text "Field side (0V = GNDPWR, isolated): IN -> 2k4 (0.5 W) -> LED -> 6V2\nzener -> opto LED. ON at 8-13 V, >= 2.06 mA at 15 V, 6.1 mA at 24 V,\nOFF below 8 V (IEC 61131-2 type 1, ngspice sim/sim_io.py). The\n1N4148W takes reverse polarity (R: 0.36 W at -30 V).\nLogic side: opto pulls the 10k low, 74HCT14 inverts back:\n24 V on the input = 1 in PA / PB."
 		(exclude_from_sim no)
 		(at 30.48 245.11 0)
 		(effects

@@ -132,20 +132,26 @@ What similar Spectrum interfaces do and what this board does:
 ### Inputs (field side GNDPWR, per channel)
 
 ```
- X1/X2 ── 3k3 ──┬── LED green ── zener 6V2 ── opto LED ── 0V (GNDPWR)
+ X1/X2 ── 2k4 ──┬── LED green ── zener 6V2 ── opto LED ── 0V (GNDPWR)
                 └── 1N4148W ── 0V          (reverse polarity)
 ```
 
-| Input voltage | current | state |
-|---|---|---|
-| < ~9 V (LED 2.0 + zener 6.2 + opto 1.2 V) | 0 | OFF (type 1: OFF up to 5 V) |
-| 15 V | (15 - 9.4) / 3.3k = 1.7 mA | ON (type 1: ON from 15 V, 2 mA nominal) |
-| 24 V | 4.4 mA | ON; 3k3 dissipates 64 mW (1206) |
-| 30 V | 6.2 mA | ON; 0.13 W |
+Simulated with ngspice (`sim/sim_io.py`, models from the data sheets, 2000 Monte Carlo runs over
+the tolerances of R, LED, zener, opto VF and CTR 50-600 % derated to 70 % at low current, pull-up and
+the 74HCT14 thresholds; see `sim/README.md`):
 
-On the logic side the opto transistor pulls a 10 k pull-up low (10 nF filter), and U2..U4
-(74HCT14, Schmitt) invert it back: 24 V on the input reads as 1 in PA / PB. 0.5 mA collector current
-needs a CTR of 30 % at 1.7 mA; the TLP291-4 has at least 50 %.
+| | 2k4 (used) | 3k3 (first design) | IEC 61131-2 type 1 |
+|---|---|---|---|
+| switches ON at | 8.1-13.2 V | 8.3-14.5 V | ON from 15 V |
+| switches OFF at | ≥ 8.0 V | ≥ 8.0 V | OFF up to 5 V |
+| current at 15 V | 2.06-2.73 mA | 1.51-2.00 mA ❌ | ≥ 2 mA |
+| current at 24 V / 30 V | 6.1 / 8.9 mA | 4.5 / 6.5 mA | ≤ 15 mA |
+| resistor power at +30 V / -30 V | 0.19 / 0.36 W | 0.14 / 0.26 W | |
+
+So R100..R115 are 2k4, 1 %, **0.5 W in 1206** (e.g. Panasonic ERJ-P08 0.66 W, Vishay CRCW1206
+HP 0.75 W): a reverse-connected 30 V input drives 0.36 W into it. On the logic side the opto
+transistor pulls a 10 k pull-up low (10 nF filter), and U2..U4 (74HCT14, Schmitt) invert it back:
+24 V on the input reads as 1 in PA / PB.
 
 ### Outputs (field side, per channel)
 
@@ -159,6 +165,8 @@ the input low otherwise (VIL 1.25 V, VIH 2.25 V, max 5.5 V).
   STATUS (any channel over temperature) lights the red FAULT LED.
 * +5VP (field 5 V for the VN808 inputs): 2 × 1k5 (1206) + 5V1 zener from +24 V, ~6 mA at 24 V;
   the load is at most 8 × 0.5 mA.
+* Simulated (ngspice, worst cases of CTR, VOH of the 74HCT541, opto VF and the 5V1 zener, supply
+  18-30 V, all 8 outputs on): the VN808 input sees 4.63-5.39 V (VIH 2.25 V, max 5.5 V).
 * Power: 8 × (0.5 A)² × 0.16 Ω = 0.32 W at 25 °C (about 0.6 W hot); the PowerSO-36 tab is
   VCC (+24 V): give it a copper area with the thermal vias of the footprint.
 * Yellow LED + 10 k on every output terminal (2.2 mA at 24 V).
@@ -208,7 +216,7 @@ component side. The symbol names the upper row `U1..U28` and the lower row `L1..
   board (y 66-70 mm), which forbids tracks, vias and pours on all layers. Keep ≥ 4 mm between any
   logic and field copper (the TLP291-4 pad rows are about 5 mm apart). No ground plane may
   cross the strip.
-* Input i is a column at the x of its terminal pin (2.5 mm): 3k3, 1N4148W, LED, zener, then the
+* Input i is a column at the x of its terminal pin (2.5 mm): 2k4, 1N4148W, LED, zener, then the
   opto channel, then the logic pull-up and 10 nF. The output LEDs and their 10k are in line with
   the pins of X3; the output optos (with the 1k above and the pull-downs below) and the VN808 sit
   compactly next to the input optos (the 90 mm width leaves no room for full output rows).
