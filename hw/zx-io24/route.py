@@ -7,9 +7,11 @@ Runs with KiCad's Python (pcbnew):
     flatpak run --command=python3 org.kicad.kicad route.py import OUT.ses
 "export" writes the board (net classes from zx-io24.kicad_pro: Default
 0.25 mm, Supply 0.5 mm, Field 0.4 mm; the ISOLATION keep-out becomes a
-keep-out for the router). "import" reads the routes back and adds the
-copper pours: GND on both layers of the logic part, GNDPWR on the bottom
-and +24V on the top of the field part (the 4 A path X4 - F1 - VN808 tab).
+keep-out for the router; Power24 1.5 mm for the X4 - F1 feed). "import"
+reads the routes back and adds the copper pours: GND on both layers of the
+logic part, GNDPWR on the bottom of the field part, +24V on the top of the
+field part (solid pad connections, the 4 A path F1 - VN808) and a +24V
+island under the VN808 on the bottom (heat of its tab).
 """
 import os
 import sys
@@ -26,14 +28,15 @@ def mm(v):
     return pcbnew.FromMM(v)
 
 
-def pour(board, net, layer, box, prio=0):
+def pour(board, net, layer, box, prio=0, solid=False):
     z = pcbnew.ZONE(board)
     z.SetLayer(layer)
     z.SetNet(board.FindNet(net))
     z.SetAssignedPriority(prio)
     z.SetLocalClearance(mm(0.3))
     z.SetMinThickness(mm(0.25))
-    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL if solid else
+                       pcbnew.ZONE_CONNECTION_THERMAL)
     z.SetThermalReliefGap(mm(0.3))
     z.SetThermalReliefSpokeWidth(mm(0.4))
     ol = z.Outline()
@@ -65,7 +68,10 @@ def main():
     pour(board, 'GND', pcbnew.B_Cu, logic)
     pour(board, 'GND', pcbnew.F_Cu, logic)
     pour(board, 'GNDPWR', pcbnew.B_Cu, field)
-    pour(board, '+24V', pcbnew.F_Cu, (48.5, ISO_BOT, W - e, 108.0))
+    # the 4 A path: solid connections; a +24V island under the VN808 on the
+    # bottom spreads the heat of its tab (thermal vias of the footprint)
+    pour(board, '+24V', pcbnew.F_Cu, (48.5, ISO_BOT, W - e, 110.5), solid=True)
+    pour(board, '+24V', pcbnew.B_Cu, (52.5, 81.5, 67.5, 96.5), prio=1, solid=True)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     board.Save(PCB)
     print('routes + pours ->', PCB)

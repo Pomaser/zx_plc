@@ -61,7 +61,8 @@ changes on a routed board use *Update PCB from Schematic* in Pcbnew; the footpri
 their symbols.
 
 Routing (net classes in `zx-io24.kicad_pro`: Default 0.25 mm, Supply 0.5 mm for +5V / GND / +9V,
-Field 0.4 mm for +24V / GNDPWR / the outputs, clearance 0.2-0.25 mm, vias 0.6 / 0.3 and 0.8 / 0.4):
+Field 0.4 mm for +24V / GNDPWR / the outputs, Power24 1.5 mm for the 24 V feed X4.1 - F1,
+clearance 0.2-0.3 mm, vias 0.6 / 0.3 and 0.8 / 0.4):
 
     flatpak run --command=python3 org.kicad.kicad route.py export .scratch/io24/zx-io24.dsn
     java -jar freerouting-2.6.0.jar -de .scratch/io24/zx-io24.dsn -do .scratch/io24/zx-io24.ses -mp 100
@@ -69,7 +70,9 @@ Field 0.4 mm for +24V / GNDPWR / the outputs, clearance 0.2-0.25 mm, vias 0.6 / 
 
 After the import run `flatpak run --command=python3 org.kicad.kicad silk.py` (the silkscreen).
 The import adds the pours: GND on both layers of the logic part, GNDPWR on the bottom of the field
-part, +24V on the top around U16 / F1 / X4 (the 4 A path). Freerouting 2.6.0 routed every net
+part, +24V on the top around U16 / F1 / X4 (the 4 A path, solid pad connections) and a +24V island
+on the bottom under U16 (the heat of its tab through the thermal vias). F1 and D1 sit right next
+to X4, so the 4 A feed is a short 1.5 mm track. Freerouting 2.6.0 routed every net
 without violations; the DRC then reports only silkscreen overlaps (cosmetic). A few tracks at the
 optocoupler pads are necked to 0.15 mm (the minimum in the rules, fine for common PCB makers).
 
