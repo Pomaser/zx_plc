@@ -2042,7 +2042,7 @@
 			(uuid "7e13b88d-8c16-4b3c-8048-d7646111e5a8")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/TerminalBlock_Phoenix.3dshapes/TerminalBlock_Phoenix_PTSM-0,5-8-2.5-H-THR_1x08_P2.50mm_Horizontal.step"
+		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/PTSM_0,5_8_H_THR.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -8152,7 +8152,7 @@
 			(uuid "0037d0de-1425-452d-98f1-eabb82a46111")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_LCC.3dshapes/PLCC-44_THT-Socket.step"
+		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/PLCC-44_THT-Socket_82C55A.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -9080,7 +9080,7 @@
 			(uuid "6cd88f05-6a15-448b-9578-d92d32624e7b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/TerminalBlock_Phoenix.3dshapes/TerminalBlock_Phoenix_PTSM-0,5-8-2.5-H-THR_1x08_P2.50mm_Horizontal.step"
+		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/PTSM_0,5_8_H_THR.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -11740,7 +11740,7 @@
 			(uuid "d4f5a089-6c3a-49fa-9999-3ed6157d53b2")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/TerminalBlock_Phoenix.3dshapes/TerminalBlock_Phoenix_PTSM-0,5-8-2.5-H-THR_1x08_P2.50mm_Horizontal.step"
+		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/PTSM_0,5_8_H_THR.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -17941,6 +17941,17 @@
 			(uuid "a8064047-bd16-4b57-816a-8a26bf86eb81")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/ZX_Edge_Socket_Straddle_2x28.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Diode_SMD:D_SOD-123"
 		(layer "F.Cu")
@@ -18639,7 +18650,7 @@
 			(uuid "290543bc-5222-4766-870c-5f7f933ce45b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/TerminalBlock_Phoenix.3dshapes/TerminalBlock_Phoenix_PTSM-0,5-4-2.5-H-THR_1x04_P2.50mm_Horizontal.step"
+		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/PTSM_0,5_4_H_THR.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -22436,7 +22447,7 @@
 			(uuid "00817a9e-4546-4b77-baaa-8e8a176ddf12")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/HSOP-36-1EP_11.0x15.9mm_P0.65mm_SlugDown.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/HSOP-36-1EP_11.0x15.9mm_P0.65mm_SlugUp.step"
 			(offset
 				(xyz 0 0 0)
 			)

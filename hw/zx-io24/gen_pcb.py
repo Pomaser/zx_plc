@@ -128,6 +128,34 @@ def placement():
     return p
 
 
+MODELS = {   # footprint name -> 3D model (the library has none for these)
+    'TerminalBlock_Phoenix_PTSM-0,5-8-2.5-H-THR_1x08_P2.50mm_Horizontal':
+        '${KIPRJMOD}/lib/zx-io24.3dshapes/PTSM_0,5_8_H_THR.wrl',
+    'TerminalBlock_Phoenix_PTSM-0,5-4-2.5-H-THR_1x04_P2.50mm_Horizontal':
+        '${KIPRJMOD}/lib/zx-io24.3dshapes/PTSM_0,5_4_H_THR.wrl',
+    'PLCC-44_THT-Socket':
+        '${KIPRJMOD}/lib/zx-io24.3dshapes/PLCC-44_THT-Socket_82C55A.wrl',
+    'ZX_Edge_Socket_Straddle_2x28_P2.54mm':
+        '${KIPRJMOD}/lib/zx-io24.3dshapes/ZX_Edge_Socket_Straddle_2x28.wrl',
+    # same body; the library has only the slug-up variant
+    'HSOP-36-1EP_11.0x15.9mm_P0.65mm_SlugDown_ThermalVias':
+        '${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/'
+        'HSOP-36-1EP_11.0x15.9mm_P0.65mm_SlugUp.step',
+}
+
+
+def set_models(board):
+    """Give the footprints without a library 3D model the models of
+    gen_3d.py (simple VRML boxes) or a close library model."""
+    for fp in board.GetFootprints():
+        name = str(fp.GetFPID().GetLibItemName())
+        if name in MODELS:
+            fp.Models().clear()
+            m = pcbnew.FP_3DMODEL()
+            m.m_Filename = MODELS[name]
+            fp.Add3DModel(m)
+
+
 def main():
     t = parse(open(sys.argv[1]).read())
     out = os.path.join(HERE, 'zx-io24.kicad_pcb')
@@ -205,6 +233,7 @@ def main():
         tx.SetTextSize(mm(1.2, 1.2))
         board.Add(tx)
 
+    set_models(board)
     board.Save(out)
     print('board: %d footprints, %d nets -> %s'
           % (len(board.GetFootprints()), len(nets), out))

@@ -48,6 +48,8 @@ use both.
 | `gen_pcb.py` | places the board from the netlist (KiCad's Python) |
 | `route.py` | DSN export for Freerouting, SES import + copper pours |
 | `zx-io24_1to1.pdf`, `print1to1.py` | 1:1 print (top, mirrored bottom, 100 mm rulers) for checking the real parts on paper |
+| `3d/` | 3D: `zx-io24_mech.step` (board + parts, for the enclosure / mechanics), renders `iso_*.png`, `top.png`, `bottom.png`, `side_*.png` |
+| `gen_3d.py` | simple VRML + STEP models of the parts the KiCad library lacks (PTSM terminals, PLCC socket with the 82C55A, the bus socket) |
 | `silk.py` | silkscreen: references next to their parts or on F.Fab, terminal channel numbers, legend (no text on pads) |
 | `check.py` | compares the exported netlist with `nets.json` (the intended nets) plus spot checks |
 | `build.sh` | gen_fp + gen_sch, ERC, netlist check, PDF and BOM |
@@ -76,6 +78,18 @@ on the bottom under U16 (the heat of its tab through the thermal vias). F1 and D
 to X4, so the 4 A feed is a short 1.5 mm track. Freerouting 2.6.0 routed every net
 without violations; the DRC then reports only silkscreen overlaps (cosmetic). A few tracks at the
 optocoupler pads are necked to 0.15 mm (the minimum in the rules, fine for common PCB makers).
+
+### 3D model
+
+    python3 gen_3d.py                                    # lib/zx-io24.3dshapes/*.wrl + *.step
+    kicad-cli pcb export step --subst-models -o 3d/zx-io24_mech.step zx-io24.kicad_pcb
+    kicad-cli pcb export step --subst-models --include-tracks --include-pads --include-zones \
+        --include-silkscreen --include-soldermask -o 3d/zx-io24.step zx-io24.kicad_pcb   # ~50 MB, not in git
+    kicad-cli pcb render --rotate=-55,0,-35 --perspective --quality high --floor -o 3d/iso_front.png zx-io24.kicad_pcb
+
+`--subst-models` puts the STEP files of `gen_3d.py` in place of their VRML models (KiCad embeds only
+STEP models into a STEP export). The terminals, the PLCC socket and the bus socket are boxes with
+the outer dimensions of the data sheets; the VN808 uses the library's slug-up PowerSO-36 body.
 
 ## How it works
 

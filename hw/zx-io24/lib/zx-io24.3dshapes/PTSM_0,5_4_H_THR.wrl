@@ -1,0 +1,29 @@
+#VRML V2.0 utf8
+# ZX-IO24 simple model: PTSM_0,5_4_H_THR
+Transform { translation 1.4764 0.8661 0.9843 children [ Shape {
+ appearance Appearance { material Material { diffuseColor 0.620 0.640 0.660 specularColor 0.2 0.2 0.2 shininess 0.3 } }
+ geometry Box { size 4.1339 3.9370 1.9685 } } ] }
+Transform { translation 0.0000 -1.0827 0.7087 children [ Shape {
+ appearance Appearance { material Material { diffuseColor 0.120 0.120 0.130 specularColor 0.2 0.2 0.2 shininess 0.3 } }
+ geometry Box { size 0.6299 0.1181 0.6299 } } ] }
+Transform { translation 0.0000 -0.1181 2.0472 children [ Shape {
+ appearance Appearance { material Material { diffuseColor 0.950 0.450 0.080 specularColor 0.2 0.2 0.2 shininess 0.3 } }
+ geometry Box { size 0.5512 1.0236 0.1575 } } ] }
+Transform { translation 0.9843 -1.0827 0.7087 children [ Shape {
+ appearance Appearance { material Material { diffuseColor 0.120 0.120 0.130 specularColor 0.2 0.2 0.2 shininess 0.3 } }
+ geometry Box { size 0.6299 0.1181 0.6299 } } ] }
+Transform { translation 0.9843 -0.1181 2.0472 children [ Shape {
+ appearance Appearance { material Material { diffuseColor 0.950 0.450 0.080 specularColor 0.2 0.2 0.2 shininess 0.3 } }
+ geometry Box { size 0.5512 1.0236 0.1575 } } ] }
+Transform { translation 1.9685 -1.0827 0.7087 children [ Shape {
+ appearance Appearance { material Material { diffuseColor 0.120 0.120 0.130 specularColor 0.2 0.2 0.2 shininess 0.3 } }
+ geometry Box { size 0.6299 0.1181 0.6299 } } ] }
+Transform { translation 1.9685 -0.1181 2.0472 children [ Shape {
+ appearance Appearance { material Material { diffuseColor 0.950 0.450 0.080 specularColor 0.2 0.2 0.2 shininess 0.3 } }
+ geometry Box { size 0.5512 1.0236 0.1575 } } ] }
+Transform { translation 2.9528 -1.0827 0.7087 children [ Shape {
+ appearance Appearance { material Material { diffuseColor 0.120 0.120 0.130 specularColor 0.2 0.2 0.2 shininess 0.3 } }
+ geometry Box { size 0.6299 0.1181 0.6299 } } ] }
+Transform { translation 2.9528 -0.1181 2.0472 children [ Shape {
+ appearance Appearance { material Material { diffuseColor 0.950 0.450 0.080 specularColor 0.2 0.2 0.2 shininess 0.3 } }
+ geometry Box { size 0.5512 1.0236 0.1575 } } ] }
