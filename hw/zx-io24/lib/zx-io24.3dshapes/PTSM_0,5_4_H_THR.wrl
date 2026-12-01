@@ -1,5 +1,5 @@
 #VRML V2.0 utf8
-# ZX-IO24 simple model: PTSM_0,5_4_H_THR
+# ZX-PLC-IO24 simple model: PTSM_0,5_4_H_THR
 Transform { translation 1.4764 0.8661 0.9843 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.620 0.640 0.660 specularColor 0.2 0.2 0.2 shininess 0.3 } }
  geometry Box { size 4.1339 3.9370 1.9685 } } ] }

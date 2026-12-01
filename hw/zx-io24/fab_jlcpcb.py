@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""JLCPCB fabrication + assembly files of ZX-IO24.
+"""JLCPCB fabrication + assembly files of ZX-PLC-IO24.
 
 Run with the KiCad Python (pcbnew) from this folder:
     flatpak run --command=python3 org.kicad.kicad fab_jlcpcb.py
@@ -8,9 +8,9 @@ Run with the KiCad Python (pcbnew) from this folder:
                            + Excellon drill (mm, PTH / NPTH separate)
     zx-io24_bom_jlc.csv    Comment, Designator, Footprint, LCSC Part #, MPN, Note
     zx-io24_cpl_jlc.csv    Designator, Mid X, Mid Y, Layer, Rotation
-The LCSC part numbers are left empty: pick them in the JLCPCB part search
-(the MPN column says what to look for), and check the rotation of every
-part in the JLCPCB placement preview.
+The LCSC part numbers come from the table MPN (looked up in the JLCPCB part
+search); check the stock before ordering and the rotation of every part in
+the JLCPCB placement preview.
 """
 import csv
 import os
@@ -28,54 +28,70 @@ CLI = os.environ.get('KICAD_CLI', 'kicad-cli')
 
 LAYERS = 'F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts'
 
-# value -> (MPN / what to order, note); matched on the start of the value
+# value -> (LCSC part, MPN, note); matched on the start of the value. The
+# LCSC numbers were looked up in the JLCPCB part search (1 Dec 2026: in stock
+# unless noted); the parts without one are not at LCSC (order elsewhere and
+# solder them by hand).
 MPN = [
-    ('82C55A', 'CS82C55AZ (Renesas, PLCC-44, 0-70 C) or IS82C55AZ (-40-85 C)',
-     'in the PLCC-44 socket U6; order separately'),
-    ('74HCT688', '74HCT688D (SO-20 wide)', ''),
-    ('74HCT245', '74HCT245D (SO-20 wide)', ''),
-    ('74HCT541', '74HCT541D (SO-20 wide)', ''),
-    ('74HCT238', '74HCT238D (SO-16)', ''),
-    ('74HCT74', '74HCT74D (SO-14)', ''),
-    ('74HCT14', '74HCT14D (SO-14)', ''),
-    ('TLP291-4', 'TLP291-4(GB-TP,E) (Toshiba, SO-16)', ''),
-    ('VN808CM-E', 'VN808CMTR-E (ST, PowerSO-36)', 'solder the tab (thermal vias)'),
-    ('AMS1117-5.0', 'AMS1117-5.0 (SOT-223)', ''),
-    ('2k4', 'ERJ-P08F2401V (Panasonic, 2.4k 1 % 0.66 W 1206)', '0.5 W needed'),
-    ('1k5', '1.5k 1 % 1206 (0.25 W)', ''),
-    ('10k', '10k 1 % 0603', ''),
-    ('1k', '1k 1 % 0603', ''),
-    ('100', '100R 1 % 0603', ''),
-    ('100n/50V', '100 nF 50 V X7R 0805', ''),
-    ('100n', '100 nF 50 V X7R 0603', ''),
-    ('10n', '10 nF 50 V X7R 0603', ''),
-    ('10u/50V', '10 uF 50 V X7R 1210', ''),
-    ('10u/25V', '10 uF 25 V X7R 0805', ''),
-    ('10u', '10 uF 16 V X5R 0805', ''),
-    ('1u/10V', '1 uF 25 V X7R 0805', ''),
-    ('22u/10V', '22 uF 10 V tantalum case B (3528)', 'polarized'),
-    ('1N4148W', '1N4148W (SOD-123)', ''),
-    ('BZT52C6V2', 'BZT52C6V2 (SOD-123)', ''),
-    ('BZT52C5V1', 'BZT52C5V1 (SOD-123)', ''),
-    ('SMAJ30A', 'SMAJ30A (SMA)', 'unidirectional'),
-    ('5A slow', '0466005.NR (Littelfuse, 5 A 1206)', ''),
-    ('PTC 0.2A', 'MF-NSMF020-2 (Bourns, PTC 0.2 A hold, 1206)', ''),
-    ('green', 'LED green 0805', ''),
-    ('yellow', 'LED yellow 0805', ''),
-    ('red', 'LED red 0805', ''),
-    ('RESET', 'tactile switch 6 x 6 mm THT', 'THT'),
-    ('PTSM 0,5/8', 'Phoenix PTSM 0,5/ 8-2,5-H THR R32 (1770940)', 'THR, wire entry to the edge'),
-    ('PTSM 0,5/4', 'Phoenix PTSM 0,5/ 4-2,5-H THR R32', 'THR, wire entry to the edge'),
-    ('ZX bus socket', '0.1" card-edge socket 2x28, key at 5, solder tails for a 1.6 mm board',
-     'NOT for assembly: hand-solder, straddles the front edge'),
+    ('82C55A', 'C3199318', 'CS82C55AZ (Renesas, PLCC-44, 0-70 C)',
+     'goes into the PLCC-44 socket U6 (hand); LCSC stock low (10); alternative '
+     'XINLUDA XP8255 C561281'),
+    ('74HCT688', 'C2649422', 'CD74HCT688M96 (TI, SOIC-20 wide)', ''),
+    ('74HCT245', 'C5979', '74HCT245D,653 (Nexperia, SO-20 wide)', ''),
+    ('74HCT541', 'C352960', 'SN74HCT541DWR (TI, SOIC-20 wide)', ''),
+    ('74HCT238', 'C553161', 'CD74HCT238M96 (TI, SOIC-16)', ''),
+    ('74HCT74', 'C352961', 'SN74HCT74DR (TI, SOIC-14)', ''),
+    ('74HCT14', 'C6769', 'SN74HCT14DR (TI, SOIC-14)', ''),
+    ('TLP291-4', 'C60900', 'TLP291-4(GB-TP,E) (Toshiba, SO-16)', ''),
+    ('VN808CM-E', 'C1556555', 'VN808CM-E (ST, PowerSO-36)', 'tab soldered (thermal vias)'),
+    ('AMS1117-5.0', 'C6187', 'AMS1117-5.0 (SOT-223)', 'basic part'),
+    ('2k2', 'C4212406', 'ERJ-P08F2201V (Panasonic, 2.2k 1 % 0.66 W 1206)',
+     '>= 0.5 W needed (reverse 30 V input: 0.39 W)'),
+    ('1k5', 'C114929', 'RC1206FR-071K5L (Yageo, 1.5k 1 % 1206)', ''),
+    ('10k', 'C25804', '0603WAF1002T5E (10k 1 % 0603)', 'basic part'),
+    ('1k', 'C21190', '0603WAF1001T5E (1k 1 % 0603)', 'basic part'),
+    ('100', 'C22775', '0603WAF1000T5E (100R 1 % 0603)', 'basic part'),
+    ('100n/50V', 'C49678', 'CC0805KRX7R9BB104 (100 nF 50 V X7R 0805)', 'basic part'),
+    ('100n', 'C14663', 'CC0603KRX7R9BB104 (100 nF 50 V X7R 0603)', 'basic part'),
+    ('10n', 'C57112', '0603B103K500NT (10 nF 50 V X7R 0603)', 'basic part'),
+    ('10u/50V', 'C596319', 'CC1210KKX7R9BB106 (10 uF 50 V X7R 1210)', ''),
+    ('10u/25V', 'C15850', 'CL21A106KAYNNNE (10 uF 25 V X5R 0805)', 'basic part'),
+    ('10u', 'C15850', 'CL21A106KAYNNNE (10 uF 25 V X5R 0805)', 'basic part'),
+    ('1u/10V', 'C91186', 'CC0805KKX7R8BB105 (1 uF 25 V X7R 0805)', ''),
+    ('22u/10V', 'C7198', 'TAJB226K010RNJ (22 uF 10 V tantalum case B)', 'polarized'),
+    ('1N4148W', 'C81598', '1N4148W (SOD-123)', 'basic part'),
+    ('BZT52C6V2', 'C173405', 'BZT52C6V2 (MDD, SOD-123)', ''),
+    ('BZT52C5V1', 'C173407', 'BZT52C5V1 (MDD, SOD-123)', ''),
+    ('SMAJ30A', 'C113965', 'SMAJ30A (MDD, SMA)', 'unidirectional'),
+    ('5A slow', 'C57525', '0466005.NRHF (Littelfuse, 5 A 1206)', ''),
+    ('PTC 0.2A', 'C185112', 'MF-NSMF020-2 (Bourns, 0.2 A hold, 1206)', ''),
+    ('green', 'C2292', 'KT-0805YG (yellow-green 570 nm, VF 1.8-2.4 V, 0805)',
+     'low VF needed in the input loop: no blue-green InGaN LED'),
+    ('yellow', 'C2296', 'KT-0805Y (0805)', 'basic part'),
+    ('red', 'C84256', 'NCD0805R1 (0805)', 'basic part'),
+    ('RESET', 'C183624', 'TS-1102-5516 (SOFNG, 6 x 6 mm THT)', 'THT'),
+    ('PTSM 0,5/8', '', 'Phoenix PTSM 0,5/ 8-2,5-H THR R32 (1770940)',
+     'not in stock at LCSC: order from a Phoenix distributor, solder by hand'),
+    ('PTSM 0,5/4', '', 'Phoenix PTSM 0,5/ 4-2,5-H THR R32',
+     'not in stock at LCSC: order from a Phoenix distributor, solder by hand'),
+    ('ZX bus socket', '', '0.1" card-edge socket 2x28, key at 5, tails straddling a 1.6 mm board',
+     'NOT for assembly, hand-solder; LCSC has only the vertical WingTAT ED56BGFBK '
+     '(C5173309), whose two tail rows would have to be bent to straddle the board'),
 ]
+PLCC_SOCKET = ('', 'PLCC-44 through-hole socket + CS82C55AZ (Renesas, LCSC C3199318)',
+               'socket not at LCSC: order elsewhere, solder by hand; the chip goes into '
+               'it (LCSC stock low: 10; alternative XINLUDA XP8255 C561281)')
 
 
-def mpn(value):
-    for k, m, n in MPN:
-        if value.startswith(k):
-            return m, n
-    return '', ''
+def mpn(value, fpname=''):
+    """(LCSC, MPN, note) of a BOM line."""
+    if fpname.startswith('PLCC-44'):
+        return PLCC_SOCKET
+    best = None
+    for k, lcsc, m, n in MPN:          # the longest matching key wins ('100n' > '100')
+        if value.startswith(k) and (best is None or len(k) > len(best[0])):
+            best = (k, lcsc, m, n)
+    return best[1:] if best else ('', '', '')
 
 
 def run(args):
@@ -136,8 +152,8 @@ def main():
         w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC Part #', 'MPN', 'Note'])
         for (val, fpname), refs in sorted(groups.items(),
                                           key=lambda i: natural(sorted(i[1], key=natural)[0])):
-            m, n = mpn(val)
-            w.writerow([val, ','.join(sorted(refs, key=natural)), fpname, '', m, n])
+            lcsc, m, n = mpn(val, fpname)
+            w.writerow([val, ','.join(sorted(refs, key=natural)), fpname, lcsc, m, n])
     with open(os.path.join(OUT, 'zx-io24_cpl_jlc.csv'), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])

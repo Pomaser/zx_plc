@@ -202,7 +202,7 @@ def main():
         print('dense references on F.Fab:', ' '.join(lost))
 
     # 3. board texts
-    add_text('ZX-IO24', 45, 8, 1.2, reach=6.0)
+    add_text('ZX-PLC-IO24', 45, 8, 1.2, reach=6.0)
 
     # 4. the other references, the biggest parts first
     moved = []

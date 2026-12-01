@@ -5,7 +5,7 @@
 	(uuid "da952c3c-5977-5352-b602-e522a35d07bc")
 	(paper "A4")
 	(title_block
-		(title "ZX-IO24: isolated 24 V I/O for ZX-PLC")
+		(title "ZX-PLC-IO24: isolated 24 V I/O for ZX-PLC")
 		(company "ZX-PLC")
 		(rev "1")
 	)

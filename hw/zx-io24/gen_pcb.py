@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start the ZX-IO24 board: outline, footprints with nets, placement.
+"""Start the ZX-PLC-IO24 board: outline, footprints with nets, placement.
 
 Runs with KiCad's Python (pcbnew), e.g.
     flatpak run --command=python3 org.kicad.kicad gen_pcb.py NETLIST.net
@@ -14,7 +14,7 @@ view, the computer is north of the board, components up):
     south (rear) edge:  X1, X2 = the 16 inputs, X4 = 24 V in + sensor supply,
                         X3 = the 8 outputs
 The terminals are Phoenix PTSM 0,5 (pitch 2.5 mm). Every input has its own
-column of parts in line with its terminal pin (2k4, 1N4148W, LED, zener,
+column of parts in line with its terminal pin (2k2, 1N4148W, LED, zener,
 opto channel, pull-up, filter capacitor), every output too (1k, opto
 channel, pull-down; the VN808 below them; LED + 10k next to its pin). The logic
 (ZX GND) is the front part, the field (GNDPWR) the rear part; all six
@@ -105,7 +105,7 @@ def placement():
     }
     for i in range(16):               # input columns (part, then its reference)
         x = in_x(i)
-        p['R%d' % (100 + i)] = (x, 105, 90)     # 2k4 0.5 W 1206
+        p['R%d' % (100 + i)] = (x, 105, 90)     # 2k2 0.66 W 1206
         p['D%d' % (100 + i)] = (x, 96, 90)      # 1N4148W
         p['D%d' % (200 + i)] = (x, 87.5, 90)    # LED green
         p['D%d' % (300 + i)] = (x, 79, 90)      # zener 6V2

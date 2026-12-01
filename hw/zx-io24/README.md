@@ -1,4 +1,4 @@
-# ZX-IO24: isolated 24 V I/O interface for ZX-PLC
+# ZX-PLC-IO24: isolated 24 V I/O interface for ZX-PLC
 
 A board for the expansion bus of the ZX Spectrum 128 (48K, +2 too; +2A / +3 with a jumper) that
 connects ZX-PLC to industrial 24 V DC signals:
@@ -6,7 +6,7 @@ connects ZX-PLC to industrial 24 V DC signals:
 * **16 inputs** 24 V DC, IEC 61131-2 type 1 (PNP sensors, current sinking), `%IX0.0`-`%IX1.7`
 * **8 outputs** 24 V DC / 0.5 A, high-side (PNP, current sourcing), short-circuit and
   over-temperature protected, `%QX0.0`-`%QX0.7`
-* galvanic isolation of every signal by optocouplers (TLP291-4, 3750 Vrms); the ZX ground and
+* galvanic isolation of every signal by optocouplers (TLP291-4, 2500 Vrms); the ZX ground and
   the field 0 V are not connected anywhere
 * push-in terminals Phoenix Contact PTSM 0,5 (pitch 2.5 mm, 0.14-0.5 mm², wire entry parallel to
   the board, 5 mm high)
@@ -100,8 +100,10 @@ the outer dimensions of the data sheets; the VN808 uses the library's slug-up Po
   is made for a 1.6 mm card), 1 oz copper is enough (the 4 A path is a 1.5 mm track + pour; 2 oz
   gives more margin), any solder mask colour, HASL lead-free or ENIG. The design rules fit the
   standard process: tracks ≥ 0.15 mm, clearance ≥ 0.2 mm, vias 0.3 / 0.6 mm, holes ≥ 0.3 mm.
-* Assembly (optional): `zx-io24_bom_jlc.csv` + `zx-io24_cpl_jlc.csv`. The LCSC numbers are empty:
-  choose the parts in the JLCPCB part search by the MPN column. Check every rotation in the
+* Assembly (optional): `zx-io24_bom_jlc.csv` + `zx-io24_cpl_jlc.csv`. The LCSC numbers were looked
+  up in the JLCPCB part search on 1 Dec 2026 (check the stock when ordering; the 82C55A had only
+  10 pieces). Not at LCSC: the PTSM terminals, the PLCC-44 socket and the bus socket J1 (order
+  them elsewhere, e.g. TME / Mouser, and solder them by hand). Check every rotation in the
   placement preview (KiCad and JLCPCB do not always agree on the zero orientation, e.g. SOT-223,
   SOD-123, the optocouplers). The through-hole parts (PLCC socket U6, terminals X1-X4, SW1) can be
   left out of the assembly and soldered by hand; **J1 is always soldered by hand** (it straddles
@@ -163,7 +165,7 @@ What similar Spectrum interfaces do and what this board does:
 ### Inputs (field side GNDPWR, per channel)
 
 ```
- X1/X2 ── 2k4 ──┬── LED green ── zener 6V2 ── opto LED ── 0V (GNDPWR)
+ X1/X2 ── 2k2 ──┬── LED green ── zener 6V2 ── opto LED ── 0V (GNDPWR)
                 └── 1N4148W ── 0V          (reverse polarity)
 ```
 
@@ -171,16 +173,18 @@ Simulated with ngspice (`sim/sim_io.py`, models from the data sheets, 2000 Monte
 the tolerances of R, LED, zener, opto VF and CTR 50-600 % derated to 70 % at low current, pull-up and
 the 74HCT14 thresholds; see `sim/README.md`):
 
-| | 2k4 (used) | 3k3 (first design) | IEC 61131-2 type 1 |
+| | 2k2 (used) | 3k3 (first design) | IEC 61131-2 type 1 |
 |---|---|---|---|
-| switches ON at | 8.1-13.2 V | 8.3-14.5 V | ON from 15 V |
+| switches ON at | 8.0-13.0 V | 8.3-14.5 V | ON from 15 V |
 | switches OFF at | ≥ 8.0 V | ≥ 8.0 V | OFF up to 5 V |
-| current at 15 V | 2.06-2.73 mA | 1.51-2.00 mA ❌ | ≥ 2 mA |
-| current at 24 V / 30 V | 6.1 / 8.9 mA | 4.5 / 6.5 mA | ≤ 15 mA |
-| resistor power at +30 V / -30 V | 0.19 / 0.36 W | 0.14 / 0.26 W | |
+| current at 15 V | 2.24-2.97 mA | 1.51-2.00 mA ❌ | ≥ 2 mA |
+| current at 24 V / 30 V | 6.7 / 9.7 mA | 4.5 / 6.5 mA | ≤ 15 mA |
+| resistor power at +30 V / -30 V | 0.21 / 0.39 W | 0.14 / 0.26 W | |
 
-So R100..R115 are 2k4, 1 %, **0.5 W in 1206** (e.g. Panasonic ERJ-P08 0.66 W, Vishay CRCW1206
-HP 0.75 W): a reverse-connected 30 V input drives 0.36 W into it. On the logic side the opto
+So R100..R115 are 2k2, 1 %, **0.66 W in 1206** (Panasonic ERJ-P08F2201V): a reverse-connected
+30 V input drives 0.39 W into it. The input LEDs must have a low forward voltage (yellow-green
+570 nm, VF 1.8-2.4 V, e.g. KT-0805YG): a blue-green InGaN LED (VF up to 3.6 V) would raise the
+threshold and cut the current at 15 V below 2 mA. On the logic side the opto
 transistor pulls a 10 k pull-up low (10 nF filter), and U2..U4 (74HCT14, Schmitt) invert it back:
 24 V on the input reads as 1 in PA / PB.
 
@@ -247,7 +251,7 @@ component side. The symbol names the upper row `U1..U28` and the lower row `L1..
   board (y 66-70 mm), which forbids tracks, vias and pours on all layers. Keep ≥ 4 mm between any
   logic and field copper (the TLP291-4 pad rows are about 5 mm apart). No ground plane may
   cross the strip.
-* Input i is a column at the x of its terminal pin (2.5 mm): 2k4, 1N4148W, LED, zener, then the
+* Input i is a column at the x of its terminal pin (2.5 mm): 2k2, 1N4148W, LED, zener, then the
   opto channel, then the logic pull-up and 10 nF. Output j likewise at the x of its pin on X3:
   the logic 1k, the opto channel, the pull-down, then the VN808 (inputs north, outputs south)
   and the LED + 10k next to the pin. Order on the rear edge from the left: X1, X2, X4, X3; the

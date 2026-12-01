@@ -12,7 +12,7 @@ d = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file
 rows = list(csv.DictReader(open(os.path.join(d, 'curves.csv'))))
 v = [float(r['vin']) for r in rows]
 fig, (a1, a2) = plt.subplots(2, 1, figsize=(8, 7), sharex=True)
-for key, lab in (('2k4', '2k4 (used)'), ('3k3', '3k3 (first design)')):
+for key, lab in (('2k2', '2k2 (used)'), ('3k3', '3k3 (first design)')):
     a1.plot(v, [float(r['iin_' + key]) * 1e3 for r in rows], label=lab)
     a2.plot(v, [float(r['vk_' + key]) for r in rows], label=lab)
 a1.fill_between([15, 30], 2, 15, color='g', alpha=0.12,
@@ -29,7 +29,7 @@ a2.set_ylabel('74HCT14 input (V)')
 a2.set_xlabel('input voltage (V)')
 a2.legend(loc='upper right', fontsize=8)
 a2.grid(alpha=0.3)
-fig.suptitle('ZX-IO24 input channel (ngspice, nominal parts)')
+fig.suptitle('ZX-PLC-IO24 input channel (ngspice, nominal parts)')
 fig.tight_layout()
 fig.savefig(os.path.join(d, 'input_curves.png'), dpi=110)
 print('input_curves.png')

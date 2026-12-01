@@ -137,7 +137,7 @@ def step_text(name, boxes):
         styled.append(e("STYLED_ITEM('color',(%s),%s)" % (psa, s_)))
     e("MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',(%s),%s)" % (
         ','.join(styled), ctx))
-    head = ("ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ZX-IO24 simple model'),'2;1');\n"
+    head = ("ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ZX-PLC-IO24 simple model'),'2;1');\n"
             "FILE_NAME('%s.step','',(''),(''),'zx-io24 gen_3d.py','','');\n"
             "FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));\nENDSEC;\nDATA;\n" % name)
     body = ''.join('#%d=%s;\n' % (i + 1, t) for i, t in enumerate(ents))
@@ -148,7 +148,7 @@ def save(name, parts):
     """Write NAME.wrl and NAME.step (same boxes)."""
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, name + '.wrl'), 'w') as f:
-        f.write('#VRML V2.0 utf8\n# ZX-IO24 simple model: %s\n' % name)
+        f.write('#VRML V2.0 utf8\n# ZX-PLC-IO24 simple model: %s\n' % name)
         f.writelines(parts)
     with open(os.path.join(OUT, name + '.step'), 'w') as f:
         f.write(step_text(name, BOXES))

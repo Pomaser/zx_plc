@@ -72,7 +72,7 @@ def build(out, bottom):
     text('100 mm - print at 100 % (actual size, no "fit to page"), measure '
          'both rulers', left, y0 + 7, 2.5)
     text('100 mm', xv + (20 if bottom else 5), OY + 50, 2.5)
-    text('ZX-IO24 1:1 - ' + ('BOTTOM (seen from below)' if bottom
+    text('ZX-PLC-IO24 1:1 - ' + ('BOTTOM (seen from below)' if bottom
                              else 'TOP (component side)'),
          OX + W if bottom else OX, OY - 28, 4)
     text('the computer (bus socket J1) is at the top edge', OX + W if bottom

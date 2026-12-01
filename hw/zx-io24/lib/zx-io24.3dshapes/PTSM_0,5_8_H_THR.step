@@ -1,6 +1,6 @@
 ISO-10303-21;
 HEADER;
-FILE_DESCRIPTION(('ZX-IO24 simple model'),'2;1');
+FILE_DESCRIPTION(('ZX-PLC-IO24 simple model'),'2;1');
 FILE_NAME('PTSM_0,5_8_H_THR.step','',(''),(''),'zx-io24 gen_3d.py','','');
 FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
 ENDSEC;

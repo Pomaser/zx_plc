@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""ZX-IO24: ngspice simulation of one input channel and one output channel.
+"""ZX-PLC-IO24: ngspice simulation of one input channel and one output channel.
 
 Run with the KiCad Python (libngspice):
     flatpak run --command=python3 org.kicad.kicad sim_io.py [OUTDIR]
 Writes results.json (+ curves.csv for plots.py) and prints a summary.
 
 Input channel (inputs.kicad_sch):
-    IN -> R (3k3) -> node a -> LED green -> zener 6V2 -> opto LED -> 0V
+    IN -> R (2k2) -> node a -> LED green -> zener 6V2 -> opto LED -> 0V
     a -> 1N4148W -> 0V (reverse polarity)
     logic: opto transistor pulls the 10k pull-up (10 nF) low, 74HCT14
 Output channel (outputs.kicad_sch):
@@ -49,7 +49,7 @@ def models(p):
 
 
 def input_netlist(p, r_in):
-    return '''* ZX-IO24 input channel
+    return '''* ZX-PLC-IO24 input channel
 Vin in 0 DC 0
 Rin in a {r}
 Drev 0 a D4148
@@ -69,7 +69,7 @@ Bopt k 0 I = {ctr} * max(i(Vs), 0) * tanh(max(v(k), 0) / 0.15)
 
 def output_netlist(p, vsup):
     # one channel in detail; the other 7 channels load +5VP the same way
-    return '''* ZX-IO24 output channel
+    return '''* ZX-PLC-IO24 output channel
 Vsup s 0 DC {vsup}
 R1 s z 1.5k
 R2 z vp 1.5k
@@ -90,7 +90,7 @@ Bload vp 0 I = 7 * (v(vp) - 0.15) / 10k
 
 
 TOL = {
-    'r_tol': (0.99, 1.01),        # 1 % resistors (3k3 / 2k4)
+    'r_tol': (0.99, 1.01),        # 1 % resistors (3k3 / 2k2)
     'rpu_tol': (0.95, 1.05),      # 10k pull-up 5 %
     'led_vf': (1.85, 2.3),        # green LED VF at 5 mA
     'opt_vf': (1.0, 1.3),         # TLP291-4 LED VF at 10 mA
@@ -165,7 +165,7 @@ def main():
     rng = random.Random(1)
     res = {}
     curves = {}
-    for r_in in (3300, 2400):
+    for r_in in (3300, 2200):
         key = 'R%d' % r_in
         nom = input_case(nominal(), r_in)
         curves[key] = nom.pop('curve')
@@ -199,12 +199,12 @@ def main():
     res['output'] = outres
     json.dump(res, open(os.path.join(out, 'results.json'), 'w'), indent=1)
     with open(os.path.join(out, 'curves.csv'), 'w') as f:
-        f.write('vin,iin_3k3,vk_3k3,iled_3k3,iin_2k4,vk_2k4,iled_2k4\n')
-        a, b = curves['R3300'], curves['R2400']
+        f.write('vin,iin_3k3,vk_3k3,iled_3k3,iin_2k2,vk_2k2,iled_2k2\n')
+        a, b = curves['R3300'], curves['R2200']
         for i in range(len(a[0])):
             f.write('%g,%g,%g,%g,%g,%g,%g\n' % (a[0][i], a[1][i], a[2][i], a[3][i],
                                                 b[1][i], b[2][i], b[3][i]))
-    for key in ('R3300', 'R2400'):
+    for key in ('R3300', 'R2200'):
         r = res[key]
         print('== input, R =', key[1:], 'ohm')
         n = r['nominal']
