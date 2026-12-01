@@ -4,8 +4,9 @@
 Runs with KiCad's Python (pcbnew), after gen_pcb.py / route.py:
     flatpak run --command=python3 org.kicad.kicad silk.py
 - The parts of the dense rows (the input columns, the output optos' 1k /
-  pull-downs, the output LEDs) keep their references on F.Fab only; the
-  silkscreen gets a legend instead ("IN n: R1nn D1nn ..." = column n).
+  pull-downs, the output LEDs) get their reference rotated in line with the
+  part; the ones without room go to F.Fab and a legend ("IN n = column n:
+  R1nn D1nn ...") is added.
 - Every other reference is placed next to its footprint (at most 3 mm away,
   1.0 or 0.8 mm high) where it covers no pad and no other silkscreen;
   otherwise it goes to F.Fab too.
@@ -103,7 +104,8 @@ def main():
                 return True
         return False
 
-    def place_near(t, around, reach=3.0, sizes=(1.0, 0.8), angles=(0, 90)):
+    def place_near(t, around, reach=3.0, sizes=(1.0, 0.8), angles=(0, 90),
+                   center=True):
         cx, cy = (around.x1 + around.x2) / 2, (around.y1 + around.y2) / 2
         for size in sizes:
             for ang in angles:
@@ -111,7 +113,7 @@ def main():
                 t.SetPosition(pcbnew.VECTOR2I(int(cx), int(cy)))
                 bb = t.GetBoundingBox()
                 hw, hh, g = bb.GetWidth() / 2, bb.GetHeight() / 2, mm(0.2)
-                pts = []
+                pts = [(cx, cy)] if center else []    # inside the body first
                 for k in range(0, int(reach * 2) + 1):
                     d = mm(k * 0.5)
                     for s in ((1, -1) if k else (1,)):
@@ -180,18 +182,32 @@ def main():
     _, y8 = pad_xy('X3', '8')
     add_text('%QX0', left + 4, y8 - 4.0, 0.8, reach=3.0)
 
-    # 2. the dense rows: references on F.Fab, a legend on the silkscreen
-    for fp in board.GetFootprints():
-        if dense(fp.GetReference()):
-            fp.Reference().SetLayer(pcbnew.F_Fab)
-    add_text('IN n = column n: R1nn D1nn D2nn D3nn R2nn C1nn', 24, 64.6, 0.8,
-             reach=3.0)
-    add_text('OUT n: R30n R31n, LED R32n D40n', 62, 98.5, 0.8, reach=3.0)
+    # 2. the dense rows: each reference rotated in line with its part (in the
+    #    gap to the next row); the ones that do not fit go to F.Fab and the
+    #    silkscreen gets a legend for their group
+    lost = []
+    for fp in sorted(board.GetFootprints(), key=lambda f: f.GetReference()):
+        if not dense(fp.GetReference()):
+            continue
+        ref = fp.Reference()
+        ref.SetKeepUpright(True)
+        out_row = fp.GetReference()[0] in 'RD' and \
+            320 <= int(fp.GetReference()[1:]) < 410
+        if not place_near(ref, Box.of(fp.GetCourtyard(pcbnew.F_CrtYd).BBox()),
+                          reach=6.0 if out_row else 1.0, sizes=(0.8,),
+                          angles=(0, 90) if out_row else (90, 0), center=False):
+            ref.SetLayer(pcbnew.F_Fab)
+            lost.append(fp.GetReference())
+    if any(r[0] in 'RDC' and int(r[1:]) < 300 for r in lost):
+        add_text('IN n = column n: R1nn D1nn D2nn D3nn R2nn C1nn', 24, 74, 0.8,
+                 reach=4.0)
+    if any(int(r[1:]) >= 300 for r in lost):
+        add_text('OUT n: R30n R31n, LED R32n D40n', 62, 118.5, 0.8, reach=4.0)
+    if lost:
+        print('dense references on F.Fab:', ' '.join(lost))
 
     # 3. board texts
     add_text('ZX-IO24', 45, 8, 1.2, reach=6.0)
-    add_text('LOGIC (ZX)', 6, 55, 0.8, reach=3.0)
-    add_text('FIELD 24 V', 6, 61, 0.8, reach=3.0)
 
     # 4. the other references, the biggest parts first
     moved = []
@@ -199,7 +215,7 @@ def main():
                  key=lambda f: -f.GetCourtyard(pcbnew.F_CrtYd).BBox().GetArea())
     for fp in fps:
         ref = fp.Reference()
-        if ref.GetLayer() != pcbnew.F_SilkS:
+        if ref.GetLayer() != pcbnew.F_SilkS or dense(fp.GetReference()):
             continue
         ref.SetKeepUpright(True)
         if not place_near(ref, Box.of(fp.GetCourtyard(pcbnew.F_CrtYd).BBox())):

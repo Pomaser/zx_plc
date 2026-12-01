@@ -18,8 +18,8 @@ import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PCB = os.path.join(HERE, 'zx-io24.kicad_pcb')
-W, H = 90.0, 100.0
-ISO_TOP, ISO_BOT = 56.0, 60.0          # the isolation strip (gen_pcb.py)
+W, H = 90.0, 120.0
+ISO_TOP, ISO_BOT = 66.0, 70.0          # the isolation strip (gen_pcb.py)
 
 
 def mm(v):
@@ -65,7 +65,7 @@ def main():
     pour(board, 'GND', pcbnew.B_Cu, logic)
     pour(board, 'GND', pcbnew.F_Cu, logic)
     pour(board, 'GNDPWR', pcbnew.B_Cu, field)
-    pour(board, '+24V', pcbnew.F_Cu, (48.5, ISO_BOT, W - e, 90.0))
+    pour(board, '+24V', pcbnew.F_Cu, (48.5, ISO_BOT, W - e, 108.0))
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     board.Save(PCB)
     print('routes + pours ->', PCB)

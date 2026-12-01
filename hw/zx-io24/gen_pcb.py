@@ -8,7 +8,7 @@ it to its schematic symbol (so "Update PCB from Schematic" matches it), sets
 the nets and places the parts. Tracks are left to the layout by hand.
 Re-running overwrites zx-io24.kicad_pcb: use it only to start over.
 
-The board (90 x 100 mm) lies flat in the plane of the computer's board (top
+The board (90 x 120 mm) lies flat in the plane of the computer's board (top
 view, the computer is north of the board, components up):
     north (front) edge: J1, the bus socket straddling the board edge
     south (rear) edge:  X1, X2 = the 16 inputs, X4 = 24 V in + sensor supply
@@ -30,12 +30,12 @@ sys.path.insert(0, HERE)
 from sexpr import find, findall, parse  # noqa: E402
 
 SYSFP = os.environ.get('KICAD_FOOTPRINT_DIR', '/app/share/kicad/footprints')
-W, H = 90.0, 100.0             # board size (mm)
-ISO_Y = 58.0                   # centre of the isolation strip
+W, H = 90.0, 120.0             # board size (mm)
+ISO_Y = 68.0                   # centre of the isolation strip
 ISO_W = 4.0
 PITCH = 2.5                    # PTSM 0,5 pin spacing
 X1_X, X2_X, X4_X = 5.0, 28.5, 52.0   # pole 1 of the rear terminals
-X3_Y = 96.0                    # pole 1 of the output terminal (poles go north)
+X3_Y = 117.0                   # pole 1 of the output terminal (poles go north)
 J1_X = W / 2 + 13.5 * 2.54     # pin 1 of the bus socket (socket centred)
 
 
@@ -67,7 +67,10 @@ def out_y(j):
 
 
 def placement():
-    """ref -> (x, y, rotation in degrees, counter-clockwise)."""
+    """ref -> (x, y, rotation in degrees, counter-clockwise).
+
+    The rows of the input columns are 8-9 mm apart, so every reference can
+    stand (rotated) in line with its part between the rows."""
     ty = H - 3                        # pin row 1 of the rear terminals
     p = {
         'J1': (J1_X, 0, 0),           # board edge y = 0
@@ -75,34 +78,39 @@ def placement():
         'X2': (X2_X, ty, 0),
         'X4': (X4_X, ty, 0),
         'X3': (W - 3, X3_Y, 90),      # wire entry faces east, pole 1 south
-        # logic, row A
+        # logic, row A, with the bypass capacitors next to the chips
         'U6': (14.6, 13, 0),          # 82C55A, PLCC-44 socket (origin = pin 1)
         'U5': (33, 17, 0), 'U17': (47, 17, 0), 'U9': (61, 17, 0),
         'U7': (73, 15, 0), 'U8': (83, 15, 0),
+        'C14': (8, 33.5, 0), 'C15': (21, 33.5, 0),     # U6
+        'C13': (33, 25.5, 0), 'C19': (47, 25.5, 0), 'C18': (61, 25.5, 0),
+        'C16': (73, 22.5, 0), 'C17': (83, 22, 0),
         # logic, row B
-        'U2': (13, 38, 0), 'U3': (27, 38, 0), 'U4': (41, 38, 0),
-        'U1': (56, 33, 0), 'JP1': (56, 41, 0), 'F2': (62.5, 41, 0),
-        'F3': (68.5, 41, 0), 'SW1': (72, 29.5, 0),   # SW1 origin = pad 1
-        'C1': (62.5, 30.5, 0), 'C2': (63.5, 35, 0), 'C3': (68.5, 37, 0),
+        'U2': (13, 42, 0), 'U3': (27, 42, 0), 'U4': (41, 42, 0),
+        'C10': (13, 48.6, 0), 'C11': (27, 48.6, 0), 'C12': (41, 48.6, 0),
+        'U1': (56, 38, 0), 'JP1': (56, 46, 0), 'F2': (62.5, 49, 0),
+        'F3': (68.5, 49, 0), 'SW1': (73, 31, 0),     # SW1 origin = pad 1
+        'C1': (62.5, 34, 0), 'C2': (63.5, 39.5, 90), 'C3': (68.5, 42, 0),
+        'R1': (80, 46, 0),
         # field: output driver + supply
-        'U16': (60, 77, 0),           # VN808, outputs face east
-        'C30': (50, 71, 90),
-        'R340': (75.5, 61.5, 0), 'D411': (79, 61.5, 0),
-        'R330': (83, 61.5, 0), 'D410': (86.5, 61.5, 0),
-        'F1': (76.5, 64.5, 0), 'D1': (85, 64.5, 0),
-        'C31': (77, 68, 0), 'C34': (85, 68, 0),
-        'C32': (76, 71.2, 0), 'D2': (80.5, 71.2, 0), 'C33': (86, 71.2, 0),
-        'R341': (77, 74.3, 0), 'R342': (84, 74.3, 0),
-        'H1': (3.5, 40, 0), 'H2': (W - 3.5, 40, 0), 'H3': (66, 92, 0),
+        'U16': (60, 89, 0),           # VN808, outputs face east
+        'C30': (50, 83, 90),
+        'R340': (73.5, 73.5, 0), 'D411': (77.5, 73.5, 0),
+        'R330': (82, 73.5, 0), 'D410': (86, 73.5, 0),
+        'F1': (74.5, 77, 0), 'D1': (84, 77, 0),
+        'C31': (75, 81.5, 0), 'C34': (84, 81.5, 0),
+        'C32': (73.5, 86, 0), 'D2': (78.5, 86, 0), 'C33': (85, 86, 0),
+        'R341': (75, 90.5, 0), 'R342': (83.5, 90.5, 0),
+        'H1': (3.5, 38, 0), 'H2': (W - 3.5, 32, 0), 'H3': (66, 112, 0),
     }
-    for i in range(16):               # input columns
+    for i in range(16):               # input columns (part, then its reference)
         x = in_x(i)
-        p['R%d' % (100 + i)] = (x, 85, 90)      # 3k3 1206
-        p['D%d' % (100 + i)] = (x, 79.5, 90)    # 1N4148W
-        p['D%d' % (200 + i)] = (x, 74.5, 90)    # LED green
-        p['D%d' % (300 + i)] = (x, 69.5, 90)    # zener 6V2
-        p['R%d' % (200 + i)] = (x, 51, 90)      # pull-up 10k (logic)
-        p['C%d' % (100 + i)] = (x, 47, 90)      # 10n (logic)
+        p['R%d' % (100 + i)] = (x, 105, 90)     # 3k3 1206
+        p['D%d' % (100 + i)] = (x, 96, 90)      # 1N4148W
+        p['D%d' % (200 + i)] = (x, 87.5, 90)    # LED green
+        p['D%d' % (300 + i)] = (x, 79, 90)      # zener 6V2
+        p['R%d' % (200 + i)] = (x, 61.6, 90)    # pull-up 10k (logic)
+        p['C%d' % (100 + i)] = (x, 54.5, 90)    # 10n (logic)
     for g in range(4):                # input optos, LED side (pins 1-8) south
         x = (in_x(4 * g) + in_x(4 * g + 3)) / 2 + (-0.5 if g % 2 == 0 else 0.5)
         p['U%d' % (10 + g)] = (x, ISO_Y, 90)
@@ -111,15 +119,12 @@ def placement():
         for k in range(4):
             j = 4 * g + k
             x = cx - 3.81 + 2.54 * k
-            p['R%d' % (300 + j)] = (x, 51, 90)  # 1k (logic)
-            p['R%d' % (310 + j)] = (x, 65, 90)  # pull-down 10k
+            p['R%d' % (300 + j)] = (x, 61.6, 90)  # 1k (logic)
+            p['R%d' % (310 + j)] = (x, 76, 90)    # pull-down 10k
     for j in range(8):                # output LEDs in line with X3
         y = out_y(j)
         p['R%d' % (320 + j)] = (72, y, 0)
         p['D%d' % (400 + j)] = (76, y, 0)
-    logic = ['R1'] + ['C%d' % (10 + k) for k in range(10)]
-    for k, ref in enumerate(logic):   # bypass caps: row under the chips
-        p[ref] = (52 + k * 3.5, 44.2, 0)
     return p
 
 
@@ -192,12 +197,7 @@ def main():
         ol.Append(pcbnew.FromMM(x), pcbnew.FromMM(y))
     board.Add(z)
 
-    for txt, x, y in (('ZX-IO24', 30, 28), ('LOGIC (ZX)', 30, 54),
-                      ('FIELD 24 V', 30, 62),
-                      ('%IX0.0 ... %IX0.7', X1_X + 9, H - 12),
-                      ('%IX1.0 ... %IX1.7', X2_X + 9, H - 12),
-                      ('+24 0V +24 0V', X4_X + 4, H - 12),
-                      ('%QX0.0-0.7', W - 12, 72)):
+    for txt, x, y in ():              # the silkscreen texts: silk.py
         tx = pcbnew.PCB_TEXT(board)
         tx.SetText(txt)
         tx.SetPosition(mm(x, y))

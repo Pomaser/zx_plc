@@ -10,7 +10,7 @@ connects ZX-PLC to industrial 24 V DC signals:
   the field 0 V are not connected anywhere
 * push-in terminals Phoenix Contact PTSM 0,5 (pitch 2.5 mm, 0.14-0.5 mm², wire entry parallel to
   the board, 5 mm high)
-* board 90 × 100 mm
+* board 90 × 120 mm
 * an LED on every input and output, a 24 V LED and a FAULT LED
 * the board lies flat in the plane of the computer's board (like the UR-4 style interfaces):
   the bus socket on the front edge, the 16 inputs on the rear edge, the 8 outputs and the 24 V
@@ -199,9 +199,9 @@ component side. The symbol names the upper row `U1..U28` and the lower row `L1..
 
 ## Isolation and layout rules
 
-* Board 90 × 100 mm. Logic (front part with the chips, ZX GND / +5V) and field (rear part,
+* Board 90 × 120 mm. Logic (front part with the chips, ZX GND / +5V) and field (rear part,
   GNDPWR / +24V); all six optocouplers straddle one straight 4 mm `ISOLATION` rule area across the
-  board (y 56-60 mm), which forbids tracks, vias and pours on all layers. Keep ≥ 4 mm between any
+  board (y 66-70 mm), which forbids tracks, vias and pours on all layers. Keep ≥ 4 mm between any
   logic and field copper (the TLP291-4 pad rows are about 5 mm apart). No ground plane may
   cross the strip.
 * Input i is a column at the x of its terminal pin (2.5 mm): 3k3, 1N4148W, LED, zener, then the
@@ -230,6 +230,6 @@ component side. The symbol names the upper row `U1..U28` and the lower row `L1..
 * The J1 socket part (tail length) and the support of the board behind the computer (it hangs
   on the socket; M3 holes H1-H3 for feet / a bracket).
 * A manual review of the autorouted layout (short paths for the bypass capacitors).
-* Silkscreen: the dense input / output rows have their references on F.Fab only (legend "IN n =
-  column n: R1nn D1nn D2nn D3nn R2nn C1nn" on the board); the pin 1 arrows of the terminals are
-  clipped by the board edge (DRC warning only).
+* Silkscreen: every reference stands next to its part (the input columns: rotated, in line with
+  the column), except J1, D402, R322 and R323 (on F.Fab only); the pin 1 arrows of the edge
+  terminals are clipped by the board edge (DRC warning only).
