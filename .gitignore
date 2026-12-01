@@ -16,3 +16,4 @@ hw/**/*.kicad_prl
 hw/**/_autosave-*
 hw/**/~*.lck
 hw/zx-io24/3d/zx-io24.step
+hw/zx-io24/fab/jlcpcb/gerbers/

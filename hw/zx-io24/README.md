@@ -50,6 +50,7 @@ use both.
 | `zx-io24_1to1.pdf`, `print1to1.py` | 1:1 print (top, mirrored bottom, 100 mm rulers) for checking the real parts on paper |
 | `3d/` | 3D: `zx-io24_mech.step` (board + parts, for the enclosure / mechanics), renders `iso_*.png`, `top.png`, `bottom.png`, `side_*.png` (`side_io_rear` = the terminal edge) |
 | `gen_3d.py` | simple VRML + STEP models of the parts the KiCad library lacks (PTSM terminals, PLCC socket with the 82C55A, the bus socket) |
+| `fab_jlcpcb.py`, `fab/jlcpcb/` | JLCPCB files: Gerbers + drill (zip), BOM and CPL (pick-and-place) in the JLCPCB format |
 | `silk.py` | silkscreen: references next to their parts or on F.Fab, terminal channel numbers, legend (no text on pads) |
 | `check.py` | compares the exported netlist with `nets.json` (the intended nets) plus spot checks |
 | `build.sh` | gen_fp + gen_sch, ERC, netlist check, PDF and BOM |
@@ -90,6 +91,22 @@ optocoupler pads are necked to 0.15 mm (the minimum in the rules, fine for commo
 `--subst-models` puts the STEP files of `gen_3d.py` in place of their VRML models (KiCad embeds only
 STEP models into a STEP export). The terminals, the PLCC socket and the bus socket are boxes with
 the outer dimensions of the data sheets; the VN808 uses the library's slug-up PowerSO-36 body.
+
+### Ordering at JLCPCB
+
+    flatpak run --command=python3 org.kicad.kicad fab_jlcpcb.py      # writes fab/jlcpcb/
+
+* PCB: upload `fab/jlcpcb/zx-io24_gerbers.zip`. 2 layers, 90 × 120 mm, FR-4 **1.6 mm** (the bus socket
+  is made for a 1.6 mm card), 1 oz copper is enough (the 4 A path is a 1.5 mm track + pour; 2 oz
+  gives more margin), any solder mask colour, HASL lead-free or ENIG. The design rules fit the
+  standard process: tracks ≥ 0.15 mm, clearance ≥ 0.2 mm, vias 0.3 / 0.6 mm, holes ≥ 0.3 mm.
+* Assembly (optional): `zx-io24_bom_jlc.csv` + `zx-io24_cpl_jlc.csv`. The LCSC numbers are empty:
+  choose the parts in the JLCPCB part search by the MPN column. Check every rotation in the
+  placement preview (KiCad and JLCPCB do not always agree on the zero orientation, e.g. SOT-223,
+  SOD-123, the optocouplers). The through-hole parts (PLCC socket U6, terminals X1-X4, SW1) can be
+  left out of the assembly and soldered by hand; **J1 is always soldered by hand** (it straddles
+  the board edge), and the 82C55A goes into its socket.
+* The board has no edge connector fingers, so no bevel / gold fingers are needed.
 
 ## How it works
 
