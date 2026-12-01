@@ -17,7 +17,7 @@ The terminals are Phoenix PTSM 0,5 (pitch 2.5 mm). Every input has its own
 column of parts in line with its terminal pin (2k2, LED, 1N4148W, zener,
 opto channel, pull-up, filter capacitor), every output too (1k, opto
 channel, pull-down; the VN808 below them; LED + 10k next to its pin). All I/O
-LEDs (and STATUS) sit in one row at LED_Y, to be seen through a slot in a lid. The logic
+LEDs (and the 24 V and STATUS LEDs) sit in one row at LED_Y, to be seen through a slot in a lid. The logic
 (ZX GND) is the front part, the field (GNDPWR) the rear part; all six
 optocouplers straddle one straight ISOLATION keep-out across the board.
 """
@@ -93,7 +93,7 @@ def placement():
         'C10': (15.47, 36.3, 0), 'C11': (29.47, 36.3, 0), 'C12': (43.47, 36.3, 0),
         # test points (THT pads, also for a clip from below)
         'TP1': (77, 41, 0), 'TP2': (83, 41, 0),                  # +5V, GND
-        'TP3': (60, 102, 0), 'TP4': (63, 90, 0), 'TP5': (63, 96, 0),  # +24V, +5VP, GNDPWR
+        'TP3': (60, 106, 0), 'TP4': (63, 90, 0), 'TP5': (63, 96, 0),  # +24V, +5VP, GNDPWR
         'U1': (56, 38, 0), 'JP1': (56, 46, 0), 'F2': (62.5, 49, 0),
         'F3': (68.5, 49, 0), 'SW1': (73, 31, 0),     # SW1 origin = pad 1
         'C1': (62.5, 34, 0), 'C2': (63.5, 39.5, 90), 'C3': (68.5, 42, 0),
@@ -106,7 +106,7 @@ def placement():
         'C31': (51, 80, 90), 'C34': (55.5, 80, 90),
         'C32': (59.5, 80, 90), 'D2': (51, 87.5, 90), 'C33': (55, 87.5, 90),
         'R341': (59.5, 87.5, 90), 'R342': (59.5, 94, 90),
-        'R340': (51, 95, 90), 'D411': (54.5, 95, 90),
+        'R340': (55.5, 96.5, 90), 'D411': (60, LED_Y, 90),   # 24 V LED in the LED row
         'R330': (86.2, 96, 90), 'D410': (86.2, LED_Y, 90),   # STATUS in the LED row
         'H1': (3.5, 38, 0), 'H2': (W - 3.5, 32, 0), 'H3': (56, 74, 0),
     }

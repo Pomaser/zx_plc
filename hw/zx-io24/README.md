@@ -260,10 +260,10 @@ component side. The symbol names the upper row `U1..U28` and the lower row `L1..
   the logic 1k, the opto channel, the pull-down, then the VN808 (inputs north, outputs south)
   and the LED + 10k next to the pin. Order on the rear edge from the left: X1, X2, X4, X3; the
   field supply parts sit above X4, between the inputs and the output driver.
-* All 24 channel LEDs and the FAULT LED lie in one row 19.5 mm from the rear edge (y 100.5 mm,
-  `LED_Y` in gen_pcb.py), each in line with its terminal pin: a lid over the board needs one slot
-  (or a row of light pipes) to show them all. The green 24 V LED D411 is 5.5 mm nearer the front
-  (x 54.5, y 95 mm). The channel legends (`IN n = column n ...`) are on the bottom silkscreen.
+* All 24 channel LEDs, the green 24 V LED (D411, x 60 mm, right of X4) and the FAULT LED lie in
+  one row 19.5 mm from the rear edge (y 100.5 mm, `LED_Y` in gen_pcb.py), the channel LEDs in line
+  with their terminal pins: a lid over the board needs one slot (or a row of light pipes) to show
+  them all. The channel legends (`IN n = column n ...`) are on the bottom silkscreen.
 * The logic chips are SMD (SOIC) except the PLCC-44 socket; the passives are 0603 / 0805 / 1206.
 * Wide tracks for +24 V, GNDPWR and the outputs (0.5 A: ≥ 0.6 mm in 35 µm copper; the X4 to F1 to
   U16 path for 4 A: ≥ 2.5 mm or a pour).
