@@ -47,6 +47,7 @@ use both.
 | `gen_fp.py` | the footprints of `lib/zx-io24.pretty` |
 | `gen_pcb.py` | places the board from the netlist (KiCad's Python) |
 | `route.py` | DSN export for Freerouting, SES import + copper pours |
+| `zx-io24_1to1.pdf`, `print1to1.py` | 1:1 print (top, mirrored bottom, 100 mm rulers) for checking the real parts on paper |
 | `silk.py` | silkscreen: references next to their parts or on F.Fab, terminal channel numbers, legend (no text on pads) |
 | `check.py` | compares the exported netlist with `nets.json` (the intended nets) plus spot checks |
 | `build.sh` | gen_fp + gen_sch, ERC, netlist check, PDF and BOM |
