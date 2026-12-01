@@ -13,8 +13,8 @@ connects ZX-PLC to industrial 24 V DC signals:
 * board 90 × 120 mm
 * an LED on every input and output, a 24 V LED and a FAULT LED
 * the board lies flat in the plane of the computer's board (like the UR-4 style interfaces):
-  the bus socket on the front edge, the 16 inputs on the rear edge, the 8 outputs and the 24 V
-  supply on the side; the parts of every channel are in line with its terminal pin
+  the bus socket on the front edge, all terminals (16 inputs, 24 V supply, 8 outputs) on the
+  rear edge; the parts of every channel are in line with its terminal pin
 * protects the computer's bus: a data bus buffer that drives only while our port is read,
   resettable fuses in the supply feeds, full address decoding
 * a RESET button (resets the computer and the interface, as on the UR-4)
@@ -48,7 +48,7 @@ use both.
 | `gen_pcb.py` | places the board from the netlist (KiCad's Python) |
 | `route.py` | DSN export for Freerouting, SES import + copper pours |
 | `zx-io24_1to1.pdf`, `print1to1.py` | 1:1 print (top, mirrored bottom, 100 mm rulers) for checking the real parts on paper |
-| `3d/` | 3D: `zx-io24_mech.step` (board + parts, for the enclosure / mechanics), renders `iso_*.png`, `top.png`, `bottom.png`, `side_*.png` |
+| `3d/` | 3D: `zx-io24_mech.step` (board + parts, for the enclosure / mechanics), renders `iso_*.png`, `top.png`, `bottom.png`, `side_*.png` (`side_io_rear` = the terminal edge) |
 | `gen_3d.py` | simple VRML + STEP models of the parts the KiCad library lacks (PTSM terminals, PLCC socket with the 82C55A, the bus socket) |
 | `silk.py` | silkscreen: references next to their parts or on F.Fab, terminal channel numbers, legend (no text on pads) |
 | `check.py` | compares the exported netlist with `nets.json` (the intended nets) plus spot checks |
@@ -204,7 +204,7 @@ the same footprint can be used.
 | X1 (PTSM 0,5/8) | rear edge | 1-8 = `%IX0.0`-`%IX0.7` |
 | X2 (PTSM 0,5/8) | rear edge | 1-8 = `%IX1.0`-`%IX1.7` |
 | X4 (PTSM 0,5/4) | rear edge | 1 = +24 V in, 2 = 0 V in, 3 = +24 V for the sensors (fused), 4 = 0 V |
-| X3 (PTSM 0,5/8) | side, rear part | 1-8 = `%QX0.0`-`%QX0.7` (pole 1 at the rear) |
+| X3 (PTSM 0,5/8) | rear edge, right | 1-8 = `%QX0.0`-`%QX0.7` |
 
 ## Bus connector
 
@@ -231,9 +231,10 @@ component side. The symbol names the upper row `U1..U28` and the lower row `L1..
   logic and field copper (the TLP291-4 pad rows are about 5 mm apart). No ground plane may
   cross the strip.
 * Input i is a column at the x of its terminal pin (2.5 mm): 2k4, 1N4148W, LED, zener, then the
-  opto channel, then the logic pull-up and 10 nF. The output LEDs and their 10k are in line with
-  the pins of X3; the output optos (with the 1k above and the pull-downs below) and the VN808 sit
-  compactly next to the input optos (the 90 mm width leaves no room for full output rows).
+  opto channel, then the logic pull-up and 10 nF. Output j likewise at the x of its pin on X3:
+  the logic 1k, the opto channel, the pull-down, then the VN808 (inputs north, outputs south)
+  and the LED + 10k next to the pin. Order on the rear edge from the left: X1, X2, X4, X3; the
+  field supply parts sit above X4, between the inputs and the output driver.
 * The logic chips are SMD (SOIC) except the PLCC-44 socket; the passives are 0603 / 0805 / 1206.
 * Wide tracks for +24 V, GNDPWR and the outputs (0.5 A: ≥ 0.6 mm in 35 µm copper; the X4 to F1 to
   U16 path for 4 A: ≥ 2.5 mm or a pour).

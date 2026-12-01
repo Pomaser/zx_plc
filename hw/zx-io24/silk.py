@@ -10,8 +10,8 @@ Runs with KiCad's Python (pcbnew), after gen_pcb.py / route.py:
 - Every other reference is placed next to its footprint (at most 3 mm away,
   1.0 or 0.8 mm high) where it covers no pad and no other silkscreen;
   otherwise it goes to F.Fab too.
-- The terminals get their channel numbers in line with the pins and a
-  group label (%IX0, %IX1, 24V, %QX0).
+- The terminals (all on the rear edge) get their channel numbers in line
+  with the pins and a group label (%IX0, %IX1, 24V, %QX0).
 Text heights stay >= 0.8 mm (the rule of the board). The board texts on
 F.SilkS are replaced on every run.
 """
@@ -166,21 +166,16 @@ def main():
         fp = board.FindFootprintByReference(ref)
         fp.Reference().SetLayer(pcbnew.F_Fab)
     for ref, names in (('X1', '01234567'), ('X2', '01234567'),
-                       ('X4', ['+', '0', '+', '0'])):
+                       ('X4', ['+', '0', '+', '0']), ('X3', '01234567')):
         top = crt(ref)[1]
         for k, s in enumerate(names):
             x, _ = pad_xy(ref, str(k + 1))
             add_text(s, x, top - 0.6, 0.8, reach=0.5)
     top = crt('X1')[1]
     add_text('%IX0', 1.9, top - 2.5, 0.8, 90, reach=1.5)
-    add_text('%IX1', 25.6, top - 2.5, 0.8, 90, reach=1.5)
-    add_text('24V', 49.6, top - 2.0, 0.8, 90, reach=1.5)
-    left = crt('X3')[0]
-    for k in range(8):
-        _, y = pad_xy('X3', str(k + 1))
-        add_text(str(k), left - 0.5, y, 0.8, reach=0.5)
-    _, y8 = pad_xy('X3', '8')
-    add_text('%QX0', left + 4, y8 - 4.0, 0.8, reach=3.0)
+    add_text('%IX1', crt('X2')[0] + 0.3, top - 2.5, 0.8, 90, reach=1.5)
+    add_text('24V', crt('X4')[0] + 0.3, top - 2.0, 0.8, 90, reach=1.5)
+    add_text('%QX0', crt('X3')[0] + 0.3, top - 2.5, 0.8, 90, reach=1.5)
 
     # 2. the dense rows: each reference rotated in line with its part (in the
     #    gap to the next row); the ones that do not fit go to F.Fab and the

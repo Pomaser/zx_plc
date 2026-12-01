@@ -71,7 +71,16 @@ def main():
     # the 4 A path: solid connections; a +24V island under the VN808 on the
     # bottom spreads the heat of its tab (thermal vias of the footprint)
     pour(board, '+24V', pcbnew.F_Cu, (48.5, ISO_BOT, W - e, 110.5), solid=True)
-    pour(board, '+24V', pcbnew.B_Cu, (52.5, 81.5, 67.5, 96.5), prio=1, solid=True)
+    u16 = board.FindFootprintByReference('U16')
+    for pad in u16.Pads():
+        if pad.GetNumber() == '37' and pad.GetSize().x > mm(5):   # the tab
+            bb = pad.GetBoundingBox()
+            g = 1.0
+            pour(board, '+24V', pcbnew.B_Cu,
+                 (pcbnew.ToMM(bb.GetX()) - g, pcbnew.ToMM(bb.GetY()) - g,
+                  pcbnew.ToMM(bb.GetRight()) + g, pcbnew.ToMM(bb.GetBottom()) + g),
+                 prio=1, solid=True)
+            break
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     board.Save(PCB)
     print('routes + pours ->', PCB)

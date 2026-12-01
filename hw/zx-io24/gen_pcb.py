@@ -11,12 +11,12 @@ Re-running overwrites zx-io24.kicad_pcb: use it only to start over.
 The board (90 x 120 mm) lies flat in the plane of the computer's board (top
 view, the computer is north of the board, components up):
     north (front) edge: J1, the bus socket straddling the board edge
-    south (rear) edge:  X1, X2 = the 16 inputs, X4 = 24 V in + sensor supply
-    east side, rear:    X3 = the 8 outputs
+    south (rear) edge:  X1, X2 = the 16 inputs, X4 = 24 V in + sensor supply,
+                        X3 = the 8 outputs
 The terminals are Phoenix PTSM 0,5 (pitch 2.5 mm). Every input has its own
 column of parts in line with its terminal pin (2k4, 1N4148W, LED, zener,
-opto channel, pull-up, filter capacitor); the output LEDs + resistors are in
-line with the pins of X3, the rest of the output path is compact. The logic
+opto channel, pull-up, filter capacitor), every output too (1k, opto
+channel, pull-down; the VN808 below them; LED + 10k next to its pin). The logic
 (ZX GND) is the front part, the field (GNDPWR) the rear part; all six
 optocouplers straddle one straight ISOLATION keep-out across the board.
 """
@@ -34,8 +34,7 @@ W, H = 90.0, 120.0             # board size (mm)
 ISO_Y = 68.0                   # centre of the isolation strip
 ISO_W = 4.0
 PITCH = 2.5                    # PTSM 0,5 pin spacing
-X1_X, X2_X, X4_X = 5.0, 28.5, 52.0   # pole 1 of the rear terminals
-X3_Y = 117.0                   # pole 1 of the output terminal (poles go north)
+X1_X, X2_X, X4_X, X3_X = 4.0, 27.5, 51.0, 65.5   # pole 1 of the rear terminals
 J1_X = W / 2 + 13.5 * 2.54     # pin 1 of the bus socket (socket centred)
 
 
@@ -61,9 +60,9 @@ def in_x(i):
     return X1_X + PITCH * i if i < 8 else X2_X + PITCH * (i - 8)
 
 
-def out_y(j):
-    """y of output j (0..7) = its terminal pin."""
-    return X3_Y - PITCH * j
+def out_x(j):
+    """x of output j (0..7) = its terminal pin."""
+    return X3_X + PITCH * j
 
 
 def placement():
@@ -77,7 +76,7 @@ def placement():
         'X1': (X1_X, ty, 0),          # wire entry faces south (+y)
         'X2': (X2_X, ty, 0),
         'X4': (X4_X, ty, 0),
-        'X3': (W - 3, X3_Y, 90),      # wire entry faces east, pole 1 south
+        'X3': (X3_X, ty, 0),
         # logic, row A, with the bypass capacitors next to the chips
         'U6': (14.6, 13, 0),          # 82C55A, PLCC-44 socket (origin = pin 1)
         'U5': (33, 17, 0), 'U17': (47, 17, 0), 'U9': (61, 17, 0),
@@ -93,15 +92,16 @@ def placement():
         'C1': (62.5, 34, 0), 'C2': (63.5, 39.5, 90), 'C3': (68.5, 42, 0),
         'R1': (80, 46, 0),
         # field: output driver + supply
-        'U16': (60, 89, 0),           # VN808, outputs face east
-        'C30': (50, 83, 90),
-        'R340': (73.5, 73.5, 0), 'D411': (77.5, 73.5, 0),
-        'R330': (82, 73.5, 0), 'D410': (86, 73.5, 0),
-        'F1': (50.5, 104, 90), 'D1': (56.5, 104, 90),   # next to X4 (4 A)
-        'C31': (75, 81.5, 0), 'C34': (84, 81.5, 0),
-        'C32': (73.5, 86, 0), 'D2': (78.5, 86, 0), 'C33': (85, 86, 0),
-        'R341': (75, 90.5, 0), 'R342': (83.5, 90.5, 0),
-        'H1': (3.5, 38, 0), 'H2': (W - 3.5, 32, 0), 'H3': (66, 112, 0),
+        'U16': (74.25, 88.5, 270),    # VN808: inputs north, outputs south to X3
+        'C30': (85.8, 84, 90),
+        # field supply between the inputs and the output driver, above X4
+        'F1': (50, 104, 90), 'D1': (55.5, 104, 90),     # next to X4 (4 A)
+        'C31': (51, 80, 90), 'C34': (55.5, 80, 90),
+        'C32': (59.5, 80, 90), 'D2': (51, 87.5, 90), 'C33': (55, 87.5, 90),
+        'R341': (59.5, 87.5, 90), 'R342': (59.5, 94, 90),
+        'R340': (51, 95, 90), 'D411': (54.5, 95, 90),
+        'R330': (86.2, 93, 90), 'D410': (86.2, 97.5, 90),
+        'H1': (3.5, 38, 0), 'H2': (W - 3.5, 32, 0), 'H3': (56, 74, 0),
     }
     for i in range(16):               # input columns (part, then its reference)
         x = in_x(i)
@@ -114,17 +114,18 @@ def placement():
     for g in range(4):                # input optos, LED side (pins 1-8) south
         x = (in_x(4 * g) + in_x(4 * g + 3)) / 2 + (-0.5 if g % 2 == 0 else 0.5)
         p['U%d' % (10 + g)] = (x, ISO_Y, 90)
-    for g, cx in enumerate((55.0, 67.0)):   # output optos, LED side north
+    for g in range(2):                # output optos, LED side north, in line with X3
+        cx = (out_x(4 * g) + out_x(4 * g + 3)) / 2 + (-0.5 if g == 0 else 0.5)
         p['U%d' % (14 + g)] = (cx, ISO_Y, 270)
         for k in range(4):
             j = 4 * g + k
             x = cx - 3.81 + 2.54 * k
             p['R%d' % (300 + j)] = (x, 61.6, 90)  # 1k (logic)
             p['R%d' % (310 + j)] = (x, 76, 90)    # pull-down 10k
-    for j in range(8):                # output LEDs in line with X3
-        y = out_y(j)
-        p['R%d' % (320 + j)] = (72, y, 0)
-        p['D%d' % (400 + j)] = (76, y, 0)
+    for j in range(8):                # output LEDs in line with the pins of X3
+        x = out_x(j)
+        p['D%d' % (400 + j)] = (x, 100.5, 90)
+        p['R%d' % (320 + j)] = (x, 105.5, 90)
     return p
 
 
