@@ -14,9 +14,10 @@ view, the computer is north of the board, components up):
     south (rear) edge:  X1, X2 = the 16 inputs, X4 = 24 V in + sensor supply,
                         X3 = the 8 outputs
 The terminals are Phoenix PTSM 0,5 (pitch 2.5 mm). Every input has its own
-column of parts in line with its terminal pin (2k2, 1N4148W, LED, zener,
+column of parts in line with its terminal pin (2k2, LED, 1N4148W, zener,
 opto channel, pull-up, filter capacitor), every output too (1k, opto
-channel, pull-down; the VN808 below them; LED + 10k next to its pin). The logic
+channel, pull-down; the VN808 below them; LED + 10k next to its pin). All I/O
+LEDs (and STATUS) sit in one row at LED_Y, to be seen through a slot in a lid. The logic
 (ZX GND) is the front part, the field (GNDPWR) the rear part; all six
 optocouplers straddle one straight ISOLATION keep-out across the board.
 """
@@ -31,6 +32,7 @@ from sexpr import find, findall, parse  # noqa: E402
 
 SYSFP = os.environ.get('KICAD_FOOTPRINT_DIR', '/app/share/kicad/footprints')
 W, H = 90.0, 120.0             # board size (mm)
+LED_Y = 100.5                  # one row of all I/O LEDs (seen through the lid)
 ISO_Y = 68.0                   # centre of the isolation strip
 ISO_W = 4.0
 PITCH = 2.5                    # PTSM 0,5 pin spacing
@@ -81,12 +83,17 @@ def placement():
         'U6': (14.6, 13, 0),          # 82C55A, PLCC-44 socket (origin = pin 1)
         'U5': (33, 17, 0), 'U17': (47, 17, 0), 'U9': (61, 17, 0),
         'U7': (73, 15, 0), 'U8': (83, 15, 0),
-        'C14': (8, 33.5, 0), 'C15': (21, 33.5, 0),     # U6
-        'C13': (33, 25.5, 0), 'C19': (47, 25.5, 0), 'C18': (61, 25.5, 0),
-        'C16': (73, 22.5, 0), 'C17': (83, 22, 0),
+        # 100 nF right above the VCC pin of every chip (pin 20 / 16 / 14,
+        # top right of the SOIC); U6 has VCC (pin 29) inside its socket
+        'C14': (8, 33.5, 0), 'C15': (22.2, 32.8, 0),   # U6
+        'C13': (37.65, 9.2, 0), 'C19': (51.65, 9.2, 0), 'C18': (65.65, 9.2, 0),
+        'C16': (75.47, 8.7, 0), 'C17': (85.47, 9.3, 0),
         # logic, row B
         'U2': (13, 42, 0), 'U3': (27, 42, 0), 'U4': (41, 42, 0),
-        'C10': (13, 48.6, 0), 'C11': (27, 48.6, 0), 'C12': (41, 48.6, 0),
+        'C10': (15.47, 36.3, 0), 'C11': (29.47, 36.3, 0), 'C12': (43.47, 36.3, 0),
+        # test points (THT pads, also for a clip from below)
+        'TP1': (77, 41, 0), 'TP2': (83, 41, 0),                  # +5V, GND
+        'TP3': (60, 102, 0), 'TP4': (63, 90, 0), 'TP5': (63, 96, 0),  # +24V, +5VP, GNDPWR
         'U1': (56, 38, 0), 'JP1': (56, 46, 0), 'F2': (62.5, 49, 0),
         'F3': (68.5, 49, 0), 'SW1': (73, 31, 0),     # SW1 origin = pad 1
         'C1': (62.5, 34, 0), 'C2': (63.5, 39.5, 90), 'C3': (68.5, 42, 0),
@@ -100,14 +107,14 @@ def placement():
         'C32': (59.5, 80, 90), 'D2': (51, 87.5, 90), 'C33': (55, 87.5, 90),
         'R341': (59.5, 87.5, 90), 'R342': (59.5, 94, 90),
         'R340': (51, 95, 90), 'D411': (54.5, 95, 90),
-        'R330': (86.2, 93, 90), 'D410': (86.2, 97.5, 90),
+        'R330': (86.2, 96, 90), 'D410': (86.2, LED_Y, 90),   # STATUS in the LED row
         'H1': (3.5, 38, 0), 'H2': (W - 3.5, 32, 0), 'H3': (56, 74, 0),
     }
     for i in range(16):               # input columns (part, then its reference)
         x = in_x(i)
-        p['R%d' % (100 + i)] = (x, 105, 90)     # 2k2 0.66 W 1206
-        p['D%d' % (100 + i)] = (x, 96, 90)      # 1N4148W
-        p['D%d' % (200 + i)] = (x, 87.5, 90)    # LED green
+        p['R%d' % (100 + i)] = (x, 105.5, 90)   # 2k2 0.66 W 1206
+        p['D%d' % (200 + i)] = (x, LED_Y, 90)   # LED green, in a row with the output LEDs
+        p['D%d' % (100 + i)] = (x, 93.5, 90)    # 1N4148W
         p['D%d' % (300 + i)] = (x, 79, 90)      # zener 6V2
         p['R%d' % (200 + i)] = (x, 61.6, 90)    # pull-up 10k (logic)
         p['C%d' % (100 + i)] = (x, 54.5, 90)    # 10n (logic)
@@ -124,7 +131,7 @@ def placement():
             p['R%d' % (310 + j)] = (x, 76, 90)    # pull-down 10k
     for j in range(8):                # output LEDs in line with the pins of X3
         x = out_x(j)
-        p['D%d' % (400 + j)] = (x, 100.5, 90)
+        p['D%d' % (400 + j)] = (x, LED_Y, 90)
         p['R%d' % (320 + j)] = (x, 105.5, 90)
     return p
 

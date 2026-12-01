@@ -53,6 +53,10 @@ use both.
 | `fab_jlcpcb.py`, `fab/jlcpcb/` | JLCPCB files: Gerbers + drill (zip), BOM and CPL (pick-and-place) in the JLCPCB format |
 | `silk.py` | silkscreen: references next to their parts or on F.Fab, terminal channel numbers, legend (no text on pads) |
 | `check.py` | compares the exported netlist with `nets.json` (the intended nets) plus spot checks |
+| `check_logic.py` | logic simulation of the netlist (decoder, buffers, 82C55A, output enable, optos, VN808) |
+| `check_iso.py` | isolation review of the routed board (nets, logic / field copper distance) |
+| `check_fab.py` | JLCPCB design rules and IPC-2221 track currents on the routed board |
+| `VERIFICATION.md` | every check run before manufacturing, its result and the remaining risks |
 | `build.sh` | gen_fp + gen_sch, ERC, netlist check, PDF and BOM |
 
 The schematic is generated: change `gen_sch.py` and run `./build.sh` (needs `kicad-cli`; the
@@ -76,7 +80,7 @@ After the import run `flatpak run --command=python3 org.kicad.kicad silk.py` (th
 The import adds the pours: GND on both layers of the logic part, GNDPWR on the bottom of the field
 part, +24V on the top around U16 / F1 / X4 (the 4 A path, solid pad connections) and a +24V island
 on the bottom under U16 (the heat of its tab through the thermal vias). F1 and D1 sit right next
-to X4, so the 4 A feed is a short 1.5 mm track. Freerouting 2.6.0 routed every net
+to X4, so the 4 A feed is a short track (widened to 2.5 mm by `route.py import`). Freerouting 2.6.0 routed every net
 without violations; the DRC then reports only silkscreen overlaps (cosmetic). A few tracks at the
 optocoupler pads are necked to 0.15 mm (the minimum in the rules, fine for common PCB makers).
 
@@ -97,7 +101,7 @@ the outer dimensions of the data sheets; the VN808 uses the library's slug-up Po
     flatpak run --command=python3 org.kicad.kicad fab_jlcpcb.py      # writes fab/jlcpcb/
 
 * PCB: upload `fab/jlcpcb/zx-io24_gerbers.zip`. 2 layers, 90 × 120 mm, FR-4 **1.6 mm** (the bus socket
-  is made for a 1.6 mm card), 1 oz copper is enough (the 4 A path is a 1.5 mm track + pour; 2 oz
+  is made for a 1.6 mm card), 1 oz copper is enough (the 4 A path is a 2.5 mm track + pour; 2 oz
   gives more margin), any solder mask colour, HASL lead-free or ENIG. The design rules fit the
   standard process: tracks ≥ 0.15 mm, clearance ≥ 0.2 mm, vias 0.3 / 0.6 mm, holes ≥ 0.3 mm.
 * Assembly (optional): `zx-io24_bom_jlc.csv` + `zx-io24_cpl_jlc.csv`. The LCSC numbers were looked
@@ -251,11 +255,15 @@ component side. The symbol names the upper row `U1..U28` and the lower row `L1..
   board (y 66-70 mm), which forbids tracks, vias and pours on all layers. Keep ≥ 4 mm between any
   logic and field copper (the TLP291-4 pad rows are about 5 mm apart). No ground plane may
   cross the strip.
-* Input i is a column at the x of its terminal pin (2.5 mm): 2k2, 1N4148W, LED, zener, then the
+* Input i is a column at the x of its terminal pin (2.5 mm): 2k2, LED, 1N4148W, zener, then the
   opto channel, then the logic pull-up and 10 nF. Output j likewise at the x of its pin on X3:
   the logic 1k, the opto channel, the pull-down, then the VN808 (inputs north, outputs south)
   and the LED + 10k next to the pin. Order on the rear edge from the left: X1, X2, X4, X3; the
   field supply parts sit above X4, between the inputs and the output driver.
+* All 24 channel LEDs and the FAULT LED lie in one row 19.5 mm from the rear edge (y 100.5 mm,
+  `LED_Y` in gen_pcb.py), each in line with its terminal pin: a lid over the board needs one slot
+  (or a row of light pipes) to show them all. The green 24 V LED D411 is 5.5 mm nearer the front
+  (x 54.5, y 95 mm). The channel legends (`IN n = column n ...`) are on the bottom silkscreen.
 * The logic chips are SMD (SOIC) except the PLCC-44 socket; the passives are 0603 / 0805 / 1206.
 * Wide tracks for +24 V, GNDPWR and the outputs (0.5 A: ≥ 0.6 mm in 35 µm copper; the X4 to F1 to
   U16 path for 4 A: ≥ 2.5 mm or a pour).

@@ -286,6 +286,10 @@ def bus_sheet():
         c(sh, 'C%d' % (10 + i), '100n', 300 + i * 10, 175, '+5V', 'GND')
     sh.text('C10..C19: 100 nF at U2, U3, U4, U5, U6 (2x), U7, U8, U9, U17',
             290, 190)
+    for k, net in enumerate(('+5V', 'GND')):          # test points
+        sh.part('TP%d' % (k + 1), 'Connector:TestPoint', 'TP ' + net,
+                'TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm', 350 + k * 12, 215,
+                nets={'1': net}, bom=False)
     for k in range(3):                  # M3 mounting holes (not plated)
         sh.part('H%d' % (k + 1), 'Mechanical:MountingHole', 'M3',
                 'MountingHole:MountingHole_3.2mm_M3', 300 + k * 12, 215, nets={},
@@ -402,6 +406,10 @@ def outputs_sheet():
     diode(sh, 'D2', 'Device:D_Zener_Small', 'BZT52C5V1', FP['SOD123'], 182, 215,
           '+5VP', 'GNDPWR', vertical=True)
     c(sh, 'C33', '1u/10V', 199, 215, '+5VP', 'GNDPWR', fp=FP['C0805'])
+    for k, net in enumerate(('+24V', '+5VP', 'GNDPWR')):   # test points
+        sh.part('TP%d' % (k + 3), 'Connector:TestPoint', 'TP ' + net,
+                'TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm', 250 + k * 12, 190,
+                nets={'1': net}, bom=False)
     flag(sh, '#FLG04', 70, 190, '+24V')
     flag(sh, '#FLG05', 215, 205, '+5VP')
     flag(sh, '#FLG06', 230, 215, 'GNDPWR')

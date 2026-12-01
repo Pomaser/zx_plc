@@ -59,6 +59,15 @@ def main():
         raise SystemExit('export | import')
     if not pcbnew.ImportSpecctraSES(board, path):
         raise SystemExit('SES import failed')
+    # post-route fixes (check_fab.py): Freerouting may mix the via sizes
+    # (0.6 / 0.4 mm = ring 0.1 mm): keep the diameter, drill 0.3 mm; the 4 A
+    # feed X4.1 - F1 gets 2.5 mm (IPC-2221: 4.65 A at 10 K)
+    for t in board.GetTracks():
+        if t.GetClass() == 'PCB_VIA' and \
+                t.GetWidth(pcbnew.F_Cu) - t.GetDrillValue() < mm(0.3):
+            t.SetDrill(t.GetWidth(pcbnew.F_Cu) - mm(0.3))
+        elif t.GetClass() == 'PCB_TRACK' and t.GetNetname() == '/Outputs/+24V_IN':
+            t.SetWidth(mm(2.5))
     for z in list(board.Zones()):           # old pours (not the keep-out)
         if not z.GetIsRuleArea():
             board.Remove(z)
@@ -82,6 +91,11 @@ def main():
                  prio=1, solid=True)
             break
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    # zero-length stubs Freerouting leaves (removed last: board.Remove of a
+    # track spoils later SWIG casts of board items)
+    for t in [t for t in board.GetTracks()
+              if t.GetClass() == 'PCB_TRACK' and t.GetStart() == t.GetEnd()]:
+        board.Remove(t)
     board.Save(PCB)
     print('routes + pours ->', PCB)
 

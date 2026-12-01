@@ -147,6 +147,16 @@ def main():
         print('no room for', repr(s))
         return False
 
+    def add_bottom(s, x, y, size=0.8):
+        """A legend on the bottom silkscreen (the top has no room for it)."""
+        t = pcbnew.PCB_TEXT(board)
+        t.SetText(s)
+        t.SetLayer(pcbnew.B_SilkS)
+        setsize(t, size)
+        t.SetMirrored(True)
+        t.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
+        board.Add(t)
+
     def pad_xy(ref, num):
         fp = board.FindFootprintByReference(ref)
         for p in fp.Pads():
@@ -194,10 +204,9 @@ def main():
             ref.SetLayer(pcbnew.F_Fab)
             lost.append(fp.GetReference())
     if any(r[0] in 'RDC' and int(r[1:]) < 300 for r in lost):
-        add_text('IN n = column n: R1nn D1nn D2nn D3nn R2nn C1nn', 24, 74, 0.8,
-                 reach=4.0)
+        add_bottom('IN n = column n: R1nn D1nn D2nn D3nn R2nn C1nn', 24, 84)
     if any(int(r[1:]) >= 300 for r in lost):
-        add_text('OUT n: R30n R31n, LED R32n D40n', 62, 118.5, 0.8, reach=4.0)
+        add_bottom('OUT n: R30n R31n, LED R32n D40n', 74, 79)
     if lost:
         print('dense references on F.Fab:', ' '.join(lost))
 

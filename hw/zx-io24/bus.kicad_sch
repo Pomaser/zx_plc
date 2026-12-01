@@ -6521,6 +6521,129 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Connector:TestPoint"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.762)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "TP"
+				(at 0 6.858 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "TestPoint"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "test point"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "test point tp"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Pin* Test*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "TestPoint_0_1"
+				(circle
+					(center 0 3.302)
+					(radius 0.762)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "TestPoint_1_1"
+				(pin passive line
+					(at 0 0 90)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Mechanical:MountingHole"
 			(pin_names
 				(offset 1.016)
@@ -15885,6 +16008,250 @@
 		)
 	)
 	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 350.52 214.63 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "626120a1-0cf3-554d-8432-8af3ee5e3c2d")
+		(property "Reference" "TP1"
+			(at 350.52 208.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TP +5V"
+			(at 350.52 220.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
+			(at 350.52 214.63 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 350.52 214.63 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8a47081b-3bb7-5f5d-8a53-c19abb29e318")
+		)
+		(instances
+			(project "zx-io24"
+				(path "/da952c3c-5977-5352-b602-e522a35d07bc/df9f02bd-a7b8-5821-a79c-5fbea03d69dc"
+					(reference "TP1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 350.52 214.63)
+			(xy 350.52 217.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e0cbe2bf-97dd-5107-b3f5-0aeefdcf1376")
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 350.52 217.17 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid "78e7f61f-6897-505c-b222-4825275275e5")
+		(property "Reference" "#PWRBU057"
+			(at 350.52 217.17 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 350.52 220.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 350.52 217.17 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 350.52 217.17 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "aeb4fc7c-74b1-5de8-9b06-160b00958736")
+		)
+		(instances
+			(project "zx-io24"
+				(path "/da952c3c-5977-5352-b602-e522a35d07bc/df9f02bd-a7b8-5821-a79c-5fbea03d69dc"
+					(reference "#PWRBU057")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 361.95 214.63 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "e9b6255a-577f-53c0-91d7-1c996904e0b9")
+		(property "Reference" "TP2"
+			(at 361.95 208.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TP GND"
+			(at 361.95 220.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
+			(at 361.95 214.63 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 361.95 214.63 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ac0133bf-8065-54fc-999e-df30a20ccb58")
+		)
+		(instances
+			(project "zx-io24"
+				(path "/da952c3c-5977-5352-b602-e522a35d07bc/df9f02bd-a7b8-5821-a79c-5fbea03d69dc"
+					(reference "TP2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 361.95 214.63)
+			(xy 361.95 217.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e1fc7bc9-7bbb-5ee6-8c2b-e854926cde0d")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 361.95 217.17 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid "66610641-db2e-5afb-9aeb-e37ff471ab3e")
+		(property "Reference" "#PWRBU058"
+			(at 361.95 217.17 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 361.95 220.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 361.95 217.17 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 361.95 217.17 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "575afda4-ad23-5db4-8d8f-6b2a0a2346a1")
+		)
+		(instances
+			(project "zx-io24"
+				(path "/da952c3c-5977-5352-b602-e522a35d07bc/df9f02bd-a7b8-5821-a79c-5fbea03d69dc"
+					(reference "#PWRBU058")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Mechanical:MountingHole")
 		(at 299.72 214.63 0)
 		(unit 1)
@@ -16081,8 +16448,8 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "78e7f61f-6897-505c-b222-4825275275e5")
-		(property "Reference" "#PWRBU057"
+		(uuid "1dcd70f6-26d1-5035-9e04-89cf14952ebb")
+		(property "Reference" "#PWRBU059"
 			(at 59.69 67.31 0)
 			(hide yes)
 			(effects
@@ -16118,12 +16485,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "aeb4fc7c-74b1-5de8-9b06-160b00958736")
+			(uuid "29930eec-4fd1-56b9-a9ca-3597734f2b2b")
 		)
 		(instances
 			(project "zx-io24"
 				(path "/da952c3c-5977-5352-b602-e522a35d07bc/df9f02bd-a7b8-5821-a79c-5fbea03d69dc"
-					(reference "#PWRBU057")
+					(reference "#PWRBU059")
 					(unit 1)
 				)
 			)
@@ -16203,8 +16570,8 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "66610641-db2e-5afb-9aeb-e37ff471ab3e")
-		(property "Reference" "#PWRBU058"
+		(uuid "78c81762-498d-55f0-be7b-ec680f67c026")
+		(property "Reference" "#PWRBU060"
 			(at 170.18 77.47 0)
 			(hide yes)
 			(effects
@@ -16240,12 +16607,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "575afda4-ad23-5db4-8d8f-6b2a0a2346a1")
+			(uuid "a7b30dfc-e6f0-5bbd-9235-c5d8fcb38683")
 		)
 		(instances
 			(project "zx-io24"
 				(path "/da952c3c-5977-5352-b602-e522a35d07bc/df9f02bd-a7b8-5821-a79c-5fbea03d69dc"
-					(reference "#PWRBU058")
+					(reference "#PWRBU060")
 					(unit 1)
 				)
 			)
@@ -16292,8 +16659,8 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "1dcd70f6-26d1-5035-9e04-89cf14952ebb")
-		(property "Reference" "#PWRBU059"
+		(uuid "e529d3e6-2646-5323-9ff7-94b796022def")
+		(property "Reference" "#PWRBU061"
 			(at 170.18 85.09 0)
 			(hide yes)
 			(effects
@@ -16329,12 +16696,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "29930eec-4fd1-56b9-a9ca-3597734f2b2b")
+			(uuid "46e707f8-37ca-52ba-88af-df7ac312af5f")
 		)
 		(instances
 			(project "zx-io24"
 				(path "/da952c3c-5977-5352-b602-e522a35d07bc/df9f02bd-a7b8-5821-a79c-5fbea03d69dc"
-					(reference "#PWRBU059")
+					(reference "#PWRBU061")
 					(unit 1)
 				)
 			)
