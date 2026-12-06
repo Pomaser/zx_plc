@@ -107,7 +107,7 @@ the outer dimensions of the data sheets; the VN808 uses the library's slug-up Po
 * Assembly (optional): `zx-io24_bom_jlc.csv` + `zx-io24_cpl_jlc.csv`. The LCSC numbers were looked
   up in the JLCPCB part search on 1 Dec 2026 (check the stock when ordering; the 82C55A had only
   10 pieces). Not at LCSC: the PTSM terminals, the PLCC-44 socket and the bus socket J1 (order
-  them elsewhere, e.g. TME / Mouser, and solder them by hand). Check every rotation in the
+  them elsewhere, see `fab/tme/README.md`, and solder them by hand). Check every rotation in the
   placement preview (KiCad and JLCPCB do not always agree on the zero orientation, e.g. SOT-223,
   SOD-123, the optocouplers). The through-hole parts (PLCC socket U6, terminals X1-X4, SW1) can be
   left out of the assembly and soldered by hand; **J1 is always soldered by hand** (it straddles
