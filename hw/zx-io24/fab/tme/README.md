@@ -1,6 +1,18 @@
 # ZX-PLC-IO24: the hand-soldered parts (not at LCSC)
 
-Quantities for **one board**. Checked on 6 Dec 2026 on tme.eu (CZ).
+Quantities for **one board**. Checked on 6 Dec 2026 on tme.eu (CZ) and through findchips.com
+(RS and Farnell refuse automated requests). **RS Components has all three** (terminals and
+82C55A); the PLCC socket comes from TME:
+
+| RS stock no. | Part | Qty | RS stock (findchips, 6 Dec 2026) |
+|---|---|---|---|
+| 712-4582 | Phoenix 1770940, PTSM 0,5/ 8-2,5-H THR R32 | 3 | 50, ~1.80 USD each, sold in packs |
+| 712-4572 | Phoenix 1770908, PTSM 0,5/ 4-2,5-H THR R32 | 1 | 200, ~0.90 USD each, sold in packs |
+| 170-8193 | Renesas CS82C55AZ, PLCC-44 | 1 | 289, ~14-18 USD |
+
+Farnell at the same time: 1770940 out of stock, CS82C55AZ 983 in stock.
+
+All the parts:
 
 | Part | Qty | Ref | Where |
 |---|---|---|---|
