@@ -137,10 +137,15 @@ def placement():
 
 
 MODELS = {   # footprint name -> 3D model (the library has none for these)
+    # the Phoenix Contact STEP models (phoenixcontact.com, CAD download of
+    # 1770940 / 1770908; not in git): origin at the wire-entry face, pin 1 at
+    # x 2.05, the pin rows at y 2.8 / 7.8 mm -> offset onto pad 1
     'TerminalBlock_Phoenix_PTSM-0,5-8-2.5-H-THR_1x08_P2.50mm_Horizontal':
-        '${KIPRJMOD}/lib/zx-io24.3dshapes/PTSM_0,5_8_H_THR.wrl',
+        ('${KIPRJMOD}/lib/zx-io24.3dshapes/Phoenix_1770940_PTSM_0,5_8-2,5-H_THR.step',
+         (-2.05, -2.8, 0)),
     'TerminalBlock_Phoenix_PTSM-0,5-4-2.5-H-THR_1x04_P2.50mm_Horizontal':
-        '${KIPRJMOD}/lib/zx-io24.3dshapes/PTSM_0,5_4_H_THR.wrl',
+        ('${KIPRJMOD}/lib/zx-io24.3dshapes/Phoenix_1770908_PTSM_0,5_4-2,5-H_THR.step',
+         (-2.05, -2.8, 0)),
     'PLCC-44_THT-Socket':
         '${KIPRJMOD}/lib/zx-io24.3dshapes/PLCC-44_THT-Socket_82C55A.wrl',
     'ZX_Edge_Socket_Straddle_2x28_P2.54mm':
@@ -159,12 +164,22 @@ def set_models(board):
         name = str(fp.GetFPID().GetLibItemName())
         if name in MODELS:
             fp.Models().clear()
+            path, off = MODELS[name] if isinstance(MODELS[name], tuple) \
+                else (MODELS[name], (0, 0, 0))
             m = pcbnew.FP_3DMODEL()
-            m.m_Filename = MODELS[name]
+            m.m_Filename = path
+            m.m_Offset = pcbnew.VECTOR3D(*off)
             fp.Add3DModel(m)
 
 
 def main():
+    if sys.argv[1] == '--models':     # only (re)assign the 3D models of the board
+        pcb = os.path.join(HERE, 'zx-io24.kicad_pcb')
+        board = pcbnew.LoadBoard(pcb)
+        set_models(board)
+        board.Save(pcb)
+        print('3D models ->', pcb)
+        return
     t = parse(open(sys.argv[1]).read())
     out = os.path.join(HERE, 'zx-io24.kicad_pcb')
     board = pcbnew.NewBoard(out)

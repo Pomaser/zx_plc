@@ -92,6 +92,12 @@ optocoupler pads are necked to 0.15 mm (the minimum in the rules, fine for commo
         --include-silkscreen --include-soldermask -o 3d/zx-io24.step zx-io24.kicad_pcb   # ~50 MB, not in git
     kicad-cli pcb render --rotate=-55,0,-35 --perspective --quality high --floor -o 3d/iso_front.png zx-io24.kicad_pcb
 
+The terminals use the **Phoenix Contact STEP models** (not in git: download the CAD data of
+1770940 and 1770908 from phoenixcontact.com and save them as
+`lib/zx-io24.3dshapes/Phoenix_1770940_PTSM_0,5_8-2,5-H_THR.step` and
+`Phoenix_1770908_PTSM_0,5_4-2,5-H_THR.step`; `gen_pcb.py --models` assigns them with the offset
+onto pad 1). The body is 5.3 mm high, the wire openings face the rear edge.
+
 `--subst-models` puts the STEP files of `gen_3d.py` in place of their VRML models (KiCad embeds only
 STEP models into a STEP export). The terminals, the PLCC socket and the bus socket are boxes with
 the outer dimensions of the data sheets; the VN808 uses the library's slug-up PowerSO-36 body.

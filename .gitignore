@@ -17,3 +17,5 @@ hw/**/_autosave-*
 hw/**/~*.lck
 hw/zx-io24/3d/zx-io24.step
 hw/zx-io24/fab/jlcpcb/gerbers/
+# Phoenix Contact STEP models (download from phoenixcontact.com, see README)
+hw/zx-io24/lib/zx-io24.3dshapes/Phoenix_*.step

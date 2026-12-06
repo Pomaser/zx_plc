@@ -914,9 +914,9 @@
 			(uuid "28a1e081-9199-4300-b675-6057d46a39e9")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/PTSM_0,5_4_H_THR.wrl"
+		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/Phoenix_1770908_PTSM_0,5_4-2,5-H_THR.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz -2.05 -2.8 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -18470,9 +18470,9 @@
 			(uuid "c05d15af-8be8-4656-9191-f7f15d82bb49")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/PTSM_0,5_8_H_THR.wrl"
+		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/Phoenix_1770940_PTSM_0,5_8-2,5-H_THR.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz -2.05 -2.8 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -20819,9 +20819,9 @@
 			(uuid "19b37063-09cc-45ea-b79d-22ff74dc2a4f")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/PTSM_0,5_8_H_THR.wrl"
+		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/Phoenix_1770940_PTSM_0,5_8-2,5-H_THR.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz -2.05 -2.8 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -23056,9 +23056,9 @@
 			(uuid "05310ce1-0bbe-436b-b9d6-ea9db8f2582e")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/PTSM_0,5_8_H_THR.wrl"
+		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/Phoenix_1770940_PTSM_0,5_8-2,5-H_THR.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz -2.05 -2.8 0)
 			)
 			(scale
 				(xyz 1 1 1)

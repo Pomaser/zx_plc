@@ -1,53 +1,53 @@
 #VRML V2.0 utf8
 # ZX-PLC-IO24 simple model: PTSM_0,5_8_H_THR
-Transform { translation 3.4449 0.8661 1.3976 children [ Shape {
+Transform { translation 3.4449 0.8661 1.0433 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.060 0.060 0.060 specularColor 0.2 0.2 0.2 shininess 0.3 } }
- geometry Box { size 8.7402 3.9370 2.7953 } } ] }
+ geometry Box { size 8.7402 3.9370 2.0866 } } ] }
 Transform { translation 0.0000 -1.1024 0.8268 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.120 0.120 0.130 specularColor 0.2 0.2 0.2 shininess 0.3 } }
  geometry Box { size 0.6299 0.0394 0.7087 } } ] }
-Transform { translation 0.0000 -0.3346 2.7953 children [ Shape {
+Transform { translation 0.0000 -0.3346 2.0866 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.350 0.350 0.360 specularColor 0.2 0.2 0.2 shininess 0.3 } }
  geometry Box { size 0.3937 1.0630 0.0394 } } ] }
 Transform { translation 0.9843 -1.1024 0.8268 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.120 0.120 0.130 specularColor 0.2 0.2 0.2 shininess 0.3 } }
  geometry Box { size 0.6299 0.0394 0.7087 } } ] }
-Transform { translation 0.9843 -0.3346 2.7953 children [ Shape {
+Transform { translation 0.9843 -0.3346 2.0866 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.350 0.350 0.360 specularColor 0.2 0.2 0.2 shininess 0.3 } }
  geometry Box { size 0.3937 1.0630 0.0394 } } ] }
 Transform { translation 1.9685 -1.1024 0.8268 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.120 0.120 0.130 specularColor 0.2 0.2 0.2 shininess 0.3 } }
  geometry Box { size 0.6299 0.0394 0.7087 } } ] }
-Transform { translation 1.9685 -0.3346 2.7953 children [ Shape {
+Transform { translation 1.9685 -0.3346 2.0866 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.350 0.350 0.360 specularColor 0.2 0.2 0.2 shininess 0.3 } }
  geometry Box { size 0.3937 1.0630 0.0394 } } ] }
 Transform { translation 2.9528 -1.1024 0.8268 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.120 0.120 0.130 specularColor 0.2 0.2 0.2 shininess 0.3 } }
  geometry Box { size 0.6299 0.0394 0.7087 } } ] }
-Transform { translation 2.9528 -0.3346 2.7953 children [ Shape {
+Transform { translation 2.9528 -0.3346 2.0866 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.350 0.350 0.360 specularColor 0.2 0.2 0.2 shininess 0.3 } }
  geometry Box { size 0.3937 1.0630 0.0394 } } ] }
 Transform { translation 3.9370 -1.1024 0.8268 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.120 0.120 0.130 specularColor 0.2 0.2 0.2 shininess 0.3 } }
  geometry Box { size 0.6299 0.0394 0.7087 } } ] }
-Transform { translation 3.9370 -0.3346 2.7953 children [ Shape {
+Transform { translation 3.9370 -0.3346 2.0866 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.350 0.350 0.360 specularColor 0.2 0.2 0.2 shininess 0.3 } }
  geometry Box { size 0.3937 1.0630 0.0394 } } ] }
 Transform { translation 4.9213 -1.1024 0.8268 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.120 0.120 0.130 specularColor 0.2 0.2 0.2 shininess 0.3 } }
  geometry Box { size 0.6299 0.0394 0.7087 } } ] }
-Transform { translation 4.9213 -0.3346 2.7953 children [ Shape {
+Transform { translation 4.9213 -0.3346 2.0866 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.350 0.350 0.360 specularColor 0.2 0.2 0.2 shininess 0.3 } }
  geometry Box { size 0.3937 1.0630 0.0394 } } ] }
 Transform { translation 5.9055 -1.1024 0.8268 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.120 0.120 0.130 specularColor 0.2 0.2 0.2 shininess 0.3 } }
  geometry Box { size 0.6299 0.0394 0.7087 } } ] }
-Transform { translation 5.9055 -0.3346 2.7953 children [ Shape {
+Transform { translation 5.9055 -0.3346 2.0866 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.350 0.350 0.360 specularColor 0.2 0.2 0.2 shininess 0.3 } }
  geometry Box { size 0.3937 1.0630 0.0394 } } ] }
 Transform { translation 6.8898 -1.1024 0.8268 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.120 0.120 0.130 specularColor 0.2 0.2 0.2 shininess 0.3 } }
  geometry Box { size 0.6299 0.0394 0.7087 } } ] }
-Transform { translation 6.8898 -0.3346 2.7953 children [ Shape {
+Transform { translation 6.8898 -0.3346 2.0866 children [ Shape {
  appearance Appearance { material Material { diffuseColor 0.350 0.350 0.360 specularColor 0.2 0.2 0.2 shininess 0.3 } }
  geometry Box { size 0.3937 1.0630 0.0394 } } ] }

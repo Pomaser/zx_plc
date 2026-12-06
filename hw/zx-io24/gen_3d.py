@@ -5,7 +5,7 @@ Writes lib/zx-io24.3dshapes/*.wrl and *.step (the same boxes, with the
 outer dimensions from the data sheets, good enough for the 3D view, the
 STEP export of the board and a fit check):
 - Phoenix PTSM 0,5/8 and /4 -2,5-H THR: black body (n-1)*2.5 + 4.7 mm wide,
-  10 mm deep, 7.1 mm high, 2.8 mm in front of the pin row y = 0, wire
+  10 mm deep, 5.3 mm high (as the Phoenix STEP), 2.8 mm in front of the pin row y = 0, wire
   openings and release slots drawn (the Phoenix STEP model is more exact)
 - PLCC-44 THT socket with the 82C55A in it
 - the ZX bus socket J1 straddling the board edge (body in front of the edge)
@@ -166,15 +166,15 @@ GREEN = (0.10, 0.28, 0.15)
 
 def ptsm(n):
     """Black housing 22.2 x 10 mm for n = 8 (the outline of the KiCad
-    footprint, i.e. the Phoenix drawing), 7.1 mm high (TME data of 1770940);
+    footprint), 5.3 mm high (the Phoenix STEP model; fallback when it is missing);
     the wire openings face the board edge (+y), a release slot per pole on top."""
     w = (n - 1) * 2.5
     x1, x2 = -2.35, w + 2.35
-    p = [box(x1, -7.2, 0, x2, 2.8, 7.1, BLACK)]
+    p = [box(x1, -7.2, 0, x2, 2.8, 5.3, BLACK)]
     for k in range(n):
         x = k * 2.5
         p.append(box(x - 0.8, 2.75, 1.2, x + 0.8, 2.85, 3.0, DARK))     # wire hole
-        p.append(box(x - 0.5, -0.5, 7.05, x + 0.5, 2.2, 7.15, (0.35, 0.35, 0.36)))  # release slot
+        p.append(box(x - 0.5, -0.5, 5.25, x + 0.5, 2.2, 5.35, (0.35, 0.35, 0.36)))  # release slot
     return p
 
 
