@@ -36,6 +36,10 @@ LED_Y = 100.5                  # one row of all I/O LEDs (seen through the lid)
 ISO_Y = 68.0                   # centre of the isolation strip
 ISO_W = 4.0
 PITCH = 2.5                    # PTSM 0,5 pin spacing
+TERM_OVER = 1.6                # the terminal faces stand out of the rear edge, so
+                               # they are flush with the rear wall of the case
+TERM_FACE = 2.8                # PTSM ...-H: rear pin row to the wire entry face
+TERM_PAD_IN = 0.6              # rear row pads moved inwards: 0.3 mm copper to the edge
 X1_X, X2_X, X4_X, X3_X = 4.0, 27.5, 51.0, 65.5   # pole 1 of the rear terminals
 J1_X = W / 2 + 13.5 * 2.54     # pin 1 of the bus socket (socket centred)
 
@@ -67,12 +71,26 @@ def out_x(j):
     return X3_X + PITCH * j
 
 
+TERMINALS = ('X1', 'X2', 'X3', 'X4')
+
+
+def term_pads(ref, fp):
+    """The rear row of the terminals is 1.2 mm from the board edge: its oval
+    pads reach out only 0.9 mm towards it and 2.1 mm inwards (pad 1 = the
+    footprint origin, rotation 0)."""
+    if ref not in TERMINALS:
+        return
+    for pad in fp.Pads():
+        if pad.GetPosition().y == fp.GetPosition().y:
+            pad.SetOffset(pcbnew.F_Cu, pcbnew.VECTOR2I(0, pcbnew.FromMM(-TERM_PAD_IN)))
+
+
 def placement():
     """ref -> (x, y, rotation in degrees, counter-clockwise).
 
     The rows of the input columns are 8-9 mm apart, so every reference can
     stand (rotated) in line with its part between the rows."""
-    ty = H - 3                        # pin row 1 of the rear terminals
+    ty = H + TERM_OVER - TERM_FACE    # pin row 1 of the rear terminals
     p = {
         'J1': (J1_X, 0, 0),           # board edge y = 0
         'X1': (X1_X, ty, 0),          # wire entry faces south (+y)
@@ -222,6 +240,7 @@ def main():
             name = pad_net.get((ref, pad.GetNumber()))
             if name:
                 pad.SetNet(nets[name])
+        term_pads(ref, fp)
         if ref in place:
             x, y, r = place[ref]
         else:

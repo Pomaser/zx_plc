@@ -110,11 +110,24 @@ def amps(w_mm, dT=10.0, oz=1.0):
     return 0.048 * dT ** 0.44 * area_mil2 ** 0.725
 
 
+def bridge(t):
+    """A track between the two pins of one terminal position: they are joined
+    by the terminal's own contact, so it carries no feed current."""
+    for fp in b.GetFootprints():
+        if fp.GetReference() in ('X1', 'X2', 'X3', 'X4'):
+            ps = [p for p in fp.Pads() if p.GetNetCode() == t.GetNetCode()]
+            if any(p.HitTest(t.GetStart()) for p in ps) and \
+                    any(p.HitTest(t.GetEnd()) for p in ps):
+                return True
+    return False
+
+
 need = [(r'^/Outputs/\+24V_IN$', 4.2, 'X4.1 -> F1 (all outputs + sensors)'),
         (r'^/Outputs/Q0\.\d$', 0.6, 'one output (0.5 A + margin)'),
         (r'^\+5V$|^/Bus/\+', 0.15, 'logic supply')]
 for pat, amp, what in need:
-    ws = [mm(t.GetWidth()) for t in tracks if re.match(pat, t.GetNetname())]
+    ws = [mm(t.GetWidth()) for t in tracks if re.match(pat, t.GetNetname())
+          and not bridge(t)]
     if not ws:
         continue
     w = min(ws)

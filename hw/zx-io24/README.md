@@ -84,6 +84,17 @@ on the bottom under U16 (the heat of its tab through the thermal vias). F1 and D
 to X4, so the 4 A feed is a short track (widened to 2.5 mm by `route.py import`). Freerouting 2.6.0 routed every net
 without violations; the DRC then reports only silkscreen overlaps (cosmetic). A few tracks at the
 optocoupler pads are necked to 0.15 mm (the minimum in the rules, fine for common PCB makers).
+`route.py import` also removes the track ends the router leaves dangling (a dropped via: the end
+is cut back to its T junction or removed).
+
+Moving a few parts on the routed board without routing it all again:
+
+    flatpak run --command=python3 org.kicad.kicad route.py replace X1 X2 X3 X4
+    (then export / Freerouting / import / silk.py as above)
+
+`replace` puts the parts on their places from `gen_pcb.py` and rips up only their tracks (from each
+pad to the first via, pad or branch) and the pours; Freerouting keeps the other ~2000 wires of the
+DSN and routes the missing connections in seconds.
 
 ### 3D model
 
@@ -98,6 +109,11 @@ The terminals use the **Phoenix Contact STEP models** (not in git: download the 
 `lib/zx-io24.3dshapes/Phoenix_1770940_PTSM_0,5_8-2,5-H_THR.step` and
 `Phoenix_1770908_PTSM_0,5_4-2,5-H_THR.step`; `gen_pcb.py --models` assigns them with the offset
 onto pad 1). The body is 5.3 mm high, the wire openings face the rear edge.
+The terminal faces stand **1.6 mm over the rear board edge** (`TERM_OVER` in gen_pcb.py), so they
+can be flush with the rear wall of a case. Their rear pin row is then 1.2 mm from the edge: its
+oval pads (1.8 x 3.0 mm) are offset 0.6 mm inwards (0.3 mm copper to the edge; DRC reports the
+terminal footprints as different from the library, on purpose). The track between the two pins
+of X4.1 (joined by the terminal's own contact) is 1.8 mm wide there instead of 2.5 mm.
 The PLCC socket U6 uses the **Adam Tech PLCC-44-AT** STEP model (from the maker, not in git:
 `lib/zx-io24.3dshapes/PLCC-44-AT.step`) with a PLCC-44 package model of the 82C55A in it
 (`PLCC-44_chip.step`, not in git); the chip top is about 8.5 mm above the board, the highest
@@ -325,5 +341,5 @@ component side. The symbol names the upper row `U1..U28` and the lower row `L1..
   on the socket; M3 holes H1-H3 for feet / a bracket).
 * A manual review of the autorouted layout (short paths for the bypass capacitors).
 * Silkscreen: every reference stands next to its part (the input columns: rotated, in line with
-  the column), except J1, D402, R322 and R323 (on F.Fab only); the pin 1 arrows of the edge
-  terminals are clipped by the board edge (DRC warning only).
+  the column), except J1, D402, R322 and R323 (on F.Fab only); the outlines and pin 1 arrows of
+  the terminals, which stand over the board edge, are clipped by it (DRC warnings only).
