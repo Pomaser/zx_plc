@@ -128,11 +128,19 @@ the outer dimensions of the data sheets; the VN808 uses the library's slug-up Po
     flatpak run --command=python3 org.kicad.kicad case/board_data.py          # case/board.json
     flatpak run --command=freecadcmd org.freecad.FreeCAD $PWD/case/gen_case.py
 
-`case/gen_case.py` (FreeCAD Part scripting, parameters at the top) builds a base and a lid around
-the board from `board.json` and `3d/zx-io24_mech.step`, checks the fit (no part of the case
+`case/gen_case.py` builds a base and a lid around the board from `board.json` and
+`3d/zx-io24_mech.step` as **PartDesign bodies, the way they would be modelled by hand**: fully
+constrained sketches with Pad / Pocket / Hole features (Base: block, cavity, rear wall under the
+terminals, J1 opening, standoffs, insert holes, feet; Lid: block, cavity, rear joint, J1 opening,
+rear rib, terminal pockets, pillars, counterbored screw holes, LED bar, fibre holes, RESET hole,
+engraved texts from Draft ShapeStrings). The dimensions are in the spreadsheet `Params` of the
+FCStd (wall, gap, standoff, screw / insert sizes, fibre holes, feet height `edge_z` ...; derived
+values are formulas) and the features refer to them by expressions, so the case can be changed
+in FreeCAD (edit Params, recompute); the board positions (holes, LEDs, terminals, RESET) are sketch
+constraints. Regenerating overwrites the FCStd. The script checks the fit (no part of the case
 touches the board or a part on it, room above the 82C55A and below the pins, an open fibre hole
 over every LED, the terminal faces flush with the rear wall, J1 free) and writes `zx-io24_case.FCStd`, `zx-io24_case.step`,
-`base.stl`, `lid.stl`. Outer size 95 × 124.1 × 19.4 mm (+ feet).
+`base.stl`, `lid.stl`. Outer size 95 × 124.1 × 19.3 mm (+ feet).
 
 * The board lies on three standoffs of the base; three **M3 × 14** screws go from the top of the
   lid through its pillars and the holes H1–H3 into **M3 heat-set inserts** (Ø 4.2 mm, 5.5 mm
