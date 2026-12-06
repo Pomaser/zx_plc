@@ -148,10 +148,13 @@ MODELS = {   # footprint name -> 3D model (the library has none for these)
          (-2.05, -2.8, 0)),
     # Adam Tech PLCC-44-AT socket (STEP from the maker, not in git): centred,
     # seating plane z -2.78, pin-1 chamfer at -x -y -> rotated onto the
-    # footprint; plus the 82C55A box of gen_3d.py sitting in it
+    # footprint
     'PLCC-44_THT-Socket': [
         ('${KIPRJMOD}/lib/zx-io24.3dshapes/PLCC-44-AT.step', (-1.27, -6.35, 2.78), -90),
-        ('${KIPRJMOD}/lib/zx-io24.3dshapes/PLCC-44_82C55A_in_socket.wrl', (0, 0, 0), 0)],
+        # the 82C55A: a PLCC-44 package STEP (not in git), centred, leads at
+        # z 0, pin-1 dot turned to the top (pin 1); its leads rest on the
+        # socket seat 3.45 mm above the board (top ~0.3 mm above the rim)
+        ('${KIPRJMOD}/lib/zx-io24.3dshapes/PLCC-44_chip.step', (-1.27, -6.35, 3.45), -90)],
     'ZX_Edge_Socket_Straddle_2x28_P2.54mm':
         '${KIPRJMOD}/lib/zx-io24.3dshapes/ZX_Edge_Socket_Straddle_2x28.wrl',
     # same body; the library has only the slug-up variant

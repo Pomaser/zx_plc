@@ -4967,15 +4967,15 @@
 				(xyz 0 0 -90)
 			)
 		)
-		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/PLCC-44_82C55A_in_socket.wrl"
+		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/PLCC-44_chip.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz -1.27 -6.35 3.45)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz 0 0 0)
+				(xyz 0 0 -90)
 			)
 		)
 	)

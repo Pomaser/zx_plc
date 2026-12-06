@@ -20,3 +20,4 @@ hw/zx-io24/fab/jlcpcb/gerbers/
 # Phoenix Contact STEP models (download from phoenixcontact.com, see README)
 hw/zx-io24/lib/zx-io24.3dshapes/Phoenix_*.step
 hw/zx-io24/lib/zx-io24.3dshapes/PLCC-44-AT.step
+hw/zx-io24/lib/zx-io24.3dshapes/PLCC-44_chip.step
