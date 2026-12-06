@@ -56,6 +56,7 @@ use both.
 | `check_logic.py` | logic simulation of the netlist (decoder, buffers, 82C55A, output enable, optos, VN808) |
 | `check_iso.py` | isolation review of the routed board (nets, logic / field copper distance) |
 | `check_fab.py` | JLCPCB design rules and IPC-2221 track currents on the routed board |
+| `case/` | the enclosure: `gen_case.py` (FreeCAD), `board_data.py`, STEP, STL, FCStd |
 | `VERIFICATION.md` | every check run before manufacturing, its result and the remaining risks |
 | `build.sh` | gen_fp + gen_sch, ERC, netlist check, PDF and BOM |
 
@@ -105,6 +106,31 @@ point of the board.
 `--subst-models` puts the STEP files of `gen_3d.py` in place of their VRML models (KiCad embeds only
 STEP models into a STEP export). The terminals, the PLCC socket and the bus socket are boxes with
 the outer dimensions of the data sheets; the VN808 uses the library's slug-up PowerSO-36 body.
+
+### Enclosure (3D print)
+
+    flatpak run --command=python3 org.kicad.kicad case/board_data.py          # case/board.json
+    flatpak run --command=freecadcmd org.freecad.FreeCAD $PWD/case/gen_case.py
+
+`case/gen_case.py` (FreeCAD Part scripting, parameters at the top) builds a base and a lid around
+the board from `board.json` and `3d/zx-io24_mech.step`, checks the fit (no part of the case
+touches the board or a part on it, room above the 82C55A and below the pins, an open fibre hole
+over every LED, the terminals and J1 free) and writes `zx-io24_case.FCStd`, `zx-io24_case.step`,
+`base.stl`, `lid.stl`. Outer size 95 × 125 × 19.4 mm (+ feet).
+
+* The board lies on three standoffs of the base; three **M3 × 14** screws go from the top of the
+  lid through its pillars and the holes H1–H3 into **M3 heat-set inserts** (Ø 4.2 mm, 5.5 mm
+  deep) in the standoffs.
+* The bus socket J1 stays in front of the box. The terminals are open to the rear (wires) and to
+  the top (push-in release openings).
+* The 26 LEDs (16 inputs, 24 V, 8 outputs, FAULT) sit under a bar of the lid with Ø 1.6 mm holes:
+  push **PMMA end-glow fibre 1.5 mm** in from the top (cut flush, polish the ends). Print the lid
+  in black, so the LEDs do not light their neighbours. The channel numbers and `%IX0`, `%IX1`,
+  `24V`, `%QX0`, `F` are engraved next to them; the RESET button is pressed through a Ø 4 mm hole.
+* Feet: `EDGE_Z` = the height of the bottom face of the board above the desk when it is plugged
+  into the ZX Spectrum +2. The value in the script (14 mm) is an estimate: **measure it first**.
+* Print: PETG or PLA, 0.2 mm layers, the lid top down, the base bottom down; a short test strip of
+  the LED bar first is cheap.
 
 ### Ordering at JLCPCB
 

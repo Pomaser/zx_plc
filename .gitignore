@@ -21,3 +21,5 @@ hw/zx-io24/fab/jlcpcb/gerbers/
 hw/zx-io24/lib/zx-io24.3dshapes/Phoenix_*.step
 hw/zx-io24/lib/zx-io24.3dshapes/PLCC-44-AT.step
 hw/zx-io24/lib/zx-io24.3dshapes/PLCC-44_chip.step
+hw/zx-io24/case/*.FCBak
+hw/zx-io24/case/__pycache__/
