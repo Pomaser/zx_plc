@@ -13,9 +13,11 @@ front of it) .. -120 (rear edge, terminals), z 0 = bottom face of the board.
 The board lies on three standoffs of the base (M3 heat-set inserts); three
 M3 x 14 screws go from the top of the lid through its pillars and the board
 holes H1-H3 into the inserts and hold everything together. The bus socket J1
-stays in front of the box; the terminals are covered, a window in the rear
-wall shows only their face with the wire entries and the release buttons. The 26 LEDs (16 inputs, 24 V,
-8 outputs, FAULT) shine through 1.6 mm holes in a black bar of the lid: PMMA
+stays in front of the box. The terminals stand 1.6 mm over the rear board
+edge: the rear wall is flush with their faces (wire entries and release
+buttons), each terminal sits in a pocket of the lid that is open at the
+bottom (the lid goes on from above) and the base closes the wall under them.
+The 26 LEDs (16 inputs, 24 V, 8 outputs, FAULT) shine through 1.6 mm holes in a black bar of the lid: PMMA
 end-glow fibres 1.5 mm are pushed in from the top.
 """
 import json
@@ -35,6 +37,8 @@ WALL = 2.0          # side walls
 FLOOR = 2.0         # base floor
 TOP = 2.0           # lid top
 GAP = 0.5           # board edge to the inner wall
+REAR_GAP = 0.3      # rear board edge to the rear wall (flush with the terminals)
+REAR_RIB = 1.5      # rib inside the rear wall above the terminals
 STANDOFF = 5.0      # board bottom above the floor (THT pins: PLCC socket 2.25 mm)
 CLEAR_TOP = 1.0     # tallest part (82C55A in its socket) to the lid ceiling
 TALLEST = 9.35      # z of the top of the 82C55A (board STEP), checked below
@@ -54,7 +58,7 @@ EDGE_Z = 14.0       # bottom of the board above the desk when plugged into the
                     # ZX Spectrum +2 (measured on the grey +2)
 FOOT_D = 10.0
 J1_CLEAR = 0.5      # around the bus socket in the front wall
-WIN_CLEAR = 0.3     # around the wire entries / buttons in the rear windows
+TERM_CLEAR = 0.2    # around the terminal bodies in the lid pockets
 
 
 def box(x1, y1, z1, x2, y2, z2):
@@ -83,24 +87,17 @@ def text(s, x, y, z, size, centre=True):
     return f.extrude(V(0, 0, ENGRAVE + 1.0))
 
 
-def term_openings(board, terms):
-    """Wire entries and release buttons of each terminal block: the box (x1, x2,
-    z1, z2) of the open points of a plane 0.3 mm inside its rear face."""
+def term_bodies(board, terms, edge):
+    """The body of each terminal block (the largest solid over the rear board
+    edge inside its courtyard): (x1, x2, y1 = its face, z1, z2)."""
     out = {}
     for r, t in terms.items():
         c = t['courtyard']
         body = max((s for s in board.Solids
-                    if s.BoundBox.YMin < c[1] + 1 and s.BoundBox.XMin > c[0] - 1
+                    if s.BoundBox.YMin < edge and s.BoundBox.XMin > c[0] - 1
                     and s.BoundBox.XMax < c[2] + 1), key=lambda s: s.Volume)
         bb = body.BoundBox
-        y = bb.YMin + 0.3
-        # 0.5 mm in from the outline, so its chamfers do not count as openings
-        xs = [bb.XMin + 0.5 + 0.2 * i for i in range(int((bb.XLength - 1) / 0.2) + 1)]
-        zs = [bb.ZMin + 0.5 + 0.2 * k for k in range(int((bb.ZLength - 1) / 0.2) + 1)]
-        pts = [(x, z) for x in xs for z in zs
-               if not body.isInside(V(x, y, z), 1e-4, True)]
-        out[r] = (min(p[0] for p in pts), max(p[0] for p in pts),
-                  min(p[1] for p in pts), max(p[1] for p in pts))
+        out[r] = (bb.XMin, bb.XMax, bb.YMin, bb.ZMin, bb.ZMax)
     return out
 
 
@@ -115,8 +112,13 @@ def main():
     d = json.load(open(os.path.join(HERE, 'board.json')))
     bx1, by1, bx2, by2 = 0.0, -120.0, 90.0, 0.0           # the board outline
     T = d['thickness']
-    ix1, iy1, ix2, iy2 = bx1 - GAP, by1 - GAP, bx2 + GAP, by2 + GAP
-    ox1, oy1, ox2, oy2 = ix1 - WALL, iy1 - WALL, ix2 + WALL, iy2 + WALL
+    board = Part.Shape()
+    board.read(os.path.join(HERE, '..', '3d', 'zx-io24_mech.step'))
+    bodies = term_bodies(board, d['terminals'], by1)
+    face = min(b[2] for b in bodies.values())      # the terminal faces
+    ix1, iy1, ix2, iy2 = bx1 - GAP, by1 - REAR_GAP, bx2 + GAP, by2 + GAP
+    ox1, oy1, ox2, oy2 = ix1 - WALL, face, ix2 + WALL, iy2 + WALL
+    zs = T - TERM_CLEAR                  # base / lid joint in the rear wall
     zf = -STANDOFF                       # floor top
     zb = zf - FLOOR                      # bottom of the base
     zc = TALLEST + CLEAR_TOP             # lid ceiling
@@ -125,23 +127,12 @@ def main():
     jx1, jx2 = j1[0] - J1_CLEAR, j1[2] + J1_CLEAR
     holes = d['holes']
 
-    board = Part.Shape()
-    board.read(os.path.join(HERE, '..', '3d', 'zx-io24_mech.step'))
-    # measuring the openings takes minutes: cached, keyed by the board STEP
-    step = os.path.join(HERE, '..', '3d', 'zx-io24_mech.step')
-    key = '%d %d' % (os.path.getsize(step), int(os.path.getmtime(step)))
-    cache = os.path.join(HERE, 'openings.json')
-    c = json.load(open(cache)) if os.path.exists(cache) else {}
-    if c.get('key') == key:
-        openings = {r: tuple(o) for r, o in c['openings'].items()}
-    else:
-        openings = term_openings(board, d['terminals'])
-        json.dump({'key': key, 'openings': openings}, open(cache, 'w'), indent=1)
-
     # ------------------------------------------------------------ base
     base = box(ox1, oy1, zb, ox2, oy2, 0)
     base = base.cut(box(ix1, iy1, zf, ix2, iy2, 1))
     base = base.cut(box(jx1, iy2 - 1, -3.2 - J1_CLEAR, jx2, oy2 + 1, 1))   # J1 in front
+    # the rear wall under the terminals (up to just below them)
+    base = base.fuse(box(ox1, oy1, -0.1, ox2, iy1, zs))
     posts = [cyl(x, y, zf - 0.1, 0, POST_D) for x, y in holes.values()]
     base = base.fuse(fuse(posts))
     for x, y in holes.values():
@@ -158,13 +149,14 @@ def main():
     # ------------------------------------------------------------ lid
     lid = box(ox1, oy1, 0, ox2, oy2, zt).cut(box(ix1, iy1, -1, ix2, iy2, zc))
     lid = lid.cut(box(jx1, iy2 - 1, -1, jx2, oy2 + 1, 4.8 + J1_CLEAR))     # J1 in front
-    # the terminals stay under the lid: one window per terminal block in the rear
-    # wall shows only its face with the wire entries and the release buttons
-    windows = {}
-    for r, (x1, x2, z1, z2) in openings.items():
-        w = (x1 - WIN_CLEAR, x2 + WIN_CLEAR, z1 - WIN_CLEAR, z2 + WIN_CLEAR)
-        windows[r] = w
-        lid = lid.cut(box(w[0], oy1 - 1, w[2], w[1], iy1 + 0.1, w[3]))
+    lid = lid.cut(box(ox1 - 1, oy1 - 1, -1, ox2 + 1, iy1, zs))          # base there
+    # a rib inside the thin rear wall, above the terminals
+    ztop = max(b[4] for b in bodies.values()) + TERM_CLEAR
+    lid = lid.fuse(box(ix1, iy1 - 0.1, ztop + 0.4, ix2, iy1 + REAR_RIB, zc + 0.1))
+    # the terminal pockets: their faces flush with the wall, open at the bottom
+    for x1, x2, y1, z1, z2 in bodies.values():
+        lid = lid.cut(box(x1 - TERM_CLEAR, oy1 - 1, zs - 1, x2 + TERM_CLEAR,
+                          iy1 + 0.1, z2 + TERM_CLEAR))
     # pillars at H1-H3 with the screw holes and head counterbores
     for x, y in holes.values():
         lid = lid.fuse(cyl(x, y, T, zc + 0.1, POST_D))
@@ -244,11 +236,10 @@ def main():
                                                  default=999)) < 0.01]
     check('a wall between neighbouring fibres', not walls,
           '(%s)' % ' '.join(walls) if walls else '')
-    for r, (x1, x2, z1, z2) in openings.items():
-        w = windows[r]
-        check('terminal %s: wire entries + buttons in its window' % r,
-              w[0] < x1 and w[1] > x2 and w[2] < z1 and w[3] > z2,
-              '(x %.2f..%.2f, z %.2f..%.2f)' % (x1, x2, z1, z2))
+    for r, (x1, x2, y1, z1, z2) in bodies.items():
+        check('terminal %s face flush with the rear wall' % r, abs(y1 - oy1) < 0.05,
+              '(%.2f mm out)' % (oy1 - y1))
+    check('rear wall >= 1.2 mm', iy1 - oy1 >= 1.2 - 1e-6, '(%.2f)' % (iy1 - oy1))
     check('bus socket J1 through the front wall', jx1 < j1[0] and jx2 > j1[2])
 
     # ------------------------------------------------------------ output
@@ -264,7 +255,6 @@ def main():
         m = MeshPart.meshFromShape(Shape=s, LinearDeflection=0.02, AngularDeflection=0.2,
                                    Relative=False)
         m.write(os.path.join(HERE, name + '.stl'))
-    print('terminal openings', {r: tuple(round(v, 2) for v in o) for r, o in openings.items()})
     print('outer %.1f x %.1f x %.1f mm (base %.1f + lid %.1f, feet %.1f)' % (
         ox2 - ox1, oy2 - oy1, zt - zb, -zb, zt, max(feet, 0)))
     print('%d checks failed' % len(fails) if fails else 'all case checks passed')
