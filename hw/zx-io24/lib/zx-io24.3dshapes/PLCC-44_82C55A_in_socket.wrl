@@ -1,0 +1,8 @@
+#VRML V2.0 utf8
+# ZX-PLC-IO24 simple model: PLCC-44_82C55A_in_socket
+Transform { translation -0.5000 -2.5000 2.9331 children [ Shape {
+ appearance Appearance { material Material { diffuseColor 0.080 0.080 0.080 specularColor 0.2 0.2 0.2 shininess 0.3 } }
+ geometry Box { size 6.5354 6.5354 1.4567 } } ] }
+Transform { translation -0.5000 0.2559 3.6713 children [ Shape {
+ appearance Appearance { material Material { diffuseColor 0.620 0.640 0.660 specularColor 0.2 0.2 0.2 shininess 0.3 } }
+ geometry Box { size 0.3937 0.3937 0.0197 } } ] }

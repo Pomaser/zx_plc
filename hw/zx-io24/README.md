@@ -97,6 +97,9 @@ The terminals use the **Phoenix Contact STEP models** (not in git: download the 
 `lib/zx-io24.3dshapes/Phoenix_1770940_PTSM_0,5_8-2,5-H_THR.step` and
 `Phoenix_1770908_PTSM_0,5_4-2,5-H_THR.step`; `gen_pcb.py --models` assigns them with the offset
 onto pad 1). The body is 5.3 mm high, the wire openings face the rear edge.
+The PLCC socket U6 uses the **Adam Tech PLCC-44-AT** STEP model (from the maker, not in git:
+`lib/zx-io24.3dshapes/PLCC-44-AT.step`) with a box for the 82C55A in it; the chip top is about
+9.3 mm above the board, the highest point of the board.
 
 `--subst-models` puts the STEP files of `gen_3d.py` in place of their VRML models (KiCad embeds only
 STEP models into a STEP export). The terminals, the PLCC socket and the bus socket are boxes with

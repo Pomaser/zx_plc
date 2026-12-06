@@ -188,6 +188,14 @@ def plcc_socket():
     return p
 
 
+def plcc_chip():
+    """Only the 82C55A (16.6 mm, 3.7 mm high) as it sits in the Adam Tech
+    PLCC-44-AT socket (STEP from the maker): bottom 5.6 mm above the board."""
+    cx, cy, c = -1.27, 6.35, 8.3
+    return [box(cx - c, cy - c, 5.6, cx + c, cy + c, 9.3, (0.08, 0.08, 0.08)),
+            box(cx - 0.5, cy - c + 0.8, 9.3, cx + 0.5, cy - c + 1.8, 9.35, GREY)]
+
+
 def zx_socket():
     x1, x2 = -(27 * 2.54) - 5.5, 5.5
     p = [box(x1, -11.0, -4.8, x2, -0.2, 3.2, GREEN)]
@@ -204,6 +212,7 @@ def main():
     save('PTSM_0,5_8_H_THR', ptsm(8))
     save('PTSM_0,5_4_H_THR', ptsm(4))
     save('PLCC-44_THT-Socket_82C55A', plcc_socket())
+    save('PLCC-44_82C55A_in_socket', plcc_chip())
     save('ZX_Edge_Socket_Straddle_2x28', zx_socket())
     print('models:', sorted(os.listdir(OUT)))
 

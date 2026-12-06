@@ -4956,7 +4956,18 @@
 			(uuid "70df6a5d-c166-4ae2-a991-8da9c273baa5")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/PLCC-44_THT-Socket_82C55A.wrl"
+		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/PLCC-44-AT.step"
+			(offset
+				(xyz -1.27 -6.35 2.78)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 -90)
+			)
+		)
+		(model "${KIPRJMOD}/lib/zx-io24.3dshapes/PLCC-44_82C55A_in_socket.wrl"
 			(offset
 				(xyz 0 0 0)
 			)

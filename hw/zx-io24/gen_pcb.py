@@ -146,8 +146,12 @@ MODELS = {   # footprint name -> 3D model (the library has none for these)
     'TerminalBlock_Phoenix_PTSM-0,5-4-2.5-H-THR_1x04_P2.50mm_Horizontal':
         ('${KIPRJMOD}/lib/zx-io24.3dshapes/Phoenix_1770908_PTSM_0,5_4-2,5-H_THR.step',
          (-2.05, -2.8, 0)),
-    'PLCC-44_THT-Socket':
-        '${KIPRJMOD}/lib/zx-io24.3dshapes/PLCC-44_THT-Socket_82C55A.wrl',
+    # Adam Tech PLCC-44-AT socket (STEP from the maker, not in git): centred,
+    # seating plane z -2.78, pin-1 chamfer at -x -y -> rotated onto the
+    # footprint; plus the 82C55A box of gen_3d.py sitting in it
+    'PLCC-44_THT-Socket': [
+        ('${KIPRJMOD}/lib/zx-io24.3dshapes/PLCC-44-AT.step', (-1.27, -6.35, 2.78), -90),
+        ('${KIPRJMOD}/lib/zx-io24.3dshapes/PLCC-44_82C55A_in_socket.wrl', (0, 0, 0), 0)],
     'ZX_Edge_Socket_Straddle_2x28_P2.54mm':
         '${KIPRJMOD}/lib/zx-io24.3dshapes/ZX_Edge_Socket_Straddle_2x28.wrl',
     # same body; the library has only the slug-up variant
@@ -164,12 +168,17 @@ def set_models(board):
         name = str(fp.GetFPID().GetLibItemName())
         if name in MODELS:
             fp.Models().clear()
-            path, off = MODELS[name] if isinstance(MODELS[name], tuple) \
-                else (MODELS[name], (0, 0, 0))
-            m = pcbnew.FP_3DMODEL()
-            m.m_Filename = path
-            m.m_Offset = pcbnew.VECTOR3D(*off)
-            fp.Add3DModel(m)
+            ms = MODELS[name]
+            if isinstance(ms, str):
+                ms = [(ms, (0, 0, 0), 0)]
+            elif isinstance(ms, tuple):
+                ms = [ms + (0,)]
+            for path, off, rot in ms:
+                m = pcbnew.FP_3DMODEL()
+                m.m_Filename = path
+                m.m_Offset = pcbnew.VECTOR3D(*off)
+                m.m_Rotation = pcbnew.VECTOR3D(0, 0, rot)
+                fp.Add3DModel(m)
 
 
 def main():
