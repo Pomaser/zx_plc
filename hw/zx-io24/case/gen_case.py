@@ -13,8 +13,8 @@ front of it) .. -120 (rear edge, terminals), z 0 = bottom face of the board.
 The board lies on three standoffs of the base (M3 heat-set inserts); three
 M3 x 14 screws go from the top of the lid through its pillars and the board
 holes H1-H3 into the inserts and hold everything together. The bus socket J1
-stays in front of the box; the terminals are open to the rear and to the top
-(wires and the push-in release openings). The 26 LEDs (16 inputs, 24 V,
+stays in front of the box; the terminals are covered, a window in the rear
+wall shows only their face with the wire entries and the release buttons. The 26 LEDs (16 inputs, 24 V,
 8 outputs, FAULT) shine through 1.6 mm holes in a black bar of the lid: PMMA
 end-glow fibres 1.5 mm are pushed in from the top.
 """
@@ -54,7 +54,7 @@ EDGE_Z = 14.0       # bottom of the board above the desk when plugged into the
                     # ZX Spectrum +2 -- ESTIMATE: measure it and set it here
 FOOT_D = 10.0
 J1_CLEAR = 0.5      # around the bus socket in the front wall
-TERM_CLEAR = 0.5    # around the terminals in the lid
+WIN_CLEAR = 0.3     # around the wire entries / buttons in the rear windows
 
 
 def box(x1, y1, z1, x2, y2, z2):
@@ -83,6 +83,27 @@ def text(s, x, y, z, size, centre=True):
     return f.extrude(V(0, 0, ENGRAVE + 1.0))
 
 
+def term_openings(board, terms):
+    """Wire entries and release buttons of each terminal block: the box (x1, x2,
+    z1, z2) of the open points of a plane 0.3 mm inside its rear face."""
+    out = {}
+    for r, t in terms.items():
+        c = t['courtyard']
+        body = max((s for s in board.Solids
+                    if s.BoundBox.YMin < c[1] + 1 and s.BoundBox.XMin > c[0] - 1
+                    and s.BoundBox.XMax < c[2] + 1), key=lambda s: s.Volume)
+        bb = body.BoundBox
+        y = bb.YMin + 0.3
+        # 0.5 mm in from the outline, so its chamfers do not count as openings
+        xs = [bb.XMin + 0.5 + 0.2 * i for i in range(int((bb.XLength - 1) / 0.2) + 1)]
+        zs = [bb.ZMin + 0.5 + 0.2 * k for k in range(int((bb.ZLength - 1) / 0.2) + 1)]
+        pts = [(x, z) for x in xs for z in zs
+               if not body.isInside(V(x, y, z), 1e-4, True)]
+        out[r] = (min(p[0] for p in pts), max(p[0] for p in pts),
+                  min(p[1] for p in pts), max(p[1] for p in pts))
+    return out
+
+
 def fuse(shapes):
     s = shapes[0]
     for t in shapes[1:]:
@@ -104,6 +125,19 @@ def main():
     jx1, jx2 = j1[0] - J1_CLEAR, j1[2] + J1_CLEAR
     holes = d['holes']
 
+    board = Part.Shape()
+    board.read(os.path.join(HERE, '..', '3d', 'zx-io24_mech.step'))
+    # measuring the openings takes minutes: cached, keyed by the board STEP
+    step = os.path.join(HERE, '..', '3d', 'zx-io24_mech.step')
+    key = '%d %d' % (os.path.getsize(step), int(os.path.getmtime(step)))
+    cache = os.path.join(HERE, 'openings.json')
+    c = json.load(open(cache)) if os.path.exists(cache) else {}
+    if c.get('key') == key:
+        openings = {r: tuple(o) for r, o in c['openings'].items()}
+    else:
+        openings = term_openings(board, d['terminals'])
+        json.dump({'key': key, 'openings': openings}, open(cache, 'w'), indent=1)
+
     # ------------------------------------------------------------ base
     base = box(ox1, oy1, zb, ox2, oy2, 0)
     base = base.cut(box(ix1, iy1, zf, ix2, iy2, 1))
@@ -124,13 +158,13 @@ def main():
     # ------------------------------------------------------------ lid
     lid = box(ox1, oy1, 0, ox2, oy2, zt).cut(box(ix1, iy1, -1, ix2, iy2, zc))
     lid = lid.cut(box(jx1, iy2 - 1, -1, jx2, oy2 + 1, 4.8 + J1_CLEAR))     # J1 in front
-    # the terminals: open to the rear and to the top (wires, release openings)
-    tx1 = min(t['courtyard'][0] for t in d['terminals'].values()) - TERM_CLEAR
-    tx2 = max(t['courtyard'][2] for t in d['terminals'].values()) + TERM_CLEAR
-    ty2 = max(t['courtyard'][3] for t in d['terminals'].values()) + TERM_CLEAR
-    lid = lid.cut(box(tx1, oy1 - 1, -1, tx2, ty2, zt + 1))
-    # a skirt in front of the terminal opening, down to just above the terminals
-    lid = lid.fuse(box(tx1, ty2, 6.6 + 0.6, tx2, ty2 + 1.5, zc + 0.1))
+    # the terminals stay under the lid: one window per terminal block in the rear
+    # wall shows only its face with the wire entries and the release buttons
+    windows = {}
+    for r, (x1, x2, z1, z2) in openings.items():
+        w = (x1 - WIN_CLEAR, x2 + WIN_CLEAR, z1 - WIN_CLEAR, z2 + WIN_CLEAR)
+        windows[r] = w
+        lid = lid.cut(box(w[0], oy1 - 1, w[2], w[1], iy1 + 0.1, w[3]))
     # pillars at H1-H3 with the screw holes and head counterbores
     for x, y in holes.values():
         lid = lid.fuse(cyl(x, y, T, zc + 0.1, POST_D))
@@ -178,8 +212,6 @@ def main():
         if not ok:
             fails.append(name)
 
-    board = Part.Shape()
-    board.read(os.path.join(HERE, '..', '3d', 'zx-io24_mech.step'))
     top = max(s.BoundBox.ZMax for s in board.Solids)
     check('ceiling above the tallest part >= 0.8 mm', zc - top >= 0.8 - 1e-6,
           '(%.2f, top of the board model %.2f)' % (zc - top, top))
@@ -212,10 +244,11 @@ def main():
                                                  default=999)) < 0.01]
     check('a wall between neighbouring fibres', not walls,
           '(%s)' % ' '.join(walls) if walls else '')
-    for r, t in d['terminals'].items():
-        c = t['courtyard']
-        check('terminal %s free to the rear and top' % r,
-              c[0] >= tx1 and c[2] <= tx2 and c[3] <= ty2)
+    for r, (x1, x2, z1, z2) in openings.items():
+        w = windows[r]
+        check('terminal %s: wire entries + buttons in its window' % r,
+              w[0] < x1 and w[1] > x2 and w[2] < z1 and w[3] > z2,
+              '(x %.2f..%.2f, z %.2f..%.2f)' % (x1, x2, z1, z2))
     check('bus socket J1 through the front wall', jx1 < j1[0] and jx2 > j1[2])
 
     # ------------------------------------------------------------ output
@@ -231,6 +264,7 @@ def main():
         m = MeshPart.meshFromShape(Shape=s, LinearDeflection=0.02, AngularDeflection=0.2,
                                    Relative=False)
         m.write(os.path.join(HERE, name + '.stl'))
+    print('terminal openings', {r: tuple(round(v, 2) for v in o) for r, o in openings.items()})
     print('outer %.1f x %.1f x %.1f mm (base %.1f + lid %.1f, feet %.1f)' % (
         ox2 - ox1, oy2 - oy1, zt - zb, -zb, zt, max(feet, 0)))
     print('%d checks failed' % len(fails) if fails else 'all case checks passed')

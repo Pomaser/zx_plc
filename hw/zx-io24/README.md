@@ -115,14 +115,15 @@ the outer dimensions of the data sheets; the VN808 uses the library's slug-up Po
 `case/gen_case.py` (FreeCAD Part scripting, parameters at the top) builds a base and a lid around
 the board from `board.json` and `3d/zx-io24_mech.step`, checks the fit (no part of the case
 touches the board or a part on it, room above the 82C55A and below the pins, an open fibre hole
-over every LED, the terminals and J1 free) and writes `zx-io24_case.FCStd`, `zx-io24_case.step`,
+over every LED, the terminal openings inside the rear windows, J1 free) and writes `zx-io24_case.FCStd`, `zx-io24_case.step`,
 `base.stl`, `lid.stl`. Outer size 95 × 125 × 19.4 mm (+ feet).
 
 * The board lies on three standoffs of the base; three **M3 × 14** screws go from the top of the
   lid through its pillars and the holes H1–H3 into **M3 heat-set inserts** (Ø 4.2 mm, 5.5 mm
   deep) in the standoffs.
-* The bus socket J1 stays in front of the box. The terminals are open to the rear (wires) and to
-  the top (push-in release openings).
+* The bus socket J1 stays in front of the box. The terminals stay under the lid: a window in the
+  rear wall per terminal block shows only its face with the wire entries and the push-in release
+  buttons (measured on the Phoenix STEP model, cached in `case/openings.json`).
 * The 26 LEDs (16 inputs, 24 V, 8 outputs, FAULT) sit under a bar of the lid with Ø 1.6 mm holes:
   push **PMMA end-glow fibre 1.5 mm** in from the top (cut flush, polish the ends). Print the lid
   in black, so the LEDs do not light their neighbours. The channel numbers and `%IX0`, `%IX1`,
