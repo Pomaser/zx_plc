@@ -129,7 +129,8 @@ over every LED, the terminal openings inside the rear windows, J1 free) and writ
   in black, so the LEDs do not light their neighbours. The channel numbers and `%IX0`, `%IX1`,
   `24V`, `%QX0`, `F` are engraved next to them; the RESET button is pressed through a Ø 4 mm hole.
 * Feet: `EDGE_Z` = the height of the bottom face of the board above the desk when it is plugged
-  into the ZX Spectrum +2. The value in the script (14 mm) is an estimate: **measure it first**.
+  into the ZX Spectrum +2: 14 mm, measured on a grey +2 (feet 7 mm). Other models: measure and
+  set it in the script.
 * Print: PETG or PLA, 0.2 mm layers, the lid top down, the base bottom down; a short test strip of
   the LED bar first is cheap.
 

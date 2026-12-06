@@ -51,7 +51,7 @@ LED_TOP = 1.6 + 1.0  # 0805 LED top (board top + 1.0)
 RESET_D = 4.0       # hole above the RESET button (press it with a pen)
 ENGRAVE = 0.6       # depth of the texts
 EDGE_Z = 14.0       # bottom of the board above the desk when plugged into the
-                    # ZX Spectrum +2 -- ESTIMATE: measure it and set it here
+                    # ZX Spectrum +2 (measured on the grey +2)
 FOOT_D = 10.0
 J1_CLEAR = 0.5      # around the bus socket in the front wall
 WIN_CLEAR = 0.3     # around the wire entries / buttons in the rear windows
