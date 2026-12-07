@@ -101,6 +101,21 @@ def run(args):
         raise SystemExit('failed: %s\n%s' % (' '.join(cmd), r.stderr[-2000:]))
 
 
+# JLCPCB's part models have another zero orientation than the KiCad footprints for some
+# packages: added to the KiCad rotation (degrees, counter-clockwise). Checked in the JLCPCB
+# placement preview on 7 Dec 2026 (pin 1 dot / "+" marks against fab/jlcpcb/zx-io24_polarity.png):
+# the SOIC / HSOP ICs had to be turned 90 deg clockwise, the tantalum C2 by 180 deg; SOT-223,
+# SOD-123, SMA, 0805 LEDs and the passives were right.
+JLC_ROT = (('SOIC-', -90), ('HSOP-', -90), ('CP_EIA-', 180))
+
+
+def jlc_rot(fpname):
+    for prefix, deg in JLC_ROT:
+        if fpname.startswith(prefix):
+            return deg
+    return 0
+
+
 def main():
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
@@ -141,8 +156,9 @@ def main():
                           max(bb[2], b.GetRight()), max(bb[3], b.GetBottom())]
             p = pcbnew.VECTOR2I((bb[0] + bb[2]) // 2, (bb[1] + bb[3]) // 2)
         side = 'Bottom' if fp.IsFlipped() else 'Top'
+        rot = fp.GetOrientationDegrees() + jlc_rot(str(fp.GetFPID().GetLibItemName()))
         cpl.append((ref, '%.4fmm' % pcbnew.ToMM(p.x), '%.4fmm' % -pcbnew.ToMM(p.y), side,
-                    '%g' % (fp.GetOrientationDegrees() % 360)))
+                    '%g' % (rot % 360)))
 
     def natural(r):
         k = r.rstrip('0123456789')

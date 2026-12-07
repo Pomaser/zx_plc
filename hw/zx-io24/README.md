@@ -172,8 +172,9 @@ over every LED, the terminal faces flush with the rear wall, J1 free) and writes
   up in the JLCPCB part search on 1 Dec 2026 (check the stock when ordering; the 82C55A had only
   10 pieces). Not at LCSC: the PTSM terminals, the PLCC-44 socket and the bus socket J1 (order
   them elsewhere, see `fab/tme/README.md`, and solder them by hand). Check every rotation in the
-  placement preview (KiCad and JLCPCB do not always agree on the zero orientation, e.g. SOT-223,
-  SOD-123, the optocouplers) against `fab/jlcpcb/zx-io24_polarity.png` (`fab_polarity.py`: pin 1,
+  placement preview (KiCad and JLCPCB do not always agree on the zero orientation: the CPL
+  already turns the SOIC / HSOP ICs by -90 deg and the tantalum C2 by 180 deg, `JLC_ROT` in
+  fab_jlcpcb.py, checked on 7 Dec 2026) against `fab/jlcpcb/zx-io24_polarity.png` (`fab_polarity.py`: pin 1,
   cathode K and + of C2 of every polarized part placed by JLCPCB, pad 1 in red); "Confirm Parts
   Placement" lets a JLCPCB engineer check it before production. The through-hole parts (PLCC socket U6, terminals X1-X4, SW1) can be
   left out of the assembly and soldered by hand; **J1 is always soldered by hand** (it straddles
