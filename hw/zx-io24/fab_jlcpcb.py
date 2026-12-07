@@ -147,13 +147,24 @@ def main():
     def natural(r):
         k = r.rstrip('0123456789')
         return (k, int(r[len(k):] or 0))
+    # JLCPCB refuses one LCSC part on several BOM lines (e.g. C1 10u/25V and C3 10u are
+    # the same capacitor): merge such lines (the first value is kept as the comment)
+    lines = {}
+    for (val, fpname), refs in groups.items():
+        lcsc, m, n = mpn(val, fpname)
+        key = lcsc or (val, fpname)
+        if key in lines:
+            lines[key][1].extend(refs)
+        else:
+            lines[key] = [val, list(refs), fpname, lcsc, m, n]
+    for ln in lines.values():
+        ln[1].sort(key=natural)
     with open(os.path.join(OUT, 'zx-io24_bom_jlc.csv'), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC Part #', 'MPN', 'Note'])
-        for (val, fpname), refs in sorted(groups.items(),
-                                          key=lambda i: natural(sorted(i[1], key=natural)[0])):
-            lcsc, m, n = mpn(val, fpname)
-            w.writerow([val, ','.join(sorted(refs, key=natural)), fpname, lcsc, m, n])
+        for val, refs, fpname, lcsc, m, n in sorted(lines.values(),
+                                                    key=lambda ln: natural(ln[1][0])):
+            w.writerow([val, ','.join(refs), fpname, lcsc, m, n])
     with open(os.path.join(OUT, 'zx-io24_cpl_jlc.csv'), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
@@ -161,7 +172,7 @@ def main():
             w.writerow(row)
     print('written:', ', '.join(sorted(os.listdir(OUT))))
     print('gerber files:', ', '.join(sorted(os.listdir(g))))
-    print('BOM lines:', len(groups), ' placements:', len(cpl))
+    print('BOM lines:', len(lines), ' placements:', len(cpl))
 
 
 if __name__ == '__main__':
