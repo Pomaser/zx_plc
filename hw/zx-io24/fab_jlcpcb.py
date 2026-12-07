@@ -104,9 +104,10 @@ def run(args):
 # JLCPCB's part models have another zero orientation than the KiCad footprints for some
 # packages: added to the KiCad rotation (degrees, counter-clockwise). Checked in the JLCPCB
 # placement preview on 7 Dec 2026 (pin 1 dot / "+" marks against fab/jlcpcb/zx-io24_polarity.png):
-# the SOIC / HSOP ICs had to be turned 90 deg clockwise, the tantalum C2 by 180 deg; SOT-223,
+# the SOIC / HSOP ICs had to be turned 90 deg clockwise, the tantalum C2 and the SOT-223 U1 by
+# 180 deg;
 # SOD-123, SMA, 0805 LEDs and the passives were right.
-JLC_ROT = (('SOIC-', -90), ('HSOP-', -90), ('CP_EIA-', 180))
+JLC_ROT = (('SOIC-', -90), ('HSOP-', -90), ('CP_EIA-', 180), ('SOT-223', 180))
 
 
 def jlc_rot(fpname):
