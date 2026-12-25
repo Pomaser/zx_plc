@@ -390,12 +390,6 @@ ld_rlen:
         add a,4
         ret
 
-; record lengths - 2 by type (0: a comment)
-        ALIGN 32
-ld_lens: db 3,3,3,3,3,3,5,5     ; (6, 7: TON, TOF)
-        db 3,3,3,3,5,3,0,3      ; (12: TP, 14: comment)
-        db 5,5,8,10             ; CTU, CTD, compare, arithmetic
-
 ; ---- ld_skip: HL = record -> next record (keeps BC)
 ld_skip:
         call ld_rlen

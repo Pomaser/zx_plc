@@ -144,11 +144,17 @@ scr_vscr:
         ret
 
 ; scr_rowcp: character row D -> row E (8 pixel lines + attributes; keeps BC, DE)
+;      from cell scr_c0 on
 scr_rowcp:
         push bc
         push de
+        ld a,(scr_c0)
+        ld c,a
+        add a,a
+        add a,ldi32&0xFF
+        ld (.pc+1),a
+        ld (.ac+1),a
         ld b,d
-        ld c,0
         call pix_addr
         push hl
         ld b,e
@@ -158,8 +164,7 @@ scr_rowcp:
         ld a,8
 .l:     push hl
         push de
-        ld bc,32
-        ldir
+.pc:    call ldi32
         pop de
         pop hl
         inc h
@@ -168,19 +173,21 @@ scr_rowcp:
         jr nz,.l
         pop de
         push de
+        ld a,(scr_c0)
+        ld c,a
         ld b,d
-        ld c,0
         call attr_addr
         push hl
         ld b,e
         call attr_addr
         ex de,hl
         pop hl
-        ld bc,32
-        ldir
+.ac:    call ldi32
         pop de
         pop bc
         ret
+
+scr_c0: db 0                    ; scr_rowcp: first cell copied
 
 cls_sp:    dw 0
 cur_attr: db ATTR_NORMAL

@@ -97,7 +97,9 @@ im2_init:
         ei
         ret
 
-isr:    push af
+isr:    ld (isr_sp),sp          ; own stack: SP may point into the screen (the
+        ld sp,ISR_STACK         ; fills by PUSH), only the 2 bytes of PC go there
+        push af
         push bc
         push de
         push hl
@@ -110,8 +112,10 @@ isr:    push af
         pop de
         pop bc
         pop af
+        ld sp,(isr_sp)
         ei
         reti
+isr_sp: dw 0
 
 frames: dw 0
 
@@ -131,10 +135,12 @@ frames: dw 0
         INCLUDE "src/il_parse.asm"
         INCLUDE "src/symbols.asm"
         INCLUDE "src/shared.asm"
+        INCLUDE "src/tables.asm"
         INCLUDE "src/font6.asm"
 CORE_END:
         DISPLAY "Core:  ",/H,CODE_ORG,"-",/H,CORE_END-1,", free: ",/D,RT-CORE_END
         ASSERT CORE_END <= RT
+        ASSERT font6_w+FONT_N-tables == TB_LEN
         ASSERT RT_END <= PROJ
 
 ; ---- EDIT bank ----------------------------------------------

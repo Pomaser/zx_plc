@@ -19,16 +19,40 @@ pt_putc:
         push hl
         push de
         push bc
+        ld e,a
+        call pt_set
+        ld a,e
         call pt_ch
         pop bc
         pop de
         pop hl
         ret
 
+; pt_set: pt_row, pt_skip, pt_down -> the first line and the line count for
+;      pt_ch, patched into its code (keeps DE, HL)
+pt_set: ld bc,(pt_skip)         ; C = pt_skip, B = pt_down
+        ld a,(pt_row)
+        and 0x18
+        or 0x41
+        sub c
+        add a,b
+        ld (pt_ch.hi+1),a
+        ld a,7
+        sub b
+        ld (pt_ch.n+1),a
+        ld a,(pt_row)
+        rrca
+        rrca
+        rrca
+        and 0xE0
+        ld (pt_ch.lo+1),a
+        ret
+
 ; ---- pt_puts: HL = 0-terminated string, HL ends past the 0 (keeps BC, DE)
 pt_puts:
         push de
         push bc
+        call pt_set
 .l:     ld a,(hl)
         inc hl
         or a
@@ -54,12 +78,12 @@ pt_ch:  sub 32
         jr c,pt_chtab
         cp FONT_N
         ret nc
+        ld c,a
+        ld hl,font6_w           ; (the table is within one page)
+        add a,l
         ld l,a
-        ld h,0
-        ld de,font6_w
-        add hl,de
-        ld c,(hl)               ; C = width
-        ld l,a
+        ld b,(hl)               ; B = width
+        ld l,c
         ld h,0
         add hl,hl
         add hl,hl
@@ -68,43 +92,26 @@ pt_ch:  sub 32
         add hl,de
         ex de,hl                ; DE = glyph line 1
         ld a,(pt_x)
-        ld l,a                  ; L = x
-        add a,c
+        ld c,a                  ; C = x
+        add a,b
         jr nc,.in
         ret nz                  ; past the screen edge
         dec a                   ; ends exactly at x = 256
-.in:    ld c,a
+.in:    ld b,a
         ld a,(pt_xmax)
-        cp c
+        cp b
         ret c                   ; past the clipping limit
-        ld a,c
+        ld a,b
         ld (pt_x),a             ; advance cursor
-        ld bc,(pt_skip)         ; C = pt_skip, B = pt_down
-        ld a,(pt_row)
-        ld h,a
-        and 0x18
-        or 0x41
-        sub c
-        add a,b
-        ld c,a                  ; C = high byte of the first line
-        ld a,7
-        sub b
-        ld b,a                  ; B = lines to draw
-        ld a,h
-        ld h,c
-        rrca
-        rrca
-        rrca
-        and 0xE0
-        ld c,a
-        ld a,l
+        ld a,c
         rrca
         rrca
         rrca
         and 31
-        or c
-        ld c,l                  ; C = x
+.lo:    or 0                    ; (patched by pt_set)
         ld l,a
+.hi:    ld h,0
+.n:     ld b,0
         ; fall through
 
 ; pt_rows: DE = pixel lines (B of them, max. 5 pixels in the bits 7-3), HL =
@@ -271,35 +278,53 @@ pt_puts_r:
         jp pt_puts
 
 ; ---- pt_clear_row: B = char row -> clears its 8 pixel lines (attributes kept)
+;      by PUSH: an interrupt writes 2 bytes below SP (isr has its own
+;      stack), so the first 2 bytes of a line are cleared after it, when SP
+;      is in the next one
 pt_clear_row:
         ld c,0
         call pix_addr
-        ld e,8
-        xor a
-.l:     ld d,l
-        ld b,4
-.z:     ld (hl),a               ; 8 bytes per pass
-        inc l
-        ld (hl),a
-        inc l
-        ld (hl),a
-        inc l
-        ld (hl),a
-        inc l
-        ld (hl),a
-        inc l
-        ld (hl),a
-        inc l
-        ld (hl),a
-        inc l
-        ld (hl),a
-        inc l
-        djnz .z
-        ld l,d
+        ld (pc_sp),sp
+        ex de,hl                ; DE = start of the line
+        ld hl,32
+        add hl,de               ; HL = its end
+        ld sp,hl
+        ld bc,0
+        ld a,8
+.l:     push bc
+        push bc
+        push bc
+        push bc
+        push bc
+        push bc
+        push bc
+        push bc
+        push bc
+        push bc
+        push bc
+        push bc
+        push bc
+        push bc
+        push bc
         inc h
-        dec e
-        jr nz,.l
+        dec a
+        jr z,.e
+        ld sp,hl
+        ex de,hl
+        ld (hl),b
+        inc l
+        ld (hl),b
+        dec l
+        inc h
+        ex de,hl
+        jr .l
+.e:     ld sp,(pc_sp)
+        ex de,hl
+        ld (hl),b
+        inc l
+        ld (hl),b
         ret
+pc_sp:  dw 0
 
 ; ---- pt_charw: A = char -> A = width in pixels (TAB = 0)
 pt_charw:
@@ -308,13 +333,10 @@ pt_charw:
         cp FONT_N
         jr nc,.z
         push hl
-        push de
+        ld hl,font6_w
+        add a,l
         ld l,a
-        ld h,0
-        ld de,font6_w
-        add hl,de
         ld a,(hl)
-        pop de
         pop hl
         ret
 .z:     xor a
@@ -475,9 +497,6 @@ px_span:
         ld a,(hl)
         ret
 
-; 0xFF >> n for n = 0..8 (must not cross a 256 byte page)
-        ALIGN 16
-shr_tab:  db 0xFF,0x7F,0x3F,0x1F,0x0F,0x07,0x03,0x01,0x00
 pt_x:     db 0
 pt_row:   db 0
 pt_tab:   db 0

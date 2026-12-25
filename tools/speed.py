@@ -15,7 +15,7 @@
 1 frame = 69888 T as in zxrun (70908 T on a real 128K). zxrun has no contended
 memory: a real machine is slower, before and after by about the same ratio.
 """
-import argparse, json, os, random, subprocess, sys, tempfile
+import argparse, hashlib, json, os, random, subprocess, sys, tempfile
 from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from zxrun import Spectrum, KEYMAP, SYM, HL_KIND
@@ -335,37 +335,51 @@ class Profile:
                 a, 100 * i / self.n, t * i / self.n, b, 100 * j / self.n))
 
 
-def fuzz(sna_a, sna_b, seed, n, verbose=False):
-    """the same random keys into two builds; the first difference is reported"""
+def fuzz_keys(seed, n):
     rnd = random.Random(seed)
     keys = ([D, U, L, R] * 6 + [PGUP, PGDN, "CS+SS+5", "CS+SS+8", "CS+SS+0"] * 2 + ["ENTER"] * 5
             + [DEL] * 3 + [BREAK] * 3 + [EDIT] * 2 + ["SS+ENTER", "SS+I", "SS+U", "SS+Y", "SS+A", "SS+D", "SS+F",
                "SS+F", "SS+E", "SS+G", "SS+X", "SS+W", "SS+SPACE", "SPACE", "SPACE"]
             + ["SS+" + k for k in "ZMNLOKJ58"] + list("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") + ["CS+" + c for c in "ATX"])
-    za, zb = Meter(sna_a, 2000), Meter(sna_b, 2000)
-    hist = []
-    for i in range(n):
-        k = rnd.choice(keys)
-        hist.append(k)
+    return [rnd.choice(keys) for _ in range(n)]
+
+
+def fuzz_states(z, keys):
+    """the hash of the screen and of the project after every key"""
+    for k in keys:
         try:
-            ta, sa = za.press(k, True)
-        except RuntimeError as e:           # (tape, the simulation: other timing)
-            return True
-        try:
-            tb, sb = zb.press(k, True)
-        except RuntimeError as e:
-            print("seed %d: B hangs after %s" % (seed, " ".join(hist[-12:])))
-            return False
-        if sa[6144 + 21 * 32 + 8] & 0x78 == 0x78:  # the simulation: it runs in real time
-            return True
-        pa, pb = bytes(za.m.memory[0x9000:0xC000]), bytes(zb.m.memory[0x9000:0xC000])
-        if sa != sb or pa != pb:
-            what = "screen" if sa != sb else "project"
-            d = [j for j in range(6912) if sa[j] != sb[j]]
-            print("seed %d: %s differs after key %d (%d B, first %s): %s" % (
-                seed, what, i, len(d), [hex(0x4000 + j) for j in d[:6]], " ".join(hist)))
-            za.png(os.path.join(tempfile.gettempdir(), "fuzz%d_a.png" % seed)) if verbose else None
-            zb.png(os.path.join(tempfile.gettempdir(), "fuzz%d_b.png" % seed)) if verbose else None
+            _, s = z.press(k, True)
+        except RuntimeError:                # (the tape: it does not wait for a key)
+            yield "busy"
+            return
+        if s[6144 + 21 * 32 + 8] & 0x78 == 0x78:    # the simulation: it runs in
+            yield "simulation"                      # real time
+            return
+        yield hashlib.md5(s + bytes(z.m.memory[0x9000:0xC000])).hexdigest()
+
+
+def fuzz(sna_a, sna_b, seed, n):
+    """the same random keys into two builds; the first difference is reported.
+    The states of build A are kept in the temporary folder"""
+    keys = fuzz_keys(seed, n)
+    tag = hashlib.md5(open(sna_a, "rb").read() + repr(keys).encode()).hexdigest()
+    cache = os.path.join(tempfile.gettempdir(), "zxplc-fuzz-%s.json" % tag)
+    if os.path.exists(cache):
+        want = json.load(open(cache))
+    else:
+        want = list(fuzz_states(Meter(sna_a, 2000), keys))
+        json.dump(want, open(cache, "w"))
+    for i, h in enumerate(fuzz_states(Meter(sna_b, 2000), keys)):
+        if h != want[i]:
+            print("seed %d: differs after key %d: %s" % (seed, i, " ".join(keys[:i + 1])))
+            for name, sna in (("a", sna_a), ("b", sna_b)):
+                z = Meter(sna, 2000)
+                try:
+                    for k in keys[:i + 1]:
+                        z.press(k)
+                except RuntimeError:
+                    pass
+                z.png(os.path.join(tempfile.gettempdir(), "fuzz%d_%s.png" % (seed, name)))
             return False
     return True
 
@@ -393,7 +407,7 @@ def main():
         return compare(*a.compare)
     if a.fuzz:
         s, n = map(int, a.fuzz[0].split(","))
-        sys.exit(0 if fuzz(a.fuzz[1], a.sna, s, n, True) else 1)
+        sys.exit(0 if fuzz(a.fuzz[1], a.sna, s, n) else 1)
     if a.profile:
         sld = a.sld
         if not sld:                         # (labels of the current sources)
