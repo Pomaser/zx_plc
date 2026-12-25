@@ -70,6 +70,24 @@ rt_byte:
         pop bc
         ret
 
+; ---- rt_word: HL = address of a PLC word -> DE (keeps BC); read again if the
+;      PLC task ran in between
+rt_word:
+        ld a,(frames)
+        push af
+        call rt_byte
+        ld e,a
+        inc hl
+        call rt_byte
+        ld d,a
+        dec hl
+        ld a,(frames)
+        ex (sp),hl
+        cp h
+        pop hl
+        jr nz,rt_word
+        ret
+
 ; ---- data_in / data_out: page the DATA bank in and back (keep all registers)
 data_in:
         push af

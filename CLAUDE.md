@@ -22,7 +22,7 @@ editor and key for users.
   - Tests live in `src/tests.asm` and are split by `IF TPART==1/2` because of space in the EDIT bank.
   - The test builds and the demo builder (`-DMKDEMO`) leave out `src/sim.asm` (`WITH_SIM` in main.asm,
     `scr_run` is a stub there) to make room in the EDIT bank.
-- `make uitest`: UI tests of the ST editor (`tools/st_uitest.py`, a few seconds): key scripts played into
+- `make uitest`: UI tests of the ST editor and of the PLC cycle (`tools/st_uitest.py`, a few seconds): key scripts played into
   `zxplc.sna` (a new ST POU per test: typing a longer program with completion / splitting / folding, the Globals page, watch-page writes, word jumps,
   corrections + undo / redo, clipboard, auto-declaration, a typed VAR block, name completion,
   compile errors, a too long line), then the stored lines (indent + text) are read from PROJ and the
@@ -33,6 +33,9 @@ editor and key for users.
   `--json` / `--compare` before / after, `--profile "operation"` (where the time goes, per routine),
   `--screens DIR`, `--fuzz SEED,N OTHER.sna` (the same random keys into two builds: screen and project must
   be equal after every key; ends when the simulation opens). Run it after changes of the drawing or editors.
+- `tools/cycle.py [--limit MS]`: the PLC cycle time (time between two scans) and the scan length of the demo
+  project on every simulation page, idle and with keys pressed (20 ms / about 11 ms). Run it after changes
+  of the VM, the interrupt or the simulation.
 - `make run`: runs the build in Fuse.
 - `make tap`: `zxplc.tap` (tools/mktap.py: BASIC, then a machine code loader that copies itself over the
   BASIC line (0x5CCB). It loads the loading screen `img/zxplc_load.scr` (its source `img/zxplc_load.json` is
@@ -102,9 +105,9 @@ editor and key for users.
   the build; run it after `make` when modules move or grow.
 - `python3 tools/fixjr.py main.asm`: builds and converts every out-of-range `jr` to `jp` in the source,
   then prints the remaining errors. Run it after edits that make code longer.
-- `python3 tools/xref.py --check "pou:R,app:E,il_edit:E,sym_edit:E,ld_edit:E,sim:E,st_view:E,demo:E,il_comp:R,vm:R,ld_comp:R,fbd_comp:R,st_comp:R,st_var:R,tape:R,tests:E,fbd_edit:F,st_edit:F,tools:D,clip:D,wexpr:D,mouse:D,undo:S,ur4:R,trend:D,sd:R,complete:D,complete_fb:D,scroll:R,scrolldn:R,il_check:A,globals:A,nav:A"`:
+- `python3 tools/xref.py --check "pou:R,app:E,il_edit:E,sym_edit:E,ld_edit:E,sim:E,st_view:E,demo:E,il_comp:R,vm:R,ld_comp:R,fbd_comp:R,st_comp:R,st_var:R,tape:R,tests:E,fbd_edit:F,st_edit:F,tools:D,clip:D,wexpr:D,mouse:D,undo:S,ur4:A,trend:D,sd:R,complete:D,complete_fb:D,scroll:R,scrolldn:R,il_check:A,globals:A,nav:A,pou_name:A"`:
   reports labels referenced across paged banks without `BCALL`. Unlisted modules are core. The
-  `run_tests` / `demo_build` hits in main.asm are expected. Extend the map when a module moves.
+  `run_tests` / `demo_build` / `tk_run` hits in main.asm are expected. Extend the map when a module moves.
 - Headless emulator: `.scratch/venv/bin/python tools/zxrun.py zxplc.sna -f 30 -s "<script>"`
   (needs the `z80` pip package in `.scratch/venv`). Script commands, space separated:
   - `k:CS+6`: press a key combo. CS+5..8 are the arrows, CS+SPACE is BREAK, CS+0 is DELETE,
@@ -121,10 +124,11 @@ editor and key for users.
 
 ## Memory architecture (128K)
 - **Fixed memory:**
-  - 0x5B00 TEST_RES; the interrupt handler's own stack below 0x5B80 (`ISR_STACK`), the stack below 0x5E00.
+  - 0x5B00 TEST_RES; the interrupt handler's own stack below 0x5B80 (`ISR_STACK`), the stack of
+    the PLC task below 0x5C00 (`TASK_STACK`), the stack below 0x5E00.
     So SP may point into the screen while filling by PUSH (`scr_cls`, `pt_clear_row`): an interrupt
     writes only its 2-byte return address below SP; fill downwards and write the last bytes normally.
-  - Core code at 0x5E00. The build prints the free space: about 250 B are left. New code goes into
+  - Core code at 0x5E00. The build prints the free space: about 10 B are left. New code goes into
     the banks; the menu tables and texts (src/menu.asm) are core too (the command dispatcher
     `menu_cmd` is in the DEMO bank, tools.asm).
   - RT runtime data at 0x8A00. These are EQUs in `src/vm.asm`: I/Q (2 bytes each, %IX0.0-1.7)/M/MW, FB instances, scratch bits,
@@ -134,18 +138,18 @@ editor and key for users.
     scan time words %SW0-2 = last / max / min, in shared.asm, written by `vm_sw_upd`).
   - The project at 0x9000-0xBFFF (12 KB).
 - **Paged banks at 0xC000.** `main.asm` decides which module goes where:
-  - EDIT 0: IL, LD and symbol editors, simulation screen, tests (~140 B free).
+  - EDIT 0: IL, LD and symbol editors, simulation screen, tests (~7 B free).
   - RUN 4: compilers (also `src/st_comp.asm`, `src/st_var.asm`), VM, bytecode at 0xF000, POU list, tape,
-    SD card (`src/sd.asm`), `src/ur4.asm` (also `menu_active`, the menu check marks). It is
-    uncontended, which tape timing needs (~60 B free). Above `BCODE_END`:
+    SD card (`src/sd.asm`). It is uncontended, which tape timing needs (~7 B free). Above `BCODE_END`:
     0xF800-0xFBFF the ST tokenizer of the compiler and `src/scroll.asm` (rows shifted by one), 0xFC00 / 0xFD00 the ST locals (LV_INIT / LV_BASE).
   - DATA 1: `src/il_check.asm` (the IL line check `il_check` / `il_check_label`, called through
     `il_chk` / `il_chk_label` in il_edit.asm, which copy the texts to fixed memory first),
-    `src/globals.asm` (declarations of the global variables), `src/nav.asm` (BREAK back after Go to
+    `src/globals.asm` (declarations of the global variables), `src/pou_name.asm` (POU list: popups for name
+    and comment, column names), `src/ur4.asm` (also `menu_active`, the menu check marks), `src/nav.asm` (BREAK back after Go to
     definition), the popup save buffer `win_save`
     (WIN_MAXC cells x 9 B, menu.asm: it must hold the largest popup, Help > Controls 22 x 17; measure
     `win_cols` x `win_rows` after adding text to a popup) and the clipboard (`clip_buf`, the rest of the
-    bank, CLIP_MAX ~11.4 KB, printed by the build; a larger block is refused by clip.asm).
+    bank, CLIP_MAX ~10.4 KB, at least 10 KB, printed by the build; a larger block is refused by clip.asm).
   - DEMO 3: `src/tools.asm` (cross references, watch / force page of the simulation, Help texts),
     `src/clip.asm` (mark / copy / cut / paste, called by the editors with `BCALL cl_cmd` / `mk_draw`),
     `src/wexpr.asm`, `src/mouse.asm`, `src/trend.asm` (its 256-aligned `tr_buf` is at the bank start,
@@ -221,7 +225,7 @@ editor and key for users.
   `ab_isr` (constant length) and the loop calls `kb_isr` / `snd_isr` after `bd_draw`. The start delay
   (`BD_DLY` / `BD_FINE`) was tuned in JSSpeccy (128K: paper from T 14361); mkvideo draws the border
   per line segment with that timing (BORDER 24).
-- UR-4 interface (8255; PA 0x1F, PB 0x3F, PC 0x5F, CWR 0x7F): `src/ur4.asm` (RUN bank, Setup > UR-4 I/O,
+- UR-4 interface (8255; PA 0x1F, PB 0x3F, PC 0x5F, CWR 0x7F): `src/ur4.asm` (DATA bank, Setup > UR-4 I/O,
   `ur_toggle` with a PC read-back detection), state `ur_on` (vm.asm). `sim_inputs` ORs PA / PB into RT_I,
   `ur_out` (sim.asm) writes %QX0 to PC in RUN, 0 otherwise. zxrun: `--ur4`, `ur:AA,BB`.
 - `bank_copy` (core) copies with another bank paged in. Core routines that page a bank (`win_open` /
@@ -374,7 +378,19 @@ editor and key for users.
   - `il_compile` (RUN) compiles every POU to 5-byte bytecode `[op][mode][arg lo][arg hi][arg3]`:
     IL in two passes, LD and FBD column by column with scratch bits S[row] (src/ld_comp.asm,
     src/fbd_comp.asm share the `lc_*` helpers).
-  - The VM (src/vm.asm) runs one scan per frame. Only MAIN runs; it calls the other POUs.
+  - Then `vm_link` (src/vm.asm) replaces op + mode by the address of a handler: hot handlers for the
+    frequent cases (`vm_hot`; the pairs LD + ST and ST + LD of the same bit have one handler, the second
+    instruction stays valid as a jump target), `vm_get` + operation for the rest. The bytecode cannot be
+    read by op any more (`cp_is_called` compares the handler). Between the instructions HL = next
+    instruction, BC = CR, A = its type.
+  - The PLC task: with `tk_st` = 1 the interrupt (`isr` / `tk_run`, main.asm) runs one scan per frame on
+    its own stack with interrupts enabled: inputs, `vm_scan`, outputs. So the cycle is 20 ms whatever the
+    foreground draws; the simulation screen only shows the data. The foreground can be interrupted by a
+    scan anywhere: PLC words are read with `rt_word`, bits written with a short DI (below the 36 T of the
+    interrupt pulse, else a frame is lost), and nothing the scan uses may be shared with the UI (no BCALL,
+    `cp_*` or text buffers in the scan). `tk_st` = 0 while the PLC data is reset and during tape / SD work;
+    About has its own interrupt handler and calls `tk_poll`.
+  - Only MAIN runs; it calls the other POUs.
   - `vm_store` keeps only one bit set per step byte (S0-S7).
 - **Demo project:** `src/demo.asm` is only assembled with `-DMKDEMO`. It builds the project with the normal
   editor routines; its watch list starts with the traffic light (each timer ET followed by its light),

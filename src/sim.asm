@@ -3,7 +3,8 @@
 ; ============================================================
 ; Rows 1-19: listing of the monitored POU, current operand
 ; values on the right. Row 20 separator, rows 21/22 input and output
-; LEDs; the key hints are in the status bar. One PLC scan per frame while running.
+; LEDs; the key hints are in the status bar. While running, the PLC task of the
+; interrupt (main.asm) does one scan per frame; this screen only shows the data.
 ; ============================================================
 SIM_ROWS  EQU 19
 SIM_VCOL  EQU 25            ; first cell of the value column
@@ -78,24 +79,15 @@ scr_run:
         jr z,.loop
         call sim_cmd
 .loop:  halt
-        call sim_inputs
-        ld a,(sm_run)
+        ld a,(sm_run)           ; RUN: the PLC task scans (main.asm, tk_run)
         or a
-        jr z,.nrun
-        ld hl,(frames)
-        ld de,(sm_lastf)
-        ld (sm_lastf),hl
+        jr z,.stp
+        ld a,(tk_st)            ; stopped by an error of the program?
         or a
-        sbc hl,de               ; frames since the last scan
-        ld a,h
-        or a
-        jr nz,.dtmax
-        ld a,l
-        cp 50
-        jr c,.dt
-.dtmax: ld l,50
-.dt:    ld h,0
-        call sim_scan
+        call z,sim_err
+        jr .nrun
+.stp:   call sim_inputs
+        call ur_out
 .nrun:  ld a,(ms_vis)           ; (no mouse pointer under the redraw)
         or a
         jr z,.nr2
@@ -103,7 +95,6 @@ scr_run:
 .nr2:   call sim_update
         ld a,(sm_page)          ; trend samples (drawn on page 2)
         BCALL tr_tick
-        call ur_out
         call sim_state
         call kb_get
         or a
@@ -262,9 +253,7 @@ scr_run:
         or l
         jp z,.loop
         dec hl
-        ld (sm_top),hl
-        call sim_draw_list
-        jp .loop
+        jr .scr
 .down:  ld hl,(sm_top)
         inc hl
         ld de,(il_n)
@@ -272,8 +261,9 @@ scr_run:
         sbc hl,de
         jp nc,.loop
         add hl,de
+.scr:   ld de,(sm_top)
         ld (sm_top),hl
-        call sim_draw_list
+        call sim_scroll
         jp .loop
 .menu:  call menu_handle
         jp z,.loop
@@ -316,6 +306,7 @@ scr_run:
         ld a,CMD_EDIT
 .exit:  push af
         xor a
+        ld (tk_st),a
         ld (sm_run),a           ; the simulation stops when leaving the screen
         call ur_out0            ; (UR-4 outputs off)
         ld hl,(sm_savecur)
@@ -352,24 +343,32 @@ sim_cmd:
 .ok:    ld a,b
         cp CMD_STEP
         jr z,.step
+        halt                    ; (the first cycle: one frame)
+        ld hl,(frames)
+        ld (tk_last),hl
         ld a,1
         ld (sm_run),a
-        ld hl,(frames)
-        dec hl
-        ld (sm_lastf),hl
+.set:   ld (tk_st),a
         jr sim_state
 .stop:  xor a
         ld (sm_run),a
-        jr sim_state
+        jr .set
 .step:  xor a
+        ld (tk_st),a
         ld (sm_run),a
         call sim_state
         ld hl,1
         jr sim_scan
-.reset: BCALL vm_reset
-        xor a
-        ld (sim_tog),a
-        ld (sim_tog+1),a
+.reset: xor a                   ; (no scan in between)
+        ld (tk_st),a
+        BCALL vm_reset
+        ld hl,0
+        ld (sim_tog),hl
+        halt                    ; (the first cycle: one frame)
+        ld hl,(frames)
+        ld (tk_last),hl
+        ld a,(sm_run)
+        ld (tk_st),a
         ret
 
 ; ---- sim_hint: key hints of the page in the status bar
@@ -406,12 +405,14 @@ sim_state:
 .s2:    ld (st_right),hl
         jp status_right
 
-; ---- sim_scan: HL = elapsed ticks; one PLC scan, errors stop the simulation
+; ---- sim_scan: HL = elapsed ticks; one PLC scan (Step); sim_err: an error
+;      stops the simulation
 sim_scan:
         ld (vm_dt),hl
         call sim_inputs
         BCALL vm_scan
         ret nc
+sim_err:
         xor a
         ld (sm_run),a
         call sim_state
@@ -630,6 +631,9 @@ sim_digits:
 
 ; ---- sim_draw_list: listing rows 1-19 + monitor descriptors
 sim_draw_list:
+        ld hl,SIM_ROWS*256      ; all rows
+sim_draw_rows:                  ; L = first row, H = end (IL, ST)
+        ld (sm_r),hl
         ld a,(sm_page)          ; watch / trend page
         or a
         jr z,.prog
@@ -666,8 +670,6 @@ sim_draw_list:
         push hl
         ld hl,0xFFFF            ; no current line while monitoring
         ld (il_cur),hl
-        xor a
-        ld (sm_r),a
 .l:     ld a,(sm_r)
         ld e,a
         ld d,0
@@ -678,17 +680,19 @@ sim_draw_list:
         ld b,a
         call il_draw_row
         call sim_mon_desc
-        ld hl,sm_r
-        inc (hl)
-        ld a,(hl)
-        cp SIM_ROWS
+        call .next
         jr c,.l
         pop hl
         ld (il_cur),hl
         ret
-.st:    xor a                   ; ST: the lines (st_edit.asm), each with its
-        ld (sm_r),a             ; assignment target / condition operand
-.sl:    ld a,(sm_r)
+.next:  ld hl,(sm_r)            ; next row, NC: the end
+        inc l
+        ld a,l
+        ld (sm_r),a
+        cp h
+        ret
+.st:                            ; ST: the lines (st_edit.asm), each with its
+.sl:    ld a,(sm_r)             ; assignment target / condition operand
         ld e,a
         ld d,0
         ld hl,(sm_top)
@@ -731,13 +735,81 @@ sim_draw_list:
         ex de,hl
         pop hl
         djnz .fe
-.fd:
-        ld hl,sm_r
-        inc (hl)
-        ld a,(hl)
-        cp SIM_ROWS
+.fd:    call .next
         jr c,.sl
         ret
+
+; ---- sim_scroll: HL / DE = new / old sm_top (one row): the screen shifted, only
+;      the new row drawn (the values follow in sim_update)
+sim_scroll:
+        ld a,(sm_page)
+        or a
+        jp nz,sim_draw_list
+        ld a,(sm_mon)
+        ld bc,1*256+SIM_ROWS
+        dec a
+        jr z,.txt
+        cp 3
+        jr z,.txt
+        dec c                   ; LD, FBD: a diagram row = 2 rows
+        push hl
+        push de
+        push bc
+        xor a
+        BCALL scr_vscr
+        pop bc
+        pop de
+        pop hl
+        xor a
+        BCALL scr_vscr
+        inc a
+        ld a,(sm_top)
+        ld bc,0x0101
+        jr nz,.d                ; (content down: the first row)
+        add a,SIM_ROWS/2-1
+        ld c,SIM_ROWS-2
+.d:     call .view              ; a view of one row
+        ld bc,(SIM_ROWS/2)*256+1
+        ld a,(sm_top)
+.set:   ld (ld_top),a
+        ld a,c
+        ld (ld_vbase),a
+        ld a,b
+        ld (ld_vn),a
+        ret
+.view:  call .set
+        ld a,(sm_mon)
+        rrca
+        jp nc,ld_draw_view
+        BCALL fb_draw_view
+        ret
+.txt:   push af
+        xor a
+        BCALL scr_vscr
+        inc a
+        ld l,a                  ; 0: content up
+        pop af
+        ld a,l
+        ld hl,RT_MON            ; the value descriptors move too
+        ld de,6
+        ld bc,(SIM_ROWS-1)*6
+        jr z,.t
+        ld hl,stm_tab
+        ld de,STM_PER*STM_ESZ
+        ld bc,(SIM_ROWS-1)*STM_PER*STM_ESZ
+.t:     ex de,hl
+        add hl,de
+        ex de,hl
+        or a
+        push af
+        jr nz,.m
+        ex de,hl
+.m:     call memmove
+        pop af
+        ld hl,0x0100
+        jp nz,sim_draw_rows
+        ld hl,SIM_ROWS*256+SIM_ROWS-1
+        jp sim_draw_rows
 
 ; sim_mon_desc: after il_draw_row (rd_m/rd_o/dr_kind) -> descriptor of row sm_r
 sim_mon_desc:
@@ -931,14 +1003,8 @@ sim_chk:
         ld a,(ix+0)
         ld l,(ix+1)
         ld h,(ix+2)
-        and 0x3F
-        bit 5,a
-        jr z,.nb
-        push af
-        BCALL st_lvrd           ; a local (RUN bank): a copy in rd_c
-        pop af
         and 0x1F
-.nb:    cp VM_MB
+        cp VM_MB
         jr nz,.w
         call rt_byte            ; (a global: in the RUN bank)
         and (ix+3)
@@ -946,11 +1012,7 @@ sim_chk:
         jr z,.cmp
         inc e
         jr .cmp
-.w:     call rt_byte
-        ld e,a
-        inc hl
-        call rt_byte
-        ld d,a
+.w:     call rt_word
 .cmp:   bit 7,(ix+0)
         jr nz,.draw
         ld a,(ix+4)
@@ -1190,11 +1252,11 @@ sm_lv:      dw 0
 sm_mon:     db 0
 sm_ok:      db 0
 sm_run:     db 0
-sm_r:       db 0
+sm_r:       db 0              ; (sm_r, sm_re in this order)
+sm_re:      db 0
 sm_li:      dw 0
 sm_lq:      dw 0
 sm_top:     dw 0
-sm_lastf:   dw 0
 sm_savecur: dw 0
 sm_num:     ds 16
 sm_msg:     ds 100

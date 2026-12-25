@@ -107,7 +107,6 @@ OP_RETCN  EQU 29
 OP_LDT    EQU 30
 OP_STT    EQU 31
 VM_MAXOPS EQU 30000         ; watchdog: instructions per scan
-VM_MODE_CR EQU 5            ; internal: operand = value saved by POP
 
 ; ---- vm_reset: clears all PLC data
 vm_reset:
@@ -218,10 +217,15 @@ vm_sw_upd:
 ;      kind 1: bit, x = mask, y = 0 / 1; kind 2: word = x + 256*y
 vm_force:
         ld hl,RT_FRC
+        ld de,5
         ld b,WT_MAX
 .l:     ld a,(hl)
         or a
-        jr z,.n
+        jr nz,.f
+.n:     add hl,de
+        djnz .l
+        ret
+.f:
         push bc
         push hl
         inc hl
@@ -238,12 +242,16 @@ vm_force:
         or a
         ld a,c
         jr z,.clr
-        or (hl)
+        di                      ; (called by the watch page too: the PLC task
+        or (hl)                 ; must not come in between)
         ld (hl),a
+        ei
         jr .d
 .clr:   cpl
+        di
         and (hl)
         ld (hl),a
+        ei
         jr .d
 .w:     ld a,(hl)
         inc hl
@@ -254,293 +262,980 @@ vm_force:
         ld (hl),c
 .d:     pop hl
         pop bc
-.n:     ld de,5
-        add hl,de
-        djnz .l
-        ret
+        ld de,5
+        jr .n
 
 vm_first: db 1
 vm_smc:   db 0
 
-vm_scan0:
-        ld hl,(RT_POU)
-        ld (vm_pc),hl
-        xor a
-        ld (vm_csp),a
-        ld (vm_psp),a
-        ld (vm_crt),a
-        ld hl,0
-        ld (vm_cr),hl
-        ld (vm_ops),hl
-vm_loop:
-        ld hl,(vm_ops)
-        inc hl
-        ld (vm_ops),hl
-        ld de,VM_MAXOPS
-        or a
-        sbc hl,de
-        ld hl,err_vm_wd
-        jp nc,vm_fail
-        ld hl,(vm_pc)
-        ld a,(hl)
-        ld (vm_op),a
-        inc hl
-        ld a,(hl)
-        ld (vm_mode),a
-        inc hl
+; ---- the interpreter. vm_link (called by il_compile) turns the bytecode
+;      [op][mode][arg lo][arg hi][arg3] into [handler lo][handler hi][arg lo]
+;      [arg hi][x], so an instruction is dispatched by a jump to its handler.
+;      x: hot handlers (vm_hot): the bit mask; others: bit 7 = N, bits 4-6 =
+;      mode, bits 0-2 = bit number; CALL: the POU slot, CALFB: the FB type.
+;      Between the instructions HL = next instruction, BC = CR, A = its type
+;      (0 BOOL, 1 INT); a handler starts with DE = its argument.
+        MACRO NEXT
         ld e,(hl)
         inc hl
         ld d,(hl)
         inc hl
-        ld (vm_arg),de
-        ld a,(hl)
-        ld (vm_arg3),a
-        inc hl
-        ld (vm_pc),hl
-        ld a,(vm_op)
-        and 0x3F
-        cp OP_STT+1
-        jr c,.ok
+        ex de,hl
+        jp (hl)
+        ENDM
+
+VM_OPS0 EQU 3*65536-VM_MAXOPS*5 ; vm_ops: counts up to 3 * 65536 bytes of code
+
+vm_scan0:
+        ld (vm_sp),sp
         xor a
-.ok:    ld hl,vm_tab
-        jp jump_table
+        ld (vm_csp),a
+        ld (vm_psp),a
+        ld a,VM_OPS0>>16
+        ld (vm_ops+2),a
+        ld hl,VM_OPS0&0xFFFF
+        ld (vm_ops),hl
+        ld bc,0
+        xor a
+        ld hl,(RT_POU)
+vm_next:
+        NEXT
+
+vm_fail:
+        ld (vm_err),hl
+        ld sp,(vm_sp)
+        scf
+        ret
+
+; ---- hot handlers: bits
+vm_movb:                        ; LD bit, ST bit (the ST follows, see vm_link)
+        ex de,hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,(de)
+        and (hl)
+        inc hl
+        inc hl
+        inc hl
+        ld bc,0
+        jr z,vm_stb1
+        inc c
+        xor a
+        jr vm_stb1
+vm_ldb: ex de,hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,(de)
+        and (hl)
+        inc hl
+        ld bc,0
+        jr z,.z
+        inc c
+        xor a
+.z:     NEXT
+vm_ldnb:
+        ex de,hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,(de)
+        and (hl)
+        inc hl
+        ld bc,1
+        jr z,.z
+        dec c
+        xor a
+.z:     NEXT
+vm_stb: ex de,hl
+vm_stb1:
+        ex af,af'
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        bit 0,c
+        jr z,vm_clrb
+vm_setb:
+        ld a,(de)
+        or (hl)
+        ld (de),a
+        inc hl
+        ex af,af'
+        NEXT
+vm_clrb:
+        ld a,(hl)
+        cpl
+        ex de,hl
+        and (hl)
+        ld (hl),a
+        ex de,hl
+        inc hl
+        ex af,af'
+        NEXT
+vm_stbl:                        ; ST bit, then LD of the same bit
+        ex de,hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,c
+        ld bc,0
+        rrca
+        jr nc,.c
+        inc c
+        ld a,(de)
+        or (hl)
+        jr .s
+.c:     ld a,(hl)
+        cpl
+        ex de,hl
+        and (hl)
+        ex de,hl
+.s:     ld (de),a
+        ld de,6
+        add hl,de
+        xor a
+        NEXT
+vm_sb:  ex de,hl
+        ex af,af'
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,b
+        or c
+        jr nz,vm_setb
+vm_nob: inc hl
+        ex af,af'
+        NEXT
+vm_rb:  ex de,hl
+        ex af,af'
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,b
+        or c
+        jr nz,vm_clrb
+        jr vm_nob
+vm_andb:
+        call vm_bit
+        jr z,vm_and0
+vm_and1:
+        ld b,0
+        ld a,c
+        and 1
+        ld c,a
+        ex af,af'
+        NEXT
+vm_andnb:
+        call vm_bit
+        jr z,vm_and1
+vm_and0:
+        ld bc,0
+        ex af,af'
+        NEXT
+vm_orb: call vm_bit
+        jr z,vm_or0
+vm_or1: set 0,c
+vm_or0: ex af,af'
+        NEXT
+vm_ornb:
+        call vm_bit
+        jr z,vm_or1
+        jr vm_or0
+; vm_bit: Z = the bit argument is 0 (the type of the CR in A')
+vm_bit: ex af,af'
+        ex de,hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,(de)
+        and (hl)
+        inc hl
+        ret
+
+; ---- hot handlers: words, constants
+vm_ldw: ex de,hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,(de)
+        ld c,a
+        inc de
+        ld a,(de)
+        ld b,a
+        inc hl
+        ld a,1
+        NEXT
+vm_ldi: ld a,1
+        jr vm_ldc
+vm_ldib:                        ; (BOOL constant: the high byte is 0)
+        xor a
+vm_ldc: ex de,hl
+        ld c,(hl)
+        inc hl
+        ld b,(hl)
+        inc hl
+        inc hl
+        NEXT
+vm_stw: ex de,hl
+        ex af,af'
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        inc hl
+        ld a,c
+        ld (de),a
+        inc de
+        ld a,b
+        ld (de),a
+        ex af,af'
+        NEXT
+
+; ---- vm_get: any operand (x: N, mode, bit) -> DE, A = its type, HL = next
+;      instruction; the type of the CR in A'
+vm_get: ex af,af'
+        ex de,hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,(hl)
+        inc hl
+        push hl
+        ex de,hl
+        ld d,a
+        and 0x70
+        cp VM_MW*16
+        jr z,.mw
+        jr c,.mb
+        cp VM_MII*16
+        jr z,.int
+        jr c,.mib
+        ld l,(hl)               ; BYTE
+        ld h,0
+.int:   ld a,1
+        jr .neg
+.mw:    ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        jr .int
+.mb:    ld a,d
+        and 7
+        ld e,a
+        ld a,(hl)
+        inc e
+.r:     dec e
+        jr z,.x
+        rrca
+        jr .r
+.x:     and 1
+        ld l,a
+.mib:   ld h,0
+        xor a
+.neg:   bit 7,d
+        call nz,vm_cpl
+        ex de,hl
+        pop hl
+        ret
+
+; vm_cpl: HL = NOT HL (A = type: BOOL bit 0, INT all bits; keeps A)
+vm_cpl: or a
+        jr nz,.i
+        ld a,l
+        xor 1
+        ld l,a
+        xor a
+        ret
+.i:     ld a,h
+        cpl
+        ld h,a
+        ld a,l
+        cpl
+        ld l,a
+        ld a,1
+        ret
+
+; ---- operations with any operand: every handler starts with "call vm_get";
+;      vm_pop enters behind it (handler + 3)
+vm_ld:  call vm_get
+        ld b,d
+        ld c,e
+        jp vm_next
+vm_and: call vm_get
+        ld a,c
+        and e
+        ld c,a
+        ld a,b
+        and d
+        jr vm_log
+vm_or:  call vm_get
+        ld a,c
+        or e
+        ld c,a
+        ld a,b
+        or d
+        jr vm_log
+vm_xor: call vm_get
+        ld a,c
+        xor e
+        ld c,a
+        ld a,b
+        xor d
+vm_log: ld b,a
+        ex af,af'
+        jp vm_next
+vm_add: call vm_get
+        ex de,hl
+        add hl,bc
+        ex de,hl
+vm_intd:
+        ld b,d
+        ld c,e
+        ld a,1
+        jp vm_next
+vm_sub: call vm_get
+        ld a,c
+        sub e
+        ld c,a
+        ld a,b
+        sbc a,d
+        ld b,a
+        ld a,1
+        jp vm_next
+vm_mul: call vm_get
+        push hl
+        ld h,b
+        ld l,c
+        call mul16
+        ex de,hl
+        pop hl
+        jr vm_intd
+vm_div: call vm_get
+        push hl
+        ld h,b
+        ld l,c
+        call div16s
+        ex de,hl
+        pop hl
+        jr vm_intd
+vm_mod: call vm_get
+        push hl
+        ld h,b
+        ld l,c
+        call div16s             ; DE = remainder
+        pop hl
+        jr vm_intd
+
+vm_gt:  call vm_get
+        call vm_cmp
+        cp 2
+        jr vm_bz
+vm_ge:  call vm_get
+        call vm_cmp
+        cp 1
+        jr vm_bnz
+vm_eq:  call vm_get
+        call vm_cmp
+        or a
+        jr vm_bz
+vm_ne:  call vm_get
+        call vm_cmp
+        or a
+        jr vm_bnz
+vm_le:  call vm_get
+        call vm_cmp
+        cp 2
+        jr vm_bnz
+vm_lt:  call vm_get
+        call vm_cmp
+        cp 1
+vm_bz:  ld bc,1                 ; CR = (Z) ? TRUE : FALSE
+        jr z,vm_bs
+        dec c
+        jr vm_bs
+vm_bnz: ld bc,0
+        jr z,vm_bs
+        inc c
+vm_bs:  xor a
+        jp vm_next
+
+; vm_cmp: BC <-> DE signed -> A = 0 equal, 1 less, 2 greater (keeps HL)
+vm_cmp: push hl
+        ld h,b
+        ld l,c
+        or a
+        sbc hl,de
+        pop hl
+        ld a,0
+        ret z
+        ld a,1
+        jp pe,.ovf
+        ret m
+        inc a
+        ret
+.ovf:   ret p
+        inc a
+        ret
+
+vm_ldt: call vm_get             ; (MOVE: the CR stays)
+        ld (vm_tval),de
+        ex af,af'
+        jp vm_next
+
+; ---- stores to any operand (STN, BYTE, step flags)
+vm_stt: push af
+        push bc
+        ex de,hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld bc,(vm_tval)
+        jr vm_stx
+vm_st:  push af
+        push bc
+        ex de,hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        bit 7,(hl)
+        jr z,vm_stx
+        push hl                 ; STN
+        ld h,b
+        ld l,c
+        call vm_cpl
+        ld b,h
+        ld c,l
+        pop hl
+vm_stx: ld a,(hl)
+        inc hl
+        call vm_put
+vm_stq: pop bc
+        pop af
+        jp vm_next
+vm_s:   push af
+        push bc
+        ld a,b
+        or c
+        ld bc,1
+        jr vm_sr
+vm_r:   push af
+        push bc
+        ld a,b
+        or c
+        ld bc,0
+vm_sr:  ex de,hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        jr nz,vm_stx
+        inc hl
+        jr vm_stq
+
+; vm_put: BC = value -> address DE, A = x (mode, bit); keeps HL. The writes
+;      are indivisible (the watch page writes while the PLC task runs), the
+;      DI is shorter than the interrupt pulse, so no interrupt is lost
+vm_put: push af
+        and 0x70
+        cp VM_MW*16
+        jr z,vm_put_w
+        jr nc,vm_put_b
+        pop af
+        and 7
+        inc a
+        ld b,a
+        ld a,0x80
+.r:     rlca
+        djnz .r
+vm_putm:                        ; A = mask, C = value, DE = address
+        bit 0,c
+        jr z,.clr
+        ld b,a
+        ld a,e                  ; step flag byte: only this bit stays set
+        sub low RT_STEP
+        cp N_SB
+        jr nc,.set
+        ld a,d
+        cp high RT_STEP
+        jr nz,.set
+        ld a,b
+        ld (de),a
+        ret
+        ASSERT high RT_STEP == high (RT_STEP+N_SB-1)
+.set:   ex de,hl
+        ld a,b
+        di
+        or (hl)
+        ld (hl),a
+        ei
+        ex de,hl
+        ret
+.clr:   ex de,hl
+        cpl
+        di
+        and (hl)
+        ld (hl),a
+        ei
+        ex de,hl
+        ret
+vm_put_w:
+        pop af
+vm_putw:
+        ex de,hl
+        di
+        ld (hl),c
+        inc hl
+        ld (hl),b
+        ei
+        ex de,hl
+        ret
+vm_put_b:
+        pop af
+vm_putb:                        ; BYTE: the low byte only (wraps at 256)
+        ld a,c
+        ld (de),a
+        ret
+
+; ---- vm_poke: A = mode (VM_MB / VM_MBY / VM_MW), HL = address, C = bit
+;      mask, DE = value -> written once (watch page; BCALL: LV_BASE too)
+vm_poke:
+        ex de,hl
+        cp VM_MW
+        ld a,c
+        ld b,h
+        ld c,l
+        jr z,vm_putw
+        jr nc,vm_putb
+        jr vm_putm
+
+vm_not: ld h,b
+        ld l,c
+        call vm_cpl
+        ld b,h
+        ld c,l
+        jr vm_skip
+
+; ---- "(" : the PUSH instruction (argument = where vm_pop enters the pending
+;      operation, x: N) + CR on the stack: [arg address | type << 11][CR]
+vm_push:
+        push af
+        rlca
+        rlca
+        rlca
+        or d
+        ld d,a
+        ld a,(vm_psp)
+        cp 8*4
+        ld hl,err_vm_paren
+        jp nc,vm_fail
+        add a,4
+        ld (vm_psp),a
+        add a,low (RT_PSTK-4)
+        ld l,a
+        adc a,high (RT_PSTK-4)
+        sub l
+        ld h,a
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        inc hl
+        ld (hl),c
+        inc hl
+        ld (hl),b
+        res 3,d
+        pop af
+vm_skip:                        ; DE = argument -> the next instruction
+        ld hl,3
+        add hl,de
+        NEXT
+
+; ---- ")" : CR = saved CR <op> CR
+vm_pop: ex af,af'               ; (A' = type of the CR, the operand)
+        ld hl,3
+        add hl,de
+        push hl
+        ld a,(vm_psp)
+        sub 4
+        ld hl,err_vm_paren
+        jp c,vm_fail
+        ld (vm_psp),a
+        add a,low RT_PSTK
+        ld l,a
+        adc a,high RT_PSTK
+        sub l
+        ld h,a
+        push bc
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld c,(hl)               ; saved CR
+        inc hl
+        ld b,(hl)
+        ld a,d
+        res 3,d
+        and 8
+        rrca
+        rrca
+        rrca
+        ex af,af'               ; A = type of the operand, A' = saved type
+        ex de,hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        bit 7,(hl)
+        pop hl                  ; the operand
+        call nz,vm_cpl
+        ex de,hl
+        ex (sp),hl              ; HL = next instruction
+        ret                     ; -> the operation behind its vm_get
+
+; ---- jumps
+vm_jmpc:
+        ld l,a
+        ld a,b
+        or c
+        ld a,l
+        jr z,vm_skip
+vm_jmp: ex de,hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        or a
+        sbc hl,de               ; backwards: the watchdog
+        jr c,.f
+        inc hl
+        inc hl
+        call vm_wd
+.f:     ex de,hl
+        NEXT
+vm_jmpcn:
+        ld l,a
+        ld a,b
+        or c
+        ld a,l
+        jr nz,vm_skip
+        jr vm_jmp
+
+; vm_wd: HL = bytes of code done -> error after VM_MAXOPS instructions in one
+;      scan (counted at backward jumps and returns; keeps A, BC, DE)
+vm_wd:  push de
+        ld de,(vm_ops)
+        add hl,de
+        ld (vm_ops),hl
+        pop de
+        ret nc
+        push af
+        ld a,(vm_ops+2)
+        inc a
+        ld (vm_ops+2),a
+        cp 3
+        ld hl,err_vm_wd
+        jp z,vm_fail
+        pop af
+        ret
+
+vm_call:                        ; argument = the code of the POU
+        push af
+        ld a,(vm_csp)
+        cp 8*2
+        ld hl,err_vm_depth
+        jp nc,vm_fail
+        add a,2
+        ld (vm_csp),a
+        add a,low (RT_CSTK-2)
+        ld l,a
+        adc a,high (RT_CSTK-2)
+        sub l
+        ld h,a
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        ex de,hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ex de,hl
+        pop af
+        jp vm_next
+
+vm_retc:
+        ld l,a
+        ld a,b
+        or c
+        ld a,l
+        jp z,vm_skip
+        jr vm_ret
+vm_retcn:
+        ld l,a
+        ld a,b
+        or c
+        ld a,l
+        jp nz,vm_skip
+vm_ret: push af
+        ld a,(vm_csp)
+        sub 2
+        jr c,.end
+        ld (vm_csp),a
+        add a,low RT_CSTK
+        ld l,a
+        adc a,high RT_CSTK
+        sub l
+        ld h,a
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a                  ; HL = the argument of the CALL
+        push hl
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        ex de,hl
+        or a
+        sbc hl,de               ; the length of the POU
+        call vm_wd
+        pop de
+        pop af
+        jp vm_skip
+.end:   pop af
+        or a                    ; end of MAIN: scan finished (NC)
+        ret
+
+vm_calfb:
+        push af
+        ex de,hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,(hl)
+        inc hl
+        push hl
+        ex de,hl
+        call fb_exec
+        pop hl
+        pop af
+        jp vm_next
+
+; ---- vm_link: the bytecode BCODE - cp_pc for the interpreter (NC)
+vm_link:
+        ld ix,BCODE
+.l:     push ix
+        pop hl
+        ld de,(cp_pc)
+        or a
+        sbc hl,de
+        ret nc
+        ld a,(ix+0)
+        call .entry
+        push hl                 ; the handler for any operand
+        ld a,(ix+0)
+        and 0x3F
+        cp OP_PUSH
+        jp z,.push
+        cp OP_CALFB
+        jp z,.x
+        cp OP_CALL
+        jp z,.call
+        ld a,(ix+1)
+        cp VM_MB
+        jr nz,.hot
+        ld a,(ix+0)             ; ST / S of a step flag: vm_st / vm_s
+        and 0x3E
+        cp OP_ST
+        jr nz,.hot
+        push ix
+        pop hl
+        call .step
+        jr c,.any
+.hot:   ld hl,vm_hot            ; one of the hot handlers?
+        ld b,VM_NHOT
+.h:     ld a,(hl)
+        inc hl
+        cp (ix+0)
+        jr nz,.hn
+        ld a,(hl)
+        cp (ix+1)
+        jr z,.hf
+.hn:    inc hl
+        inc hl
+        inc hl
+        djnz .h
+.any:   ld a,(ix+4)             ; no: x = N, mode, bit number
+        ld b,-1
+.b:     inc b
+        rrca
+        jr c,.bd
+        bit 3,b
+        jr z,.b
+        ld b,0
+.bd:    ld a,(ix+1)
+        rlca
+        rlca
+        rlca
+        rlca
+        or b
+        ld b,a
+        ld a,(ix+0)
+        and VM_N
+        or b
+        jp .sx
+.hf:    inc hl
+        pop de
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        push de
+        ld a,(ix+6)             ; pairs with one handler (the second
+        dec a                   ; instruction stays, a label may be there):
+        jp nz,.set
+        ld a,(ix+1)
+        dec a
+        jp nz,.set
+        ASSERT VM_MB == 1
+        ld a,(ix+0)
+        cp OP_ST
+        jr nz,.nst
+        ld a,(ix+5)             ; ST bit + LD of the same bit
+        cp OP_LD
+        jr nz,.set
+        call .same
+        jr nz,.set
+        pop de
+        ld de,vm_stbl
+        push de
+        jr .set
+.nst:   cp OP_LD                ; LD bit + ST bit (if not followed by its LD)
+        jr nz,.set
+        ld a,(ix+5)
+        cp OP_ST
+        jr nz,.set
+        ld a,(ix+10)
+        cp OP_LD
+        jr nz,.mv
+        ld a,(ix+11)
+        dec a
+        jr nz,.mv
+        ld de,5
+        add ix,de
+        call .same
+        ld de,-5
+        add ix,de
+        jr z,.set
+.mv:
+        push ix
+        pop hl
+        ld de,5
+        add hl,de
+        call .step
+        jr c,.set
+        pop de
+        ld de,vm_movb
+        push de
+        jr .set
+.push:  ld a,(ix+1)             ; the pending operation
+        call .entry
+        inc hl
+        inc hl
+        inc hl
+        ld (ix+2),l
+        ld (ix+3),h
+        ld a,(ix+1)
+        jr .sx
+.call:  ld a,(ix+1)             ; the code of the POU
+        add a,a
+        ld l,a
+        ld h,0
+        ld de,RT_POU
+        add hl,de
+        ld a,(hl)
+        ld (ix+2),a
+        inc hl
+        ld a,(hl)
+        ld (ix+3),a
+.x:     ld a,(ix+1)
+.sx:    ld (ix+4),a
+.set:   pop de
+        ld (ix+0),e
+        ld (ix+1),d
+        ld de,5
+        add ix,de
+        jp .l
+; .same: Z = this and the next instruction have the same bit
+.same:  ld a,(ix+2)
+        cp (ix+7)
+        ret nz
+        ld a,(ix+3)
+        cp (ix+8)
+        ret nz
+        ld a,(ix+4)
+        cp (ix+9)
+        ret
+; .step: HL = instruction -> C: its address is a step flag byte
+.step:  inc hl
+        inc hl
+        ld a,(hl)
+        sub low RT_STEP
+        cp N_SB
+        ret nc
+        inc hl
+        ld a,(hl)
+        cp high RT_STEP
+        scf
+        ret z
+        ccf
+        ret
+; .entry: A = op -> HL = its handler
+.entry: and 0x3F
+        add a,a
+        ld l,a
+        ld h,0
+        ld de,vm_tab
+        add hl,de
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        ret
 
 vm_tab: dw vm_ret,vm_ld,vm_st,vm_s,vm_r,vm_and,vm_or,vm_xor
         dw vm_add,vm_sub,vm_mul,vm_div,vm_mod
         dw vm_gt,vm_ge,vm_eq,vm_ne,vm_le,vm_lt
         dw vm_not,vm_push,vm_pop,vm_jmp,vm_jmpc,vm_jmpcn
         dw vm_calfb,vm_call,vm_ret,vm_retc,vm_retcn,vm_ldt,vm_stt
-
-vm_fail:
-        ld (vm_err),hl
-        scf
-        ret
-
-; ---- vm_val: operand value -> HL, A = type (0 BOOL, 1 INT); N modifier applied
-vm_val: ld a,(vm_mode)
-        cp VM_MB
-        jr z,.mb
-        cp VM_MW
-        jr z,.mw
-        cp VM_MIB
-        jr z,.mib
-        cp VM_MODE_CR
-        jr z,.cr
-        cp VM_MBY
-        jr z,.mby
-        ld hl,(vm_arg)          ; immediate INT
-        ld a,1
-        jr .neg
-.mb:    ld hl,(vm_arg)
-        ld a,(vm_arg3)
-        and (hl)
-        ld hl,0
-        jr z,.b0
-        inc l
-.b0:    xor a
-        jr .neg
-.mw:    ld hl,(vm_arg)
-        ld a,(hl)
-        inc hl
-        ld h,(hl)
-        ld l,a
-        ld a,1
-        jr .neg
-.mib:   ld hl,(vm_arg)
-        ld h,0
-        xor a
-        jr .neg
-.mby:   ld hl,(vm_arg)
-        ld l,(hl)
-        ld h,0
-        ld a,1
-        jr .neg
-.cr:    ld hl,(vm_tval)
-        ld a,(vm_ttype)
-.neg:   ld (vm_vt),a
-        ld b,a
-        ld a,(vm_op)
-        bit 7,a
-        ld a,b
-        ret z
-        or a
-        jr nz,.ni
-        ld a,l                  ; BOOL: logical not
-        xor 1
-        ld l,a
-        xor a
-        ret
-.ni:    ld a,h                  ; INT: bitwise not
-        cpl
-        ld h,a
-        ld a,l
-        cpl
-        ld l,a
-        ld a,1
-        ret
-
-; ---- vm_store: HL = value -> operand (bit: bit 0 of value)
-vm_store:
-        ld a,(vm_mode)
-        cp VM_MB
-        jr z,.mb
-        cp VM_MBY
-        jr z,.mby
-        cp VM_MW
-        ret nz
-        ex de,hl
-        ld hl,(vm_arg)
-        ld (hl),e
-        inc hl
-        ld (hl),d
-        ret
-.mb:    ld a,l
-        ld hl,(vm_arg)
-        rrca
-        ld a,(vm_arg3)
-        jr nc,.clr
-        push de                 ; step flag byte: only this bit stays set
-        ld de,RT_STEP
-        or a
-        sbc hl,de
-        add hl,de
-        jr c,.nstep
-        ld de,RT_STEP+N_SB
-        or a
-        sbc hl,de
-        add hl,de
-        jr nc,.nstep
-        pop de
-        ld a,(vm_arg3)
-        ld (hl),a
-        ret
-.nstep: pop de
-        ld a,(vm_arg3)
-        or (hl)
-        ld (hl),a
-        ret
-.clr:   cpl
-        and (hl)
-        ld (hl),a
-        ret
-.mby:   ld a,l                  ; BYTE: the low byte only (wraps at 256)
-        ld hl,(vm_arg)
-        ld (hl),a
-        ret
-
-; ---- vm_poke: A = mode (VM_MB / VM_MBY / VM_MW), HL = address, C = bit
-;      mask, DE = value -> written once (watch page; BCALL: LV_BASE too)
-vm_poke:
-        ld (vm_mode),a
-        ld (vm_arg),hl
-        ld a,c
-        ld (vm_arg3),a
-        ex de,hl
-        jp vm_store
-
-vm_ld:  call vm_val
-        ld (vm_cr),hl
-        ld (vm_crt),a
-        jp vm_loop
-
-vm_st:  ld hl,(vm_cr)
-        ld a,(vm_op)
-        bit 7,a
-        jr z,.s
-        ld a,(vm_crt)           ; STN
-        or a
-        jr nz,.si
-        ld a,l
-        xor 1
-        ld l,a
-        jr .s
-.si:    ld a,h
-        cpl
-        ld h,a
-        ld a,l
-        cpl
-        ld l,a
-.s:     call vm_store
-        jp vm_loop
-
-vm_s:   call vm_cr_true
-        jp z,vm_loop
-        ld hl,1
-        call vm_store
-        jp vm_loop
-vm_r:   call vm_cr_true
-        jp z,vm_loop
-        ld hl,0
-        call vm_store
-        jp vm_loop
-
-; Z if CR is FALSE / 0
-vm_cr_true:
-        ld hl,(vm_cr)
-        ld a,h
-        or l
-        ret
-
-vm_and: call vm_val
-        ld de,(vm_cr)
-        ld a,l
-        and e
-        ld l,a
-        ld a,h
-        and d
-        ld h,a
-        jr vm_setcr
-vm_or:  call vm_val
-        ld de,(vm_cr)
-        ld a,l
-        or e
-        ld l,a
-        ld a,h
-        or d
-        ld h,a
-        jr vm_setcr
-vm_xor: call vm_val
-        ld de,(vm_cr)
-        ld a,l
-        xor e
-        ld l,a
-        ld a,h
-        xor d
-        ld h,a
-vm_setcr:
-        ld (vm_cr),hl
-        jp vm_loop
-vm_setint:
-        ld (vm_cr),hl
-        ld a,1
-        ld (vm_crt),a
-        jp vm_loop
-
-vm_add: call vm_val
-        ld de,(vm_cr)
-        add hl,de
-        jr vm_setint
-vm_sub: call vm_val
-        ex de,hl
-        ld hl,(vm_cr)
-        or a
-        sbc hl,de
-        jr vm_setint
-vm_mul: call vm_val
-        ld de,(vm_cr)
-        call mul16
-        jr vm_setint
-vm_div: call vm_val
-        ex de,hl
-        ld hl,(vm_cr)
-        call div16s
-        jr vm_setint
-vm_mod: call vm_val
-        ex de,hl
-        ld hl,(vm_cr)
-        call div16s
-        ex de,hl                ; remainder
-        jr vm_setint
+        MACRO HOT op, mode, h
+        db op,mode
+        dw h
+        ENDM
+vm_hot: HOT OP_LD,VM_MB,vm_ldb
+        HOT OP_LD|VM_N,VM_MB,vm_ldnb
+        HOT OP_ST,VM_MB,vm_stb
+        HOT OP_S,VM_MB,vm_sb
+        HOT OP_R,VM_MB,vm_rb
+        HOT OP_AND,VM_MB,vm_andb
+        HOT OP_AND|VM_N,VM_MB,vm_andnb
+        HOT OP_OR,VM_MB,vm_orb
+        HOT OP_OR|VM_N,VM_MB,vm_ornb
+        HOT OP_LD,VM_MW,vm_ldw
+        HOT OP_LD,VM_MII,vm_ldi
+        HOT OP_LD,VM_MIB,vm_ldib
+        HOT OP_ST,VM_MW,vm_stw
+VM_NHOT EQU ($-vm_hot)/4
 
 ; ---- div16s: HL / DE signed -> HL quotient, DE remainder (sign of dividend); /0 -> 0
 div16s:
@@ -572,213 +1267,6 @@ div16s:
         call neg_hl
         ex de,hl
         ret
-
-; ---- comparisons: CR <op> operand -> BOOL
-; vm_cmp: A = 0 equal, 1 less, 2 greater (signed CR vs operand)
-vm_cmp: call vm_val
-        ex de,hl
-        ld hl,(vm_cr)
-        or a
-        sbc hl,de
-        jr z,.eq
-        jp pe,.ovf
-        jp m,.lt
-.gt:    ld a,2
-        ret
-.ovf:   jp m,.gt
-.lt:    ld a,1
-        ret
-.eq:    xor a
-        ret
-
-vm_gt:  call vm_cmp
-        cp 2
-        jr vm_setbool_z
-vm_ge:  call vm_cmp
-        cp 1
-        jr vm_setbool_nz
-vm_eq:  call vm_cmp
-        or a
-        jr vm_setbool_z
-vm_ne:  call vm_cmp
-        or a
-        jr vm_setbool_nz
-vm_le:  call vm_cmp
-        cp 2
-        jr vm_setbool_nz
-vm_lt:  call vm_cmp
-        cp 1
-vm_setbool_z:                   ; CR = (Z) ? TRUE : FALSE
-        ld hl,1
-        jr z,vm_bool
-        dec l
-        jr vm_bool
-vm_setbool_nz:
-        ld hl,0
-        jr z,vm_bool
-        inc l
-vm_bool:
-        ld (vm_cr),hl
-        xor a
-        ld (vm_crt),a
-        jp vm_loop
-
-vm_not: ld hl,(vm_cr)
-        ld a,(vm_crt)
-        or a
-        jr nz,.i
-        ld a,l
-        xor 1
-        ld l,a
-        jp vm_setcr
-.i:     ld a,h
-        cpl
-        ld h,a
-        ld a,l
-        cpl
-        ld l,a
-        jp vm_setcr
-
-; ---- "(" : push operation + CR
-vm_push:
-        ld a,(vm_psp)
-        cp 8
-        ld hl,err_vm_paren
-        jp nc,vm_fail
-        inc a
-        ld (vm_psp),a
-        dec a
-        add a,a
-        add a,a
-        ld l,a
-        ld h,0
-        ld de,RT_PSTK
-        add hl,de
-        ld a,(vm_mode)          ; pending operation (with N)
-        ld (hl),a
-        inc hl
-        ld a,(vm_crt)
-        ld (hl),a
-        inc hl
-        ld de,(vm_cr)
-        ld (hl),e
-        inc hl
-        ld (hl),d
-        jp vm_loop
-
-; ---- ")" : CR = saved CR <op> CR
-vm_pop: ld a,(vm_psp)
-        or a
-        ld hl,err_vm_paren
-        jp z,vm_fail
-        dec a
-        ld (vm_psp),a
-        add a,a
-        add a,a
-        ld l,a
-        ld h,0
-        ld de,RT_PSTK
-        add hl,de
-        ld a,(hl)
-        ld (vm_op),a            ; execute the saved operation
-        inc hl
-        ld b,(hl)               ; saved type
-        inc hl
-        ld e,(hl)
-        inc hl
-        ld d,(hl)               ; saved CR
-        ld hl,(vm_cr)
-        ld (vm_tval),hl         ; operand = current CR
-        ld a,(vm_crt)
-        ld (vm_ttype),a
-        ld (vm_cr),de
-        ld a,b
-        ld (vm_crt),a
-        ld a,VM_MODE_CR
-        ld (vm_mode),a
-        ld a,(vm_op)
-        and 0x3F
-        ld hl,vm_tab
-        jp jump_table
-
-vm_jmp: ld hl,(vm_arg)
-        ld (vm_pc),hl
-        jp vm_loop
-vm_jmpc:
-        call vm_cr_true
-        jp z,vm_loop
-        jr vm_jmp
-vm_jmpcn:
-        call vm_cr_true
-        jp nz,vm_loop
-        jr vm_jmp
-
-vm_call:
-        ld a,(vm_csp)
-        cp 8
-        ld hl,err_vm_depth
-        jp nc,vm_fail
-        inc a
-        ld (vm_csp),a
-        dec a
-        add a,a
-        ld l,a
-        ld h,0
-        ld de,RT_CSTK
-        add hl,de
-        ld de,(vm_pc)
-        ld (hl),e
-        inc hl
-        ld (hl),d
-        ld a,(vm_mode)          ; POU slot
-        add a,a
-        ld l,a
-        ld h,0
-        ld de,RT_POU
-        add hl,de
-        ld a,(hl)
-        inc hl
-        ld h,(hl)
-        ld l,a
-        ld (vm_pc),hl
-        jp vm_loop
-
-vm_retc:
-        call vm_cr_true
-        jp z,vm_loop
-        jr vm_ret
-vm_retcn:
-        call vm_cr_true
-        jp nz,vm_loop
-vm_ret: ld a,(vm_csp)
-        or a
-        ret z                   ; end of MAIN: scan finished (NC)
-        dec a
-        ld (vm_csp),a
-        add a,a
-        ld l,a
-        ld h,0
-        ld de,RT_CSTK
-        add hl,de
-        ld a,(hl)
-        inc hl
-        ld h,(hl)
-        ld l,a
-        ld (vm_pc),hl
-        jp vm_loop
-
-vm_ldt: call vm_val
-        ld (vm_tval),hl
-        jp vm_loop
-vm_stt: ld hl,(vm_tval)
-        call vm_store
-        jp vm_loop
-
-vm_calfb:
-        ld hl,(vm_arg)
-        ld a,(vm_mode)
-        call fb_exec
-        jp vm_loop
 
 ; ============================================================
 ; standard function blocks. Instance = 8 bytes:
@@ -1006,17 +1494,9 @@ cmp_s16:
 
 
 
-vm_pc:    dw 0
-vm_op:    db 0
-vm_mode:  db 0
-vm_arg:   dw 0
-vm_arg3:  db 0
-vm_cr:    dw 0
-vm_crt:   db 0
-vm_vt:    db 0
+vm_sp:    dw 0
 vm_tval:  dw 0
-vm_ttype: db 0
-vm_ops:   dw 0
+vm_ops:   ds 3              ; watchdog (24 bits)
 vm_csp:   db 0
 vm_psp:   db 0
 ds_sq:    db 0

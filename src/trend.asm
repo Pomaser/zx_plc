@@ -50,8 +50,7 @@ tr_rate:
 
 ; ---- tr_tick: A = simulation page; called once per loop of the
 ;      simulation (which can take several frames). Adds a sample for every
-;      tr_rate frames passed (the current values; the PLC scans only once
-;      per loop anyway), so the time axis stays true; draws them on page 2
+;      tr_rate frames passed (the current values), so the time axis stays true; draws them on page 2
 tr_tick:
         ld (tr_page),a
         call tr_rate

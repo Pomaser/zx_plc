@@ -1,5 +1,5 @@
 ; ============================================================
-; ur4.asm - UR-4 interface (TESLA, 8255): physical I/O (RUN bank)
+; ur4.asm - UR-4 interface (TESLA, 8255): physical I/O (DATA bank)
 ; ============================================================
 ; Ports: PA 0x1F, PB 0x3F, PC 0x5F, control word 0x7F. Setup > UR-4 I/O
 ; switches it on (ur_toggle; only when the interface answers). Then the
@@ -52,7 +52,7 @@ txt_ur_none: db "No UR-4 interface",0
 
 ; ---- menu_active: HL = item record -> NC if the option is active now
 ;      (the check marks of the drop-down menus, called from menu.asm with
-;      BCALL; RUN bank for room)
+;      BCALL)
 menu_active:
         ld a,(hl)
         cp CMD_SOUND

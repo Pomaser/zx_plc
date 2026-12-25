@@ -62,6 +62,7 @@ il_compile:
         ld a,(hl)
         cp MAX_POU
         jr c,.slot
+        call vm_link            ; the bytecode for the interpreter
         call gv_init            ; globals and ST locals: their initial values
         jp lv_reset             ; (NC)
 
@@ -466,13 +467,19 @@ cp_is_called:
         sbc hl,de
         pop hl
         jr nc,.no
-        ld a,(hl)
-        and 0x3F
-        cp OP_CALL
-        jr nz,.n
+        push hl                 ; [vm_call][code][slot] (see vm_link)
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        inc hl
         inc hl
         ld a,(hl)
-        dec hl
+        ld hl,vm_call
+        or a
+        sbc hl,de
+        pop hl
+        jr nz,.n
         cp b
         ret z
 .n:     ld de,5

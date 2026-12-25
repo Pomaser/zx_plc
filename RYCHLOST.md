@@ -238,3 +238,22 @@ Soubor `TESTY.md` v repozitáři ani v jeho historii není. Použily se tyto kon
 
 Na skutečném Spectru ani v JSSpeccy se neměřilo.
 
+## Cyklus PLC (cíl: pod 40 ms)
+
+Měří `tools/cycle.py`: demo projekt v RUN, na každé stránce simulace v klidu i při mačkání kláves. Cyklus je doba
+mezi začátky dvou scanů, rozlišení `%SW0-2` je 1 snímek (20 ms).
+
+| | před | po |
+|---|--:|--:|
+| cyklus v klidu | 60-80 ms | 20 ms |
+| nejdelší cyklus (kreslení, posun, menu) | až 440 ms | 20,4 ms |
+| délka scanu dema | 41 ms | 11 ms |
+
+- Scan spouští přerušení na začátku každého snímku, nezávisle na tom, co se kreslí.
+- Bytecode se po překladu převede na adresy rutin (`vm_link`), časté dvojice instrukcí mají společnou rutinu.
+- PLC tak bere asi polovinu času procesoru i během kreslení: přepnutí stránky simulace v RUN trvá déle
+  (Watch 180-220 -> 420-600 ms, Trend 100-140 -> 240-400 ms). Posun monitoru proto kreslí jen nový řádek
+  (IL 180 -> 100 ms, ST 420 -> 260 ms, LD a FBD beze změny).
+- Program, jehož scan je delší než 1 snímek, limit 20 ms nedodrží (např. smyčka FOR s 300 průchody: 340 ms).
+  Během ukládání a načítání z pásky nebo SD karty PLC stojí.
+- 14 400 náhodných programů dalo ve starém a novém interpretu stejná data.

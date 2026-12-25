@@ -682,7 +682,40 @@ def t_fbdnet(ui):
     check("fbdnet: SS+UP inside a network -> its comment", row() == cmt[0], row())
 
 
-TESTS = {"gvcursor": t_gvcursor, "fbdnet": t_fbdnet, "long": t_long, "edit": t_edit, "clip": t_clip, "autodecl": t_autodecl,
+def t_cycle(ui):
+    """the PLC task: one scan per frame (%SW1 = 20 ms) while pages, menus,
+    popups and the list are drawn and in Help > About; an endless loop stops the
+    simulation with an error; a scan longer than a frame leaves time for the keys"""
+    sw = lambda: [int.from_bytes(ui.mem(ui.sym("RT_SW") + 2 * i, 2), "little") for i in range(3)]
+    st = lambda: ui.mem(ui.sym("tk_st"))[0]
+    ui.play(run() + "k:W w40 k:M w40 k:G w40 k:G w40 " + (D + "w4 ") * 5 + "k:1 w9 k:2 w9 "
+            + MENU + "w20 k:CS+8 w9 k:CS+6 w9 k:CS+SPACE w20 k:W w40 " + D
+            + "w20 k:F w40 k:F w40 k:F w40 ")
+    check("cycle: 20 ms while the screen is drawn", sw() == [1, 1, 1] and st() == 1, (sw(), st()))
+    ui.play(PAL + T("about") + "w20 k:ENTER w150 shot:cy_about ")
+    jp = int.from_bytes(ui.z.bank_bytes(3, ui.sym("IM2_JP") + 1, 2), "little")
+    f0 = ui.mem(ui.sym("tk_last"), 2)
+    ui.play("w50 ")
+    check("cycle: 20 ms in Help > About", jp == ui.sym("ab_isr") and sw() == [1, 1, 1]
+          and ui.mem(ui.sym("tk_last"), 2) != f0, (jp, sw()))
+    ui.play("k:SPACE w60 k:R w20 ")
+    check("cycle: STOP", st() == 0 and not ui.sim_running(), st())
+    s = to_list() + new_st("LP") + T("%MW1 := %MW1 + 1;") + E
+    s += T("for %MW2 := 1 to 300") + E + "w20 " + T("%MW3 := %MW3 + 1;") + "w20 "
+    ui.play(s + to_list() + main_call("LP") + run() + "w100 ")
+    a, m = ui.mw(1), sw()
+    ui.play("k:W w150 shot:cy_long ")
+    check("cycle: a scan longer than a frame: still running, keys work",
+          ui.sim_running() and ui.mw(1) > a + 5 and ui.z.bank_bytes(0, ui.sym("sm_page"), 1)[0] == 1,
+          (a, ui.mw(1), m, sw()))
+    ui.play("k:R w60 ")
+    s = to_list() + "w40 " + new_st("LQ") + T("while TRUE") + E + "w20 " + T("%MW4 := 1;") + "w20 "
+    ui.play(s + to_list() + main_call("LQ") + run() + "w300 shot:cy_loop ")
+    check("cycle: an endless loop stops with an error",
+          not ui.sim_running() and st() == 0 and ui.mw(4) == 1, (ui.sim_running(), st(), ui.status_left()))
+
+
+TESTS = {"cycle": t_cycle, "gvcursor": t_gvcursor, "fbdnet": t_fbdnet, "long": t_long, "edit": t_edit, "clip": t_clip, "autodecl": t_autodecl,
          "manual": t_manual, "compl": t_compl, "autorun": t_autorun,
          "errors": t_errors, "semicolon": t_semicolon, "varpaste": t_varpaste, "toolong": t_toolong,
          "view": t_view, "palette": t_palette, "palmouse": t_palmouse, "globals": t_globals,

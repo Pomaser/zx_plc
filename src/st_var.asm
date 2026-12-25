@@ -259,15 +259,6 @@ st_lvaddr:
         scf
         ret
 
-; ---- st_lvrd: HL = address of a local -> its word copied to rd_c (fixed
-;      memory), HL = rd_c (simulation monitor)
-st_lvrd:
-        ld de,rd_c
-        ldi
-        ldi
-        ld hl,rd_c
-        ret
-
 err_sc_dup:    db "Duplicate name",0
 err_sc_many:   db "Too many variables",0
 err_sc_type:   db "BOOL, INT or TIME expected",0

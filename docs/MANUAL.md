@@ -289,8 +289,11 @@ esxDOS `SYS` folder.
   | `SW1` | the longest cycle since Reset |
   | `SW2` | the shortest cycle since Reset |
 
-  Add them to the watch list to see how fast the simulation runs (the screen updates take part of the
-  time), or compare them, e.g. `LD %SW0` / `GT T#100ms`.
+  Add them to the watch list to see how fast the simulation runs, or compare them, e.g. `LD %SW0` /
+  `GT T#20ms`. The scan runs at the start of every frame, whatever is being drawn, so the cycle is 20 ms
+  as long as the program needs less than a frame (the demo project needs about 11 ms). A longer scan
+  leaves as many frames to the user interface as it took too many. The PLC stops while a project is
+  loaded or saved.
 
 * **Step flags**: in each step byte `S0`-`S7` only one bit can be TRUE. Setting a step clears the other
   steps of its byte, which makes step sequences easy (see DEMO_IL).
@@ -523,7 +526,7 @@ SUB1();                        (calls the POU SUB1)
 * **FOR:** the step after `BY` is a constant (default 1; a negative step counts down). The end value is
   evaluated before every pass.
 * **CASE** labels are INT constants, lists (`2, 3`) and ranges (`4..9`).
-* A loop that never ends is stopped by the watchdog (30000 instructions per scan).
+* A loop that never ends is stopped by the watchdog (about 30000 instructions per scan).
 
 **Local variables**
 
@@ -792,7 +795,7 @@ times.
 | Watch list | 16 operands |
 | Variables in Global vars | 64 (`BOOL`, `BYTE`, `INT`) |
 | Call depth | 8 |
-| Watchdog | 30000 instructions per scan |
+| Watchdog | about 30000 instructions per scan |
 | Edge contacts (P / N) | 32 per project |
 | ST line | 60 characters |
 | ST expression | 8 nested right sides (`a - (b - (c - ...))`) |

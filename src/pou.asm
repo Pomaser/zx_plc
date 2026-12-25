@@ -5,7 +5,7 @@ POU_LIST_ROW EQU 3            ; header on row 2
 
 scr_pou:
         call screen_begin
-        call pou_draw_header
+        BCALL pou_draw_header
         call pou_draw_list
         ld hl,pou_pending       ; command requested from another screen
         ld a,(hl)
@@ -129,10 +129,8 @@ scr_pou:
         jp .key
 .du1:   ld a,(cur_pou)
         ld (pl_dsrc),a
-        xor a
-        ld (name_buf),a
         ld a,0xFF
-        call input_pou_name
+        BCALL input_pou_name
         jp c,.key
         ld a,(pl_dsrc)
         call pou_lang
@@ -191,10 +189,8 @@ scr_pou:
         ld hl,err_pou_full
         call ui_error
         jp .key
-.n1:    xor a
-        ld (name_buf),a
-        ld a,0xFF
-        call input_pou_name
+.n1:    ld a,0xFF
+        BCALL input_pou_name
         jp c,.key
         BCALL ui_choose_lang
         jp c,.key
@@ -202,22 +198,18 @@ scr_pou:
         call pou_add
         jp c,.key
         ld (cur_pou),a
-        call input_pou_cmt
+        BCALL input_pou_cmt
         jp .redraw
 
 .cmt:   ld a,(cur_pou)
-        call input_pou_cmt
+        BCALL input_pou_cmt
         jp .redraw
 
 .rename:                        ; name (not for MAIN) and comment
         ld a,(cur_pou)
         or a
         jr z,.rcmt
-        call pou_entry
-        ld de,name_buf
-        call name_unpad
-        ld a,(cur_pou)
-        call input_pou_name
+        BCALL input_pou_name
         jp c,.key
         call undo_save
         ld a,(cur_pou)
@@ -228,7 +220,7 @@ scr_pou:
         ldir
         call pou_draw_list      ; show the new name before the comment
 .rcmt:  ld a,(cur_pou)
-        call input_pou_cmt
+        BCALL input_pou_cmt
         jp .redraw
 
 .delete:
@@ -267,109 +259,12 @@ scr_pou:
         ld (hl),b
         jp .redraw
 
-; ---- input_pou_name: A = own slot (0xFF = new) ; name_buf = initial text
-;      NC: name8 = valid name, C = cancelled
-input_pou_name:
-        ld (ipn_slot),a
-.again: ld hl,txt_name_q
-        call popup_open
-        ld a,(win_r)
-        add a,2
-        ld b,a
-        ld a,(win_bx)
-        add a,8                 ; same x as the popup text
-        ld c,a
-        ld hl,name_buf
-        ld de,0x0801
-        call ui_input
-        push af
-        call win_close
-        pop af
-        ret c
-        ; check characters
-        ld hl,name_buf
-        ld a,(hl)
-        call is_alpha
-        jr c,.bad
-.chk:   inc hl
-        ld a,(hl)
-        or a
-        jr z,.chkok
-        cp '_'
-        jr z,.chk
-        call is_alpha
-        jr nc,.chk
-        call is_digit
-        jr nc,.chk
-.bad:   ld hl,err_bad_name
-        call ui_error
-        jr .again
-.chkok: ; must not be an operand (address, FB, keyword)
-        ld hl,name_buf
-        call op_parse
-        jr c,.notop
-        and AR_MASK
-        cp AR_POU
-        jr z,.dup
-        ld hl,name_buf          ; the name of a symbol?
-        call sym_find_name
-        ld hl,err_sym_used
-        jr nc,.rerr
-        ld hl,err_reserved
-.rerr:  call ui_error
-        jr .again
-.dup:   ld a,(ipn_slot)
-        cp c
-        jr z,.notop2        ; own name (rename without change)
-        ld hl,err_name_used
-        call ui_error
-        jr .again
-.notop: ; IL instruction names are reserved too
-        ld hl,name_buf
-        call il_mnem_find
-        jr c,.notop2
-        ld hl,err_reserved
-        call ui_error
-        jp .again
-.notop2:
-        ld hl,name_buf
-        call name_pad
-        or a
-        ret
-
-ipn_slot: db 0
-name_buf: ds 10
-
 ; ---- pou_draw_list: header and the used POUs in the proportional font,
 ;      selected row inverted, black on white
 PL_X_NAME EQU 3               ; aligned with the File title
 PL_X_LANG EQU 56
 PL_X_SIZE EQU 124             ; right edge of the Size column
 PL_X_CMT  EQU 130
-pou_draw_header:
-        ld bc,(POU_LIST_ROW-1)*256      ; column names in dark blue
-        ld de,0x2000+ATTR_TITLE
-        call scr_fill_attr
-        ld b,POU_LIST_ROW-1
-        call pt_clear_row
-        ld a,POU_LIST_ROW-1
-        ld (pt_row),a
-        ld a,PL_X_NAME
-        ld (pt_x),a
-        ld hl,txt_h_name
-        call pt_puts
-        ld a,PL_X_LANG
-        ld (pt_x),a
-        ld hl,txt_h_lang
-        call pt_puts
-        ld hl,txt_h_size
-        ld a,PL_X_SIZE
-        call pt_puts_r
-        ld a,PL_X_CMT
-        ld (pt_x),a
-        ld hl,txt_h_cmt
-        jp pt_puts
-
 pou_draw_list:
         ; clear the list rows
         ld b,POU_LIST_ROW
@@ -474,54 +369,13 @@ pou_cmt:
         ld (de),a
         ret
 
-; ---- pou_set_cmt: A = slot, pl_cbuf = comment -> stored in the POU table
-pou_set_cmt:
-        call undo_save
-        call pou_entry
-        ld de,PE_CMT
-        add hl,de
-        ex de,hl
-        ld hl,pl_cbuf
-        ld bc,POU_CMAX
-        ldir
-        ret
-
-; ---- input_pou_cmt: A = slot -> popup to edit the comment; C = cancelled
-input_pou_cmt:
-        ld (pl_slot),a
-        call pou_cmt
-        ld hl,txt_cmt_q
-        call popup_open
-        ld a,(win_r)
-        add a,2
-        ld b,a
-        ld a,(win_bx)
-        add a,8
-        ld c,a
-        ld hl,pl_cbuf
-        ld de,POU_CMAX*256+4    ; case kept, first letter as with CAPS LOCK
-        call ui_input
-        push af
-        call win_close
-        pop af
-        ret c
-        ld a,(pl_slot)
-        jp pou_set_cmt
-
 pl_slot: db 0
 pl_dsrc: db 0               ; duplicate: source and new slot
 pl_ddst: db 0
 pl_cbuf: ds POU_CMAX+1
 pl_buf: ds 10
 
-txt_h_name: db "POU Name",0
-txt_h_lang: db "Language",0
-txt_h_size: db "Size",0
-txt_h_cmt:  db "Comment",0
-txt_cmt_q:  db "Comment for the POU (optional):",0," ",0," ",0,0
-txt_name_q:    db "POU name (A-Z, 0-9, _):",0," ",0," ",0,0
 txt_del_q:     db "Delete selected POU?",0
-err_sym_used:  db "Name used by a symbol",0
 err_pou_full:  db "Max. 8 POUs",0
 err_main_del:  db "MAIN cannot be deleted",0
 err_not_empty: db "POU is not empty",0

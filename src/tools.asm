@@ -93,11 +93,24 @@ menu_cmd:
 .keys:  BCALL tl_keys
         xor a
         ret
-.load:  BCALL tape_load         ; A = command (NZ) or 0 (EDIT bank)
+.load:  ld hl,(tk_st)           ; (no PLC scans during the tape / SD work)
+        push hl
+        ld hl,tk_st
+        ld (hl),0
+        BCALL tape_load         ; A = command (NZ) or 0 (EDIT bank)
+.tk:    pop hl
+        ld h,a
+        ld a,l
+        ld (tk_st),a
+        ld a,h
         ret
-.save:  BCALL tape_save         ; (EDIT bank)
+.save:  ld hl,(tk_st)
+        push hl
+        ld hl,tk_st
+        ld (hl),0
+        BCALL tape_save         ; (EDIT bank)
         xor a
-        ret
+        jr .tk
 .demo:  ld hl,txt_new_q
         call ui_confirm
         jr nz,.no
@@ -1156,11 +1169,7 @@ wt_value:
         ld a,0
         ret nz
 .wd:    ld hl,(cp_arg)
-        call rt_byte            ; (globals: in the RUN bank)
-        ld e,a
-        inc hl
-        call rt_byte
-        ld d,a
+        call rt_word            ; (globals: in the RUN bank)
         ld a,(cp_istime)
         or a
         ld a,2
@@ -1492,13 +1501,13 @@ wt_force:
         jr z,.off
         ld (ix+4),0             ; TRUE -> FALSE
         jr .ap
-.t:     ld (ix+0),1             ; off -> TRUE
-        ld hl,(cp_arg)
+.t:     ld hl,(cp_arg)          ; off -> TRUE (the kind last: the PLC runs)
         ld (ix+1),l
         ld (ix+2),h
         ld a,(cp_arg3)
         ld (ix+3),a
         ld (ix+4),1
+        ld (ix+0),1
         jr .ap
 .off:   ld (ix+0),0             ; FALSE -> off
         jr .ap
@@ -1787,6 +1796,7 @@ tl_about:
         call bd_draw            ; (right after the interrupt)
         call kb_isr
         call snd_isr
+        call tk_poll            ; (a running simulation goes on)
         ld a,(frames)
         and 1
         call nz,bd_step         ; (8 px every 2nd frame)
@@ -1803,6 +1813,20 @@ tl_about:
         xor a
         ld (mk_cmd),a
         jp win_close            ; (restores the cells, the stars go with them)
+
+; ---- tk_poll: the scan of this frame, called by a loop that runs with an
+;      interrupt handler of its own (About)
+tk_poll:
+        ld a,(tk_st)
+        or a
+        ret z
+        ld a,2
+        ld (tk_st),a
+        push ix
+        call tk_run
+        pop ix
+        ei
+        ret
 
 ab_isr: push hl
         ld hl,(frames)

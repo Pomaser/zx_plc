@@ -7,7 +7,8 @@
 ; 0xC000-0xFFFF is one of the paged banks (port 0x7FFD)
 TEST_RES    EQU 0x5B00      ; test results (printer buffer)
 ISR_STACK   EQU 0x5B80      ; stack of the interrupt handler (it needs about 30 B)
-STACK_TOP   EQU 0x5E00      ; stack 0x5B80-0x5DFF (about 250 B are used)
+TASK_STACK  EQU 0x5C00      ; stack of the PLC task (tk_run, main.asm)
+STACK_TOP   EQU 0x5E00      ; stack 0x5C00-0x5DFF (about 250 B are used)
 CODE_ORG    EQU 0x5E00      ; core code 0x5E00-RT (fixed memory)
 RT          EQU 0x8A00      ; runtime data 0x8A00-0x8FFF
 PROJ        EQU 0x9000      ; project 0x9000-0xBFFF, 12 KB (saved to tape)

@@ -10,6 +10,12 @@
 
         INCLUDE "src/defs.asm"
 
+    IFNDEF TEST
+    IFNDEF MKDEMO
+        DEFINE WITH_SIM
+    ENDIF
+    ENDIF
+
         ORG CODE_ORG
 
 START:
@@ -108,14 +114,109 @@ isr:    ld (isr_sp),sp          ; own stack: SP may point into the screen (the
         ld (frames),hl
         call kb_isr
         call snd_isr
-        pop hl
+        ld hl,tk_st             ; the PLC task: one scan per frame, whatever
+        ld a,(hl)               ; the interrupted program is doing
+        or a
+        jr z,.end
+        dec a
+        jr z,isr_task
+        jp m,.free
+        cp 100
+        jr nc,.end
+        inc (hl)                ; (a scan runs: one more frame)
+        jr .end
+.free:  ld (hl),a               ; (the frames left to the user interface)
+        add a,a
+        jr nz,.end
+        ld (hl),1
+.end:   pop hl
         pop de
         pop bc
         pop af
         ld sp,(isr_sp)
         ei
         reti
+isr_task:
+        ld (hl),2
+        pop hl                  ; onto its own stack, interrupts enabled
+        pop de
+        pop bc
+        ld sp,(isr_sp)
+        ld (tk_sp),sp
+        ld sp,TASK_STACK
+        push bc
+        push de
+        push hl
+        ld hl,(ISR_STACK-2)     ; AF
+        push hl
+        push ix
+        ex af,af'
+        push af
+        ei
+        call tk_run
+        pop af
+        ex af,af'
+        pop ix
+        pop af
+        pop hl
+        pop de
+        pop bc
+        ld sp,(tk_sp)
+        ei
+        reti
 isr_sp: dw 0
+tk_sp:  dw 0
+
+; ---- tk_run: the PLC task (tk_st = 2): inputs, one scan, outputs; returns
+;      with DI. Only the interrupt (or the About box, whose own interrupt
+;      handler has no task) calls it, always when the frame starts, so the
+;      cycle time does not depend on the drawing. A scan of n + 1 frames is
+;      followed by n free frames for the user interface. After an error of
+;      the program tk_st = 0 (vm_err = message, shown by the simulation).
+tk_run:
+    IFDEF WITH_SIM
+        ld a,(cur_bank)
+        push af
+        ld hl,(frames)
+        ld de,(tk_last)
+        ld (tk_last),hl
+        or a
+        sbc hl,de               ; frames since the last scan, max 50
+        ld de,50
+        or a
+        sbc hl,de
+        add hl,de
+        jr c,.dt
+        ex de,hl
+.dt:    ld (vm_dt),hl
+        ld a,BANK_EDIT
+        call bank_set
+        call sim_inputs
+        ld a,BANK_RUN
+        call bank_set
+        call vm_scan
+        push af
+        ld a,BANK_EDIT
+        call bank_set
+        call ur_out
+        pop hl
+        pop af
+        call bank_set
+        di
+        ld a,(tk_st)
+        sub 2
+        jr z,.n
+        add a,0x80-1
+.n:     inc a
+        bit 0,l                 ; (C of vm_scan)
+        jr z,.s
+        xor a
+.s:     ld (tk_st),a
+    ENDIF
+        ret
+
+tk_st:   db 0                   ; 0 off, 1 on, 2 + n: a scan runs, n frames over,
+tk_last: dw 0                   ;   0x80 + n: n free frames, then on
 
 frames: dw 0
 
@@ -164,11 +265,6 @@ sy_end: dw 0
     ENDIF
         INCLUDE "src/ld_edit.asm"
         INCLUDE "src/st_view.asm"   ; ST: symbols / addresses, status bar
-    IFNDEF TEST
-    IFNDEF MKDEMO
-        DEFINE WITH_SIM
-    ENDIF
-    ENDIF
     IFDEF WITH_SIM
         INCLUDE "src/sim.asm"
     ELSE                            ; (the test and demo builds need the room)
@@ -196,7 +292,6 @@ EDIT_END:
         INCLUDE "src/pou.asm"           ; POU list screen
         INCLUDE "src/tape.asm"          ; tape (uncontended bank)
         INCLUDE "src/sd.asm"            ; SD card (divMMC / esxDOS)
-        INCLUDE "src/ur4.asm"           ; UR-4 interface (physical I/O)
         INCLUDE "src/scrolldn.asm"      ; (scroll.asm: the other direction)
 RUN_END:
         DISPLAY "RUN:   free: ",/D,BCODE-RUN_END
@@ -218,6 +313,8 @@ RUN2_END:
         MMU 3, BANK_DATA, BANKED
         INCLUDE "src/il_check.asm"  ; IL instruction check (BCALL)
         INCLUDE "src/globals.asm"   ; global variable declarations (BCALL)
+        INCLUDE "src/ur4.asm"       ; UR-4 on / off, menu check marks (BCALL)
+        INCLUDE "src/pou_name.asm"  ; the name of a POU (BCALL)
         INCLUDE "src/nav.asm"       ; the way back after Go to definition (BCALL)
 win_save: ds 9*WIN_MAXC     ; cells saved under a popup window
 DATA_END:
