@@ -214,8 +214,9 @@ ui_input:
         ld a,(in_len)
         ld b,a
         ld a,(in_max)
-        cp b
-        jr z,.key
+        dec a                   ; (the text may be longer than the limit from
+        cp b                    ; the start: full as well)
+        jr c,.key
         ; shift buf[pos..len] right by 1
         ld hl,(in_buf)
         ld a,(in_len)

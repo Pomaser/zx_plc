@@ -682,6 +682,32 @@ def t_fbdnet(ui):
     check("fbdnet: SS+UP inside a network -> its comment", row() == cmt[0], row())
 
 
+def t_limits(ui):
+    """a diagram comment longer than the input limit (the demo has one of 38
+    characters) takes no more text (it ran over nav_arm behind ld_cbuf); LD with
+    99 rows: SS+DOWN and a click stop at the last one"""
+    ui.play("k:CS+6 w4 " * 3 + "k:ENTER w80 " + "k:CS+7 w20 " * 12)
+    old = ui.mem(ui.sym("xr_jf"), 14)
+    n = ui.mem(ui.sym("ld_cbuf"), 40).index(0)
+    ui.play("k:ENTER w40 " + T("abcdefghij") + "w20 shot:li_cmt ")
+    got = ui.mem(ui.sym("ld_cbuf"), 40)
+    check("limits: a long comment does not grow", n > 36 and got.find(0) == n, (n, got))
+    check("limits: nothing written behind the buffer", ui.mem(ui.sym("xr_jf"), 14) == old, old)
+    ui.play(DEL * 5 + T("xyz1234") + "w20 ")
+    check("limits: after deleting up to 36 characters", ui.mem(ui.sym("ld_cbuf"), 40).find(0) == 36,
+          ui.mem(ui.sym("ld_cbuf"), 40))
+    ui.play(BRK + to_list() + "k:CS+7 w8 " * 8 + "k:CS+6 w8 " * 2)
+    a = POU_BODIES + sum(s[2] for s in ui.slots()[:2])
+    ui.z.m.memory[a] = 99                               # DEMO_LD: 99 rows
+    row = lambda: ui.mem(ui.sym("ld_row"))[0]
+    ui.play("k:ENTER w80 " + "k:SS+CS+6 w60 " * 14 + "shot:li_ld ")
+    check("limits: LD SS+DOWN stops at row 99", row() == 98, row())
+    ui.play("k:CS+6 w30 k:CS+6 w30 ")
+    check("limits: LD DOWN stops at row 99", row() == 98, row())
+    ui.play("k:CS+7 w30 ")
+    check("limits: LD UP goes on", row() == 97, row())
+
+
 def t_cycle(ui):
     """the PLC task: one scan per frame (%SW1 = 20 ms) while pages, menus,
     popups and the list are drawn and in Help > About; an endless loop stops the
@@ -715,7 +741,7 @@ def t_cycle(ui):
           not ui.sim_running() and st() == 0 and ui.mw(4) == 1, (ui.sim_running(), st(), ui.status_left()))
 
 
-TESTS = {"cycle": t_cycle, "gvcursor": t_gvcursor, "fbdnet": t_fbdnet, "long": t_long, "edit": t_edit, "clip": t_clip, "autodecl": t_autodecl,
+TESTS = {"limits": t_limits, "cycle": t_cycle, "gvcursor": t_gvcursor, "fbdnet": t_fbdnet, "long": t_long, "edit": t_edit, "clip": t_clip, "autodecl": t_autodecl,
          "manual": t_manual, "compl": t_compl, "autorun": t_autorun,
          "errors": t_errors, "semicolon": t_semicolon, "varpaste": t_varpaste, "toolong": t_toolong,
          "view": t_view, "palette": t_palette, "palmouse": t_palmouse, "globals": t_globals,

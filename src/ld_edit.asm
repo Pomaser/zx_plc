@@ -1421,9 +1421,10 @@ ld_editor:
         cp b
         jp nc,.cur
         inc a
-        cp LD_MAXROWS
-        jp nc,.cur
-.mv:    ld (ld_row),a
+.mv:    cp LD_MAXROWS           ; (a full diagram has no row below the last)
+        jr c,.mvr
+        dec a
+.mvr:   ld (ld_row),a
         call ld_fix_top
         jp nz,.full
         jp .cur
