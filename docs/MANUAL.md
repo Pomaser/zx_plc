@@ -72,7 +72,7 @@ The cursor keys are CAPS SHIFT + 5 / 6 / 7 / 8, DELETE is CAPS SHIFT + 0. Combin
 | Arrows | move; in a menu: other title / item |
 | SS + LEFT / RIGHT | one word back / forward in a text (IL, ST, comments, symbols, input fields; Ctrl + arrows in the browser); in the LD / FBD grid: first position / output column |
 | SS + DELETE (CS + SS + 0) | delete the character right of the cursor (Delete in the browser) |
-| SS + UP / DOWN | one screen up / down (FBD: previous / next network; POU list: first / last POU) |
+| SS + UP / DOWN | one screen up / down (LD / FBD: previous / next network; POU list: first / last POU) |
 | SS + ENTER | IL: new line below; LD / FBD: start of the next row |
 | ENTER | confirm, open, edit |
 | DELETE | delete |
@@ -363,6 +363,8 @@ comment of the element (for boxes: the instance and its PT / PV).
   * After a new element the cursor moves on.
   * Empty positions on the left are filled with wires.
   * SS+RIGHT jumps to the coil position and SS+ENTER to the next row.
+  * SS+DOWN jumps to the next network (its `//` comment row; below the last one to the free row under the
+    diagram), SS+UP to the comment above.
 * **Timer and counter boxes:**
   * The power from the left is the input (IN, CU / CD) and Q powers the rest of the rung.
   * The box asks for the instance and the preset: PT for timers (`T#4s`), PV for counters (a number).

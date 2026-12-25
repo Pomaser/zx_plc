@@ -287,7 +287,8 @@ editor and key for users.
   - FBD type codes (FT_*, defs.asm) reuse the LD codes for wire, timers and comment, so the shared
     record-length logic works. Bit 7 means negation in FBD and the vertical link in LD.
   - An FBD block with h inputs covers h rows. Timers have 2 rows (IN, PT).
-  - SS+DOWN / SS+UP in the FBD editor go from comment row to comment row (`fb_ncmt` / `fb_pcmt`), not by pages.
+  - SS+DOWN / SS+UP in the LD and FBD editors go from comment row to comment row (`fb_nnet` / `fb_pcmt` in
+    fbd_edit.asm, LD through BCALL), not by pages.
   - An FBD network (`fb_net_rows`, used by moving, closing up and copying) is the rows joined by blocks
     (`fb_join`: a block from row r or above covers row r+1). Rows that are only adjacent are separate.
   - Word compare / compute (`LT_CMP` / `LT_MATH` = `FT_CMP` / `FT_MATH`, defs.asm): 10 / 12 B records with

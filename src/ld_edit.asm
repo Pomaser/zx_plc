@@ -1391,25 +1391,11 @@ ld_editor:
 .end:   ld a,LD_CPOS            ; coil position
 .setp:  ld (ld_pos),a
         jp .cur
-.pgup:  ld a,(ld_vn)            ; one screen up
-        dec a
-        ld b,a
-        ld a,(ld_row)
-        sub b
-        jr nc,.mv
-        xor a
+.pgup:  BCALL fb_pcmt           ; SS+UP: the comment above, or row 0
         jr .mv
-.pgdn:  ld a,(ld_vn)            ; one screen down (max. the row after the last)
-        dec a
-        ld b,a
-        ld a,(ld_row)
-        add a,b
-        ld c,a
-        call ld_nrows
-        cp c
-        jr c,.mv
-        ld a,c
-        jr .mv
+.pgdn:  BCALL fb_nnet           ; SS+DOWN: the next comment row, or the row
+        jr nc,.mv               ; after the last
+        jp .full
 .up:    ld a,(ld_row)
         or a
         jp z,.cur

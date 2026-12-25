@@ -263,21 +263,8 @@ fb_editor:
         jp .cur
 .pgup:  call fb_pcmt            ; SS+UP: the comment above (the network's own
         jr .mv                  ; one first), or row 0
-.pgdn:  ld a,(ld_row)           ; SS+DOWN: the next network = its comment row,
-        call fb_ncmt            ; or the row after the last
-        ld (ld_row),a
-        call fb_ncmt            ; its last row must be visible too, else its
-        ld b,a                  ; comment goes to the top of the screen
-        ld a,(ld_top)
-        ld c,a
-        ld a,(ld_vn)
-        add a,c
-        cp b
-        ld a,(ld_row)
+.pgdn:  call fb_nnet            ; SS+DOWN: the next network
         jr nc,.mv
-        cp c
-        jr z,.mv                ; (it is there already)
-        ld (ld_top),a
         call fb_snap
         jp .full
 .up:    ld a,(ld_row)
@@ -2194,6 +2181,27 @@ fb_nrows:
 .e:     ld a,(fn_n)
         ret
 
+; ---- fb_nnet: SS+DOWN (also of the LD editor): ld_row = the next network = its
+;      comment row, or the row after the last -> A = ld_row; C: ld_top changed
+fb_nnet:
+        ld a,(ld_row)
+        call fb_ncmt
+        ld (ld_row),a
+        call fb_ncmt            ; its last row must be visible too, else its
+        ld b,a                  ; comment goes to the top of the screen
+        ld a,(ld_top)
+        ld c,a
+        ld a,(ld_vn)
+        add a,c
+        cp b
+        ld a,(ld_row)
+        ret nc
+        cp c
+        ret z                   ; (it is there already)
+        ld (ld_top),a
+        scf
+        ret
+
 ; ---- fb_ncmt: A = row -> A = the next comment row below it, or the row
 ;      after the last one
 fb_ncmt:
@@ -2206,13 +2214,19 @@ fb_ncmt:
         ret z
         call ld_skip
         jr .l
-.e:     call fb_nrows
-        cp LD_MAXROWS
+.e:     ld a,(cur_pou)
+        call pou_lang
+        cp LANG_LD              ; (LD types have other heights)
+        jr z,.ld
+        call fb_nrows
+        jr .m
+.ld:    call ld_nrows
+.m:     cp LD_MAXROWS
         ret c
         ld a,LD_MAXROWS-1
         ret
 
-; ---- fb_pcmt: A = the last comment row above ld_row, 0: none
+; ---- fb_pcmt: A = the last comment row above ld_row, 0: none (also for LD)
 fb_pcmt:
         ld de,0
         call ld_find

@@ -682,6 +682,39 @@ def t_fbdnet(ui):
     check("fbdnet: SS+UP inside a network -> its comment", row() == cmt[0], row())
 
 
+def t_ldnet(ui):
+    """LD: SS+DOWN / SS+UP jump between the comment rows as in FBD"""
+    row = lambda: ui.mem(ui.sym("ld_row"))[0]
+    top = lambda: ui.mem(ui.sym("ld_top"))[0]
+    ui.play("k:CS+6 w4 " * 2 + "k:ENTER w80 " + "k:CS+7 w20 " * 12)
+    ui.play("k:SS+A w30 " + "k:CS+6 w8 " * 9 + "k:SS+D w60 k:CS+6 w20 k:SS+F w80 ")   # more networks
+    b, i, cmt = ui.body(ui.slot_of("DEMO_LD")), 1, []
+    lens = ui.mem(ui.sym("ld_lens"), 20)
+    while i < len(b):
+        t = b[i + 2] & 0x1F
+        if t == 14:
+            cmt.append(b[i])
+        i += 4 + b[i + 3] if t == 14 else 2 + lens[t]
+    stops = [c for c in cmt if c > 0] + [b[0]]
+    ui.play("k:CS+7 w20 " * 25)
+    got, vis = [], True
+    for n in range(len(stops) + 1):
+        ui.play("k:SS+CS+6 w70 shot:ln_%d " % n)
+        got.append(row())
+        nxt = ([c for c in cmt if c > row()] or [row()])[0]
+        vis = vis and top() <= row() and (nxt - top() <= 11 or top() == row())
+    check("ldnet: SS+DOWN: the comments, then the end", len(cmt) >= 3 and got == stops + stops[-1:],
+          (cmt, got, b[0]))
+    check("ldnet: the whole network is visible", vis, (row(), top()))
+    back, want = [], sorted(set(cmt) | {0}, reverse=True)
+    for n in want:
+        ui.play("k:SS+CS+7 w60 ")
+        back.append(row())
+    check("ldnet: SS+UP: the comments back", back == want, (want, back))
+    ui.play("k:SS+CS+6 w60 k:CS+6 w30 k:SS+CS+7 w60 ")
+    check("ldnet: SS+UP inside a network -> its comment", row() == stops[0], row())
+
+
 def t_limits(ui):
     """a diagram comment longer than the input limit (the demo has one of 38
     characters) takes no more text (it ran over nav_arm behind ld_cbuf); LD with
@@ -741,7 +774,7 @@ def t_cycle(ui):
           not ui.sim_running() and st() == 0 and ui.mw(4) == 1, (ui.sim_running(), st(), ui.status_left()))
 
 
-TESTS = {"limits": t_limits, "cycle": t_cycle, "gvcursor": t_gvcursor, "fbdnet": t_fbdnet, "long": t_long, "edit": t_edit, "clip": t_clip, "autodecl": t_autodecl,
+TESTS = {"limits": t_limits, "cycle": t_cycle, "gvcursor": t_gvcursor, "fbdnet": t_fbdnet, "ldnet": t_ldnet, "long": t_long, "edit": t_edit, "clip": t_clip, "autodecl": t_autodecl,
          "manual": t_manual, "compl": t_compl, "autorun": t_autorun,
          "errors": t_errors, "semicolon": t_semicolon, "varpaste": t_varpaste, "toolong": t_toolong,
          "view": t_view, "palette": t_palette, "palmouse": t_palmouse, "globals": t_globals,
