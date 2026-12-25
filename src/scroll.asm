@@ -20,21 +20,7 @@ scr_vscr:
         jr z,.cu
         or a
         jr nz,.full
-        ld a,b                  ; down: from the bottom
-        add a,c
-        dec a
-        ld e,a
-        dec a
-        ld d,a
-        dec c
-.dl:    call scr_rowcp
-        dec d
-        dec e
-        dec c
-        jr nz,.dl
-        ld a,1
-        or a
-        ret
+        jp scr_vsdn
 .cu:    dec c                   ; up: from the top, runs of rows whose pixel
         push bc                 ; lines are contiguous (up to 7 in a third)
         ld e,b
@@ -92,15 +78,7 @@ scr_vscr:
         call attr_addr
         ex de,hl
         pop bc
-        ld l,c
-        ld h,0
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        ld b,h
-        ld c,l
+        call vs_x32
         ld hl,32
         add hl,de
         call ldir_f.l
@@ -108,4 +86,12 @@ scr_vscr:
         or a
         ret
 .full:  scf
+        ret
+
+; vs_lddr: LDDR in blocks of 32 (BC = a multiple of 32, not 0; keeps A)
+vs_lddr:
+    DUP 32
+        ldd
+    EDUP
+        jp pe,vs_lddr
         ret

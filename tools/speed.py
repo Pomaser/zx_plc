@@ -169,6 +169,15 @@ def pou(n):
     return " ".join([D] * n)
 
 
+# FBD: the networks copied once more below (a diagram longer than the screen)
+FB_MORE = " ".join([PGUP, "SS+A"] + [D] * 9 + ["SS+D", D, "SS+F", D])
+
+
+def back(start, rows, n=2):
+    """keys: scrolled down by n lines, the cursor on the first visible row"""
+    return " ".join([start] + [PGUP] * 5 + [D] * (rows + n - 1) + [U] * (rows - 1))
+
+
 SESSIONS = [
     ("menu", [
         ("Menu: open (POU list, File)", EDIT, ""),
@@ -219,7 +228,7 @@ SESSIONS = [
         ("FBD: cursor up", U, ""),
         ("FBD: cursor right", R, ""),
         ("FBD: cursor left", L, ""),
-        ("FBD: page down", PGDN, " ".join([PGUP, "SS+A"] + [D] * 9 + ["SS+D", D, "SS+F", D])),
+        ("FBD: page down", PGDN, FB_MORE),
         ("FBD: scroll by one row", D, " ".join([PGUP] * 5 + [D] * 10)),
         ("FBD: page up (redraw)", PGUP, " ".join([D] * 9 + [PGUP])),
         ("FBD: element picker", "ENTER", D),
@@ -256,6 +265,11 @@ SESSIONS = [
     ("POU list", [
         ("POU list: open", "M", pou(1) + " ENTER " + EDIT + " P"),
     ]),
+    ("IL back", [("IL: scroll back by one line", U, back(pou(1) + " ENTER", 22))]),
+    ("LD back", [("LD: scroll back by one row", U, back(pou(2) + " ENTER", 11))]),
+    ("FBD back", [("FBD: scroll back by one row", U, back(pou(3) + " ENTER " + FB_MORE, 11))]),
+    ("ST back", [("ST: scroll back by one line", U, back(pou(4) + " ENTER", 22, 16))]),
+    ("Global vars back", [("Global vars: scroll back by one line", U, back(EDIT + " E G", 22))]),
 ]
 
 
