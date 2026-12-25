@@ -87,7 +87,7 @@ st_editor:
         ld (hl),0
         or a
         jr nz,.nost
-        call st_word_at         ; the status bar: the word at the cursor
+        call st_word            ; the status bar: the word at the cursor
         ld hl,st_tail
         ld de,cp_text
         call put_str0
@@ -1989,6 +1989,17 @@ st_pos_at:
 ; ---- st_word_at: the word under (or before) the cursor -> A = area,
 ;      C = index, DE = value (op_parse); A = 0 if there is no operand
 st_word_at:
+        call st_word
+        ld hl,st_tail
+        ld a,(hl)
+        or a
+        ret z
+        call op_parse
+        ret nc
+        xor a
+        ret
+; st_word: the word under (or before) the cursor -> st_tail ("": none)
+st_word:
         ld hl,se_buf
         ld (ste.lx_p),hl
         xor a
@@ -1996,7 +2007,7 @@ st_word_at:
 .l:     call ste.lx_next
         ld a,(ste.lx_type)
         or a
-        jr z,.e
+        ret z
         cp T_WORD
         jr nz,.l
         ld hl,(ste.lx_start)    ; starts after the cursor: done
@@ -2005,19 +2016,11 @@ st_word_at:
         sbc hl,de
         ld a,(st_pos)
         cp l
-        jr c,.e
+        ret c
         ld hl,ste.lx_word
         ld de,st_tail
         call put_str0
         jr .l
-.e:     ld hl,st_tail
-        ld a,(hl)
-        or a
-        ret z
-        call op_parse
-        ret nc
-        xor a
-        ret
 
 ; ============================================================
 ; drawing
@@ -2048,6 +2051,7 @@ st_render:
         ld a,(rn_draw)
         or a
         jr z,.tok
+        call pt_set             ; (for pt_ch in rn_char)
         ld hl,rn_attr
         ld b,32
 .fa:    ld (hl),ATTR_NORMAL
@@ -2170,7 +2174,12 @@ rn_char:
 .d:     ld a,b
         ld (pt_x),a
         ld a,(hl)
-        jp pt_putc
+        push hl
+        push bc
+        call pt_ch
+        pop bc
+        pop hl
+        ret
 rn_ov:  ld a,1
         ld (rn_ovf),a
         ld a,255
@@ -2277,24 +2286,23 @@ rn_snap:
         ret
 
 ; rn_q: HL = char, C = width -> the cursor / click queries (keeps HL, C)
-rn_q:   push hl
-        ld de,(rn_txt)
-        or a
-        sbc hl,de
-        ld b,l                  ; B = index
-        pop hl
+rn_q:   ld a,(rn_txt)
+        ld b,a
+        ld a,l
+        sub b
+        ld b,a                  ; B = index
         ld a,(rn_qpos)
         cp b
         jr nz,.c
         ld a,(rn_x)
         ld (rn_qx),a
-.c:     ld a,(rn_cpos)
-        inc a
-        ret nz                  ; already found
-        ld a,(rn_cx)
+.c:     ld a,(rn_cx)
         or a
         ret z
         ld d,a
+        ld a,(rn_cpos)
+        inc a
+        ret nz                  ; already found
         ld a,c
         srl a
         ld e,a
@@ -2772,7 +2780,9 @@ st_draw_row:
 
 ; ---- st_cursor: XORs the 1 px text cursor
 st_cursor:
-        call st_measure
+        ld a,(st_con)           ; (off: rn_qx is still its x)
+        or a
+        call z,st_measure
         ld a,(rn_qx)
         dec a
         ld c,a

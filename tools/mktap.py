@@ -455,6 +455,8 @@ def main():
         data.append(zx0(screen))
     for b in (0, 1, 3, 4, 6, 7):
         n = used(banks[b], IM2_AREA)
+        if any(banks[b][IM2_AREA + 260:]):              # code above the IM2 table: the
+            n = used(banks[b], 0x4000)                  # whole bank incl. the stub
         if n:
             data.append(zx0(banks[b][:n]))
         table.append((b, len(data[-1]) if n else 0))

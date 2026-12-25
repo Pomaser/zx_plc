@@ -201,47 +201,54 @@ lx_wchar:
         ret
 
 ; ---- lx_kwfind: HL = word (upper case, 0) -> A = keyword id (NZ), or
-;      A = 0 (Z). Keeps BC, DE, HL. Table entries: [length][text]
+;      A = 0 (Z). Keeps BC, DE, HL. Only the keywords of the same length are
+;      compared (st_kw.asm: the table is within one page)
 lx_kwfind:
         push bc
         push de
         push hl
-        ld a,(hl)               ; (a number, %..: none)
+        ex de,hl                ; DE = word
+        ld a,(de)               ; (a number, %..: none)
         cp 'A'
         jr c,.no
+        ld l,e
+        ld h,d
         call strlen
-        ld b,a                  ; B = length, C = id
-        ld c,1
-        ld hl,lx_kwtab
+        cp 11
+        jr nc,.no
+        ld b,a                  ; B = length
+        add a,(lx_kwtab-2)&0xFF ; (length 1: the 0 before the table)
+        ld l,a
+        ld h,lx_kwtab>>8
+        ld l,(hl)               ; its group: [id][text] ... 0
 .l:     ld a,(hl)
         or a
         jr z,.e
-        inc hl
-        cp b
+        ld c,a
+        inc l
+        ld a,(de)
+        cp (hl)
         jr z,.t
-.sk:    ld e,a
-        ld d,0
-        add hl,de
-        inc c
+.sk:    ld a,l
+        add a,b
+        ld l,a
         jr .l
-.t:     pop de                  ; the same length: compare
+.t:     push bc                 ; the same first letter: compare
         push de
         push hl
 .c:     ld a,(de)
         cp (hl)
         jr nz,.ne
         inc de
-        inc hl
+        inc l
         djnz .c
-        pop hl
+        xor a                   ; (Z: all equal)
+.ne:    pop hl
+        pop de
+        pop bc
+        jr nz,.sk
         ld a,c                  ; found
         jr .e
-.ne:    pop hl
-        dec hl
-        ld a,(hl)
-        inc hl
-        ld b,a
-        jr .sk
 .no:    xor a
 .e:     pop hl
         pop de
@@ -405,15 +412,6 @@ vf_tok: call lx_next
         jr z,vf_tok
         ret
 
-lx_kwtab:
-        db 2,"IF",4,"THEN",5,"ELSIF",4,"ELSE",6,"END_IF"
-        db 4,"CASE",2,"OF",8,"END_CASE",3,"FOR",2,"TO"
-        db 2,"BY",2,"DO",7,"END_FOR",5,"WHILE",9,"END_WHILE"
-        db 6,"REPEAT",5,"UNTIL",10,"END_REPEAT",4,"EXIT",6,"RETURN"
-        db 3,"AND",2,"OR",3,"XOR",3,"NOT",3,"MOD"
-        db 3,"VAR",10,"VAR_GLOBAL",9,"VAR_INPUT",10,"VAR_OUTPUT",7,"END_VAR"
-        db 4,"BOOL",3,"INT",4,"TIME"
-        db 0
 lx_syms: db "+-*/(),;&",0
 
 lx_p:     dw 0

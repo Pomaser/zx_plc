@@ -593,21 +593,48 @@ ac_collect:
         ret nc
         ld a,(ac_nloc)          ; its place: before the first greater name
         ld (ac_i),a
-.sp:    ld a,(ac_i)
-        ld hl,ac_cnt
-        cp (hl)
-        jr nc,.sput
-        call ac_name
-        ex de,hl
+        call ac_eadr            ; HL = the entry, B = entries left
+        ld a,(ac_i)
+        ld b,a
+        ld a,(ac_cnt)
+        sub b
+        jr z,.sput
+        ld b,a
+        ld de,(ac_sn)           ; C = the first letter
+        inc de
+        inc de
+        inc de
+        ld a,(de)
+        call to_upper
+        ld c,a
+.sp:    inc hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        inc hl
+        inc de                  ; the name in the record
+        inc de
+        inc de
+        ld a,(de)
+        call to_upper
+        cp c
+        jr c,.sn
+        jr nz,.sput
+        push hl
+        push bc
         ld hl,(ac_sn)
         inc hl
         inc hl
         inc hl
         call ac_cmp
+        pop bc
+        pop hl
         jr c,.sput
-        ld hl,ac_i
-        inc (hl)
-        jr .sp
+.sn:    ld a,(ac_i)
+        inc a
+        ld (ac_i),a
+        djnz .sp
 .sput:  ld a,(ac_cnt)           ; the entries from there one up
         call ac_eadr
         ld d,h
@@ -667,80 +694,6 @@ ac_add: ld b,a
         ld (hl),c
         ld hl,ac_cnt
         inc (hl)
-        ret
-
-; ac_members: the members of the FB instance in ac_pre ("Inst.")
-ac_members:
-        ld hl,ac_pre
-        ld de,ac_lbuf
-        call put_str
-        dec de
-        xor a
-        ld (de),a               ; (without the dot)
-        ld hl,ac_lbuf
-        call op_parse
-        ret c
-        and AR_MASK
-        cp AR_FBI
-        ret nz
-        ld a,(hl)
-        or a
-        ret nz
-        ld a,c                  ; type = index / 4
-        rrca
-        rrca
-        and 0x3F
-        ld (ac_sa),a
-        ld l,a                  ; fb_members + type * 20
-        ld h,0
-        add hl,hl
-        add hl,hl
-        ld d,h
-        ld e,l
-        add hl,hl
-        add hl,hl
-        add hl,de
-        ld de,fb_members
-        add hl,de
-        ld (ac_sn),hl
-        ld a,(ac_sa)            ; fb_mdesc + type * 5
-        ld l,a
-        ld h,0
-        ld d,h
-        ld e,l
-        add hl,hl
-        add hl,hl
-        add hl,de
-        ld de,fb_mdesc
-        add hl,de
-        ld (ac_p),hl
-        ld b,5
-.m:     push bc
-        ld hl,(ac_sn)
-        ld a,(hl)
-        or a
-        jr z,.n
-        ld hl,(ac_p)            ; the type: BOOL, TIME (timers) or INT
-        ld c,0
-        bit 7,(hl)
-        jr z,.t
-        inc c
-        ld a,(ac_sa)
-        cp FBT_CTU
-        jr c,.t
-        inc c
-.t:     ld hl,(ac_sn)
-        ld a,2
-        call ac_add
-.n:     ld hl,(ac_sn)
-        ld de,4
-        add hl,de
-        ld (ac_sn),hl
-        ld hl,(ac_p)
-        inc hl
-        ld (ac_p),hl
-        pop bc
-        djnz .m
         ret
 
 ; ============================================================

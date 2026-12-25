@@ -126,24 +126,28 @@ pou_lang:
 ; ---- pou_body: A = slot -> HL = body start, BC = length
 pou_body:
         push de
-        push ix
-        ld ix,POU_TAB
-        ld hl,POU_BODIES
-        ld de,POU_ESIZE
+        ld de,POU_BODIES
+        ld hl,POU_TAB+PE_LEN
         or a
         jr z,.done
         ld b,a
-.lp:    ld a,(ix+PE_LEN)
+.lp:    ld a,(hl)               ; the lengths of the slots before it
+        add a,e
+        ld e,a
+        inc hl
+        ld a,(hl)
+        adc a,d
+        ld d,a
+        ld a,POU_ESIZE-1
         add a,l
         ld l,a
-        ld a,(ix+PE_LEN+1)
-        adc a,h
-        ld h,a
-        add ix,de
-        djnz .lp
-.done:  ld c,(ix+PE_LEN)
-        ld b,(ix+PE_LEN+1)
-        pop ix
+        jr nc,.n
+        inc h
+.n:     djnz .lp
+.done:  ld c,(hl)
+        inc hl
+        ld b,(hl)
+        ex de,hl
         pop de
         ret
 
@@ -309,16 +313,25 @@ pou_remove:
 ; ---- pou_find: HL = name (8 chars) -> A = slot, NC = found
 pou_find:
         ld b,0
-.lp:    ld a,b
-        call pou_used
+        ld de,POU_TAB
+.lp:    ld a,(de)               ; (0: a free slot)
+        or a
         jr z,.next
-        push hl
-        push bc
-        call pou_entry
-        pop bc
-        ex de,hl
-        pop hl
-        push hl
+        cp (hl)
+        jr z,.t
+.next:  ld a,POU_ESIZE
+        add a,e
+        ld e,a
+        jr nc,.n
+        inc d
+.n:     inc b
+        ld a,b
+        cp MAX_POU
+        jr c,.lp
+        scf
+        ret
+.t:     push hl
+        push de
         push bc
         ld b,8
 .cmp:   ld a,(de)
@@ -328,15 +341,10 @@ pou_find:
         inc de
         djnz .cmp
 .ne:    pop bc
+        pop de
         pop hl
-        jr z,.found
-.next:  inc b
+        jr nz,.next
         ld a,b
-        cp MAX_POU
-        jr c,.lp
-        scf
-        ret
-.found: ld a,b
         or a
         ret
 

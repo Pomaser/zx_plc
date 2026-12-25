@@ -208,6 +208,9 @@ RUN2_END:
         DISPLAY "RUN2:  free: ",/D,LV_INIT-RUN2_END
         ASSERT RUN2_END <= LV_INIT
         IM2STUB
+        MODULE stc
+        INCLUDE "src/st_kw.asm"         ; (above the IM2 table)
+        ENDMODULE
 
 ; ---- DATA bank ----------------------------------------------
         MMU 3, BANK_DATA, BANKED
@@ -230,6 +233,9 @@ FBD_END:
         DISPLAY "FBD:   free: ",/D,IM2_JP-FBD_END
         ASSERT FBD_END <= IM2_JP
         IM2STUB
+        MODULE ste
+        INCLUDE "src/st_kw.asm"         ; (above the IM2 table)
+        ENDMODULE
 
 ; ---- DEMO bank: the demo project image (made by tools/mkdemo.py)
         MMU 3, BANK_DEMO, BANKED
@@ -256,6 +262,7 @@ DEMO_END:
         DISPLAY "DEMO:  free: ",/D,IM2_JP-DEMO_END
         ASSERT DEMO_END <= IM2_JP
         IM2STUB
+        INCLUDE "src/complete_fb.asm"   ; (above the IM2 table)
 
 ; ---- SPARE bank: undo / redo history (and the tape load's copy)
         MMU 3, BANK_SPARE, BANKED

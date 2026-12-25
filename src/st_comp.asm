@@ -265,19 +265,20 @@ sc_expect_kw:
         ld a,(stc.lx_kw)
         cp b
         jp z,tk_next
-.e:     ld hl,stc.lx_kwtab      ; the name of keyword B
-.f:     ld e,(hl)
+.e:     ld hl,stc.lx_kw2        ; the name of keyword B: behind its id
+.f:     ld a,(hl)
         inc hl
-        dec b
-        jr z,.cp
-        ld d,0
-        add hl,de
-        jr .f
-.cp:    ld c,e
-        ld b,0
+        cp b
+        jr nz,.f
         ld de,il_out
-        ldir
-        ex de,hl
+.cp:    ld a,(hl)
+        cp 'A'
+        jr c,.cd
+        ld (de),a
+        inc hl
+        inc de
+        jr .cp
+.cd:    ex de,hl
 sc_expd:                        ; HL = end of the text in il_out
         ex de,hl
         ld hl,txt_sc_exp

@@ -45,6 +45,7 @@ BANK_ROM48  EQU 0x10        ; port 0x7FFD: ROM 1 = 48 BASIC (tape routines)
         ORG IM2_TAB
         ds 257,IM2_JP & 0xFF
     ENDM
+; (after IM2STUB the code goes on at 0xFF01: 255 B per bank up to 0xFFFF)
 
 ; ---- project format -----------------------------------------
 P_SIG       EQU 0           ; "ZXPLC"
