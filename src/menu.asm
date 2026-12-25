@@ -122,19 +122,7 @@ menu_draw_bar:
         ld e,ATTR_MENU
         call scr_fill_attr
         ld b,0
-        ld c,0
-        call pix_addr
-        ld e,8
-.cl:    push hl
-        ld b,32
-        xor a
-.z:     ld (hl),a
-        inc l
-        djnz .z
-        pop hl
-        inc h
-        dec e
-        jr nz,.cl
+        call pt_clear_row
         xor a
         ld (pt_row),a
         inc a
@@ -204,19 +192,11 @@ menu_pou:
         call put_str
         xor a
         ld (de),a
-        ld bc,MP_COL            ; clear lines 0-6 (line 7 = separator)
-        call pix_addr
-        ld e,7
-.cl:    push hl
-        ld b,32-MP_COL
-        xor a
-.z:     ld (hl),a
-        inc l
-        djnz .z
-        pop hl
-        inc h
-        dec e
-        jr nz,.cl
+        ld bc,MP_COL*8          ; clear lines 0-6 (line 7 = separator)
+        ld d,256-MP_COL*8
+        ld hl,0x0007
+        ld e,PX_CLR
+        call px_span
         xor a
         ld (pt_row),a
         inc a
@@ -648,9 +628,9 @@ win_open_px0:
         sub (hl)
         inc a
         ld (win_cols),a
-        ; save cells, set attributes
-        ld ix,win_save
-        ld a,(win_rows)
+        xor a                   ; save the cells
+        call win_copy
+        ld a,(win_rows)         ; then attributes and the box pixels cleared
         ld d,a
         ld a,(win_r)
         ld b,a
@@ -659,92 +639,23 @@ win_open_px0:
         ld a,(win_c)
         ld c,a
         ld a,(win_cols)
-        ld e,a
-.cell:  push bc
-        call pix_addr
-        ld d,8
-.px:    ld a,(hl)
-        ld (ix+0),a
-        inc ix
-        inc h
-        dec d
-        jr nz,.px
-        pop bc
-        push bc
-        call win_inner          ; fully inside the box -> clear it now
-        jr nc,.keep
-        call pix_addr
-        ld d,8
-.cz:    ld (hl),0
-        inc h
-        dec d
-        jr nz,.cz
-.keep:  pop bc
-        push bc
-        call attr_addr
-        ld a,(hl)
-        ld (ix+0),a
-        ld (hl),ATTR_MENU
-        inc ix
-        pop bc
-        inc c
-        dec e
-        jr nz,.cell
-        pop de
-        pop bc
-        push bc
-        push de
-        ; clear the box pixels in the partially covered edge cells
+        ld d,a
+        ld e,ATTR_MENU
+        call scr_fill_attr
         ld a,(win_bx)
         ld c,a
-        and 7
-        jr z,.nle
-        neg
-        add a,8                 ; pixels up to the cell boundary
-        ld d,a
         ld a,(win_bw)
-        cp d
-        jr nc,.lw
         ld d,a
-.lw:    call win_lines
-        ld e,PX_CLR
-        push bc
-        call px_span
-        pop bc
-.nle:   ld a,(win_bx)
-        ld d,a
-        ld a,(win_bw)
-        add a,d                 ; x end (exclusive), 0 = 256
-        ld d,a
-        and 7
-        jr z,.nre
-        ld e,a                  ; pixels in the last cell
-        ld a,d
-        and 0xF8
-        ld c,a
-        ld d,e
         call win_lines
         ld e,PX_CLR
         call px_span
-.nre:   pop de
+        pop de
         pop bc
         inc b
         dec d
-        jp nz,.row
+        jr nz,.row
         ; frame
         call win_geom           ; B=row0 C=x0 D=width L=last row
-        push bc                 ; the used lines of the last row: its inner
-        push de                 ; cells were skipped above (not whole cells)
-        push hl
-        ld b,l
-        ld a,(win_bot)
-        ld l,a
-        ld h,0
-        ld e,PX_CLR
-        call px_span
-        pop hl
-        pop de
-        pop bc
         ld a,(win_top)
         or a
         jr z,.notop
@@ -817,42 +728,43 @@ win_lines:
         ld l,a
         ret
 
-; win_inner: B = row, C = col -> carry if the cell lies fully inside the box
-;            (all 8 lines used and both cell edges inside [bx, bx+bw)); keeps BC, DE
-win_inner:
-        push de
-        push hl
-        call win_lines
-        ld a,l
+; win_copy: A = 0: the cells of the window -> win_save, A = 0xEB (ex de,hl):
+;      back to the screen; per row 8 pixel lines and the attributes
+win_copy:
+        ld (.x1),a
+        ld (.x2),a
+        ld de,win_save
+        ld a,(win_r)
+        ld b,a
+        ld a,(win_rows)
+.row:   push af
+        push bc
+        ld a,(win_c)
+        ld c,a
+        call pix_addr
+        ld a,9
+.ln:    push hl
+        push bc
+        ld bc,(win_cols)        ; (B = 0: win_cols is a word)
+.x1:    nop
+        ldir
+.x2:    nop
+        pop bc
         pop hl
-        cp 8
-        jr nz,.no
-        ld a,c
-        add a,a
-        add a,a
-        add a,a                 ; cell x
-        ld e,a
-        ld a,(win_bx)
+        inc h
         dec a
-        cp e
-        jr c,.l_ok              ; bx <= cell x  (bx-1 < x)
-        ld a,(win_bx)
-        or a
-        jr nz,.no
-.l_ok:  ld a,(win_bx)
-        ld d,a
-        ld a,(win_bw)
-        add a,d                 ; end (0 = 256)
-        jr z,.yes
-        sub 8
-        jr c,.no
-        cp e
-        jr c,.no                ; end-8 < x -> cell sticks out
-.yes:   pop de
-        scf
-        ret
-.no:    pop de
-        or a
+        jr z,.nr
+        dec a
+        jr nz,.nl
+        call attr_addr          ; the 9th line: the attributes
+        xor a
+.nl:    inc a
+        jr .ln
+.nr:    pop bc
+        inc b
+        pop af
+        dec a
+        jr nz,.row
         ret
 
 ; win_geom: B = first row, C = x0, D = width px, L = last row
@@ -875,46 +787,12 @@ win_close:
         call win_close0
         jp data_out
 win_close0:
-        ld ix,win_save
-        ld a,(win_rows)
-        ld d,a
-        ld a,(win_r)
-        ld b,a
-.row:   push bc
-        push de
-        ld a,(win_c)
-        ld c,a
-        ld a,(win_cols)
-        ld e,a
-.cell:  push bc
-        call pix_addr
-        ld d,8
-.px:    ld a,(ix+0)
-        ld (hl),a
-        inc ix
-        inc h
-        dec d
-        jr nz,.px
-        pop bc
-        push bc
-        call attr_addr
-        ld a,(ix+0)
-        ld (hl),a
-        inc ix
-        pop bc
-        inc c
-        dec e
-        jr nz,.cell
-        pop de
-        pop bc
-        inc b
-        dec d
-        jr nz,.row
-        ret
+        ld a,0xEB
+        jp win_copy
 
 win_c:    db 0
 win_r:    db 0
-win_cols: db 0
+win_cols: dw 0              ; (read as a word by win_copy)
 win_rows: db 0
 win_top:  db 1             ; 0 = window without top frame line
 win_bot:  db 8             ; pixel lines used in the last row

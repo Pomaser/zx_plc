@@ -19,15 +19,41 @@ pt_putc:
         push hl
         push de
         push bc
-        cp PT_TAB
-        jr nz,.nt
+        call pt_ch
+        pop bc
+        pop de
+        pop hl
+        ret
+
+; ---- pt_puts: HL = 0-terminated string, HL ends past the 0 (keeps BC, DE)
+pt_puts:
+        push de
+        push bc
+.l:     ld a,(hl)
+        inc hl
+        or a
+        jr z,.e
+        push hl
+        call pt_ch
+        pop hl
+        jr .l
+.e:     pop bc
+        pop de
+        ret
+
+pt_chtab:                       ; TAB: on to pt_tab
+        cp PT_TAB-32
+        ret nz
         ld a,(pt_tab)
         ld (pt_x),a
-        jp .done
-.nt:    sub 32
-        jp c,.done
+        ret
+
+; pt_ch: A = char (destroys all). Line 0 of every glyph is empty, so the
+;      lines 1-7 are drawn (1-6 with pt_down: the last one does not fit)
+pt_ch:  sub 32
+        jr c,pt_chtab
         cp FONT_N
-        jp nc,.done
+        ret nc
         ld l,a
         ld h,0
         ld de,font6_w
@@ -38,104 +64,178 @@ pt_putc:
         add hl,hl
         add hl,hl
         add hl,hl
-        ld de,font6_g
+        ld de,font6_g+1
         add hl,de
-        ld a,(pt_skip)          ; skip top glyph lines (shift text up)
-        ld e,a
-        ld d,0
-        add hl,de
-        ld (pt_gp),hl
+        ex de,hl                ; DE = glyph line 1
         ld a,(pt_x)
-        ld e,a
+        ld l,a                  ; L = x
         add a,c
         jr nc,.in
-        jr nz,.done             ; past the screen edge
+        ret nz                  ; past the screen edge
         dec a                   ; ends exactly at x = 256
-.in:    ld b,a
+.in:    ld c,a
         ld a,(pt_xmax)
-        cp b
-        jr c,.done              ; past the clipping limit
-        ld a,b
+        cp c
+        ret c                   ; past the clipping limit
+        ld a,c
         ld (pt_x),a             ; advance cursor
-        ld a,e
-        and 7
-        ld (pt_sh),a
-        ld a,e
-        rrca
-        rrca
-        rrca
-        and 31
-        ld c,a
+        ld bc,(pt_skip)         ; C = pt_skip, B = pt_down
         ld a,(pt_row)
-        ld b,a
-        call pix_addr
-        ld a,(pt_down)          ; shift down: start one line lower
-        add a,h
         ld h,a
-        ld a,(pt_down)
-        ld b,a
-        ld a,(pt_skip)
+        and 0x18
+        or 0x41
+        sub c
         add a,b
-        neg
-        add a,8
-        ld b,a                  ; lines to draw = 8 - pt_skip - pt_down
-        ; shift: jump into the unrolled chain so that pt_sh pairs run
-        ld a,(pt_sh)
-        cpl
-        add a,8                 ; 7 - sh
-        add a,a
-        add a,a                 ; *4 bytes per pair
-        ld (.shj+1),a
-        ld a,l                  ; last column: the spill byte is dropped
+        ld c,a                  ; C = high byte of the first line
+        ld a,7
+        sub b
+        ld b,a                  ; B = lines to draw
+        ld a,h
+        ld h,c
+        rrca
+        rrca
+        rrca
+        and 0xE0
+        ld c,a
+        ld a,l
+        rrca
+        rrca
+        rrca
         and 31
-        cp 31
-        ld a,0x79               ; ld a,c
-        jr nz,.ncol
-        ld a,0xAF               ; xor a
-.ncol:  ld (.spill),a
-        ld de,(pt_gp)
-.line:  ld a,(de)               ; glyph line
+        or c
+        ld c,l                  ; C = x
+        ld l,a
+        ; fall through
+
+; pt_rows: DE = pixel lines (B of them, max. 5 pixels in the bits 7-3), HL =
+;      screen address of the first one, C = x -> ORed at the pixel C & 7
+;      (one loop per shift: 0-3 stay in one byte, 4-7 spill into the next)
+pt_rows:
+        ld a,c
+        and 7
+        add a,a
+        ld (.go+1),a
+.go:    jr .t
+.t:     jr .s0
+        jr .s1
+        jr .s2
+        jr .s3
+        jr .s4
+        jr .s5
+        jr .s6
+        ; 7:
+.s7:    ld a,(de)
         inc de
         or a
-        jr z,.next              ; empty line: nothing to draw
-        ld c,0
-.shj:   jr .sh0                 ; (offset patched)
-.sh0:   srl a
-        rr c
-        srl a
-        rr c
-        srl a
-        rr c
-        srl a
-        rr c
-        srl a
-        rr c
-        srl a
-        rr c
-        srl a
-        rr c
+        jr z,.n7                ; empty line: nothing to draw
+        rlca
+        ld c,a
+        and 0x01
         or (hl)
         ld (hl),a
         inc l
-.spill: ld a,c                  ; (patched to xor a in the last column)
+        ld a,c
+        and 0xFE
         or (hl)
         ld (hl),a
         dec l
-.next:  inc h
-        djnz .line
-.done:  pop bc
-        pop de
-        pop hl
+.n7:    inc h
+        djnz .s7
         ret
-
-; ---- pt_puts: HL = 0-terminated string, HL ends past the 0
-pt_puts:
-        ld a,(hl)
-        inc hl
+.s0:    ld a,(de)
+        inc de
+        or (hl)
+        ld (hl),a
+        inc h
+        djnz .s0
+        ret
+.s1:    ld a,(de)
+        inc de
+        rrca
+        or (hl)
+        ld (hl),a
+        inc h
+        djnz .s1
+        ret
+.s2:    ld a,(de)
+        inc de
+        rrca
+        rrca
+        or (hl)
+        ld (hl),a
+        inc h
+        djnz .s2
+        ret
+.s3:    ld a,(de)
+        inc de
+        rrca
+        rrca
+        rrca
+        or (hl)
+        ld (hl),a
+        inc h
+        djnz .s3
+        ret
+.s4:    ld a,(de)
+        inc de
         or a
-        ret z
-        call pt_putc
-        jr pt_puts
+        jr z,.n4
+        rlca
+        rlca
+        rlca
+        rlca
+        ld c,a
+        and 0x0F
+        or (hl)
+        ld (hl),a
+        inc l
+        ld a,c
+        and 0xF0
+        or (hl)
+        ld (hl),a
+        dec l
+.n4:    inc h
+        djnz .s4
+        ret
+.s5:    ld a,(de)
+        inc de
+        or a
+        jr z,.n5
+        rlca
+        rlca
+        rlca
+        ld c,a
+        and 0x07
+        or (hl)
+        ld (hl),a
+        inc l
+        ld a,c
+        and 0xF8
+        or (hl)
+        ld (hl),a
+        dec l
+.n5:    inc h
+        djnz .s5
+        ret
+.s6:    ld a,(de)
+        inc de
+        or a
+        jr z,.n6
+        rlca
+        rlca
+        ld c,a
+        and 0x03
+        or (hl)
+        ld (hl),a
+        inc l
+        ld a,c
+        and 0xFC
+        or (hl)
+        ld (hl),a
+        dec l
+.n6:    inc h
+        djnz .s6
+        ret
 
 ; ---- pt_width_n: HL = string, A = max chars -> A = width of the first chars
 ;      preserves BC, DE, HL
@@ -251,84 +351,128 @@ px_span:
         ld a,d
         or a
         ret z
-        ld (ps_line),hl
-        ld a,e
-        ld (ps_op),a
+        ld a,l
+        ld (ps_cnt),a
+        ld a,b                  ; HL = address of the first line, column 0
+        and 0x18
+        or 0x40
+        or h
+        ld h,a
         ld a,b
-        ld (ps_row),a
-.seg:   ld a,c
-        and 7
-        ld e,a                  ; E = bit offset
-        ld a,8
-        sub e
-        cp d
-        jr c,.n1
-        ld a,d
-.n1:    ld (ps_n),a             ; n = min(8-off, remaining)
-        ; mask = (0xFF >> off) xor (0xFF >> (off+n))
+        rrca
+        rrca
+        rrca
+        and 0xE0
+        ld l,a
         push hl
-        ld hl,shr_tab
-        ld a,e
-        add a,l
-        ld l,a
-        ld b,(hl)               ; 0xFF >> off
-        ld a,(ps_n)
-        add a,e
-        ld hl,shr_tab
-        add a,l
-        ld l,a
-        ld a,(hl)               ; 0xFF >> (off+n)
-        xor b
-        ld (ps_mask),a
+        ld a,c
+        add a,d
+        dec a
+        ld d,a                  ; D = last x
+        ld a,0xB3               ; the operation: or e / and e / xor e
+        dec e
+        jp m,.o
+        ld a,0xA3
+        jr z,.o
+        ld a,0xAB
+.o:     ld (.op),a
+        ld a,c                  ; E = mask of the left byte
+        and 7
+        call .shr
+        ld e,a
+        ld a,d                  ; B = mask of the right byte
+        and 7
+        inc a
+        call .shr
+        cpl
+        ld b,a
         pop hl
-        ; address
-        push bc
-        push de
         ld a,c
         rrca
         rrca
         rrca
         and 31
         ld c,a
-        ld a,(ps_row)
-        ld b,a
-        call pix_addr
-        ld a,(ps_first)
-        add a,h
-        ld h,a
+        or l
+        ld l,a
+        ld a,d
+        rrca
+        rrca
+        rrca
+        and 31
+        sub c                   ; bytes to the last one
+        jr nz,.wide
+        ld a,e
+        and b
+        ld e,a
+        jr .col
+.wide:  ld c,a
+        push bc
+        call .col
+        pop bc
+        inc l
+        dec c
+        jr z,.last
+        push bc                 ; whole bytes between them, line by line
+        push hl
         ld a,(ps_cnt)
         ld b,a
-        ld a,(ps_mask)
+        ld a,(.op)
+        cp 0xAB
+        jr z,.mx
+        and 0x10                ; (SET 0xB3: 0xFF, CLR 0xA3: 0)
         ld e,a
-        ld a,(ps_op)
-        ld d,a
-.ln:    ld a,d
-        cp PX_CLR
-        jr z,.clr
-        jr nc,.xor
-        ld a,(hl)
-        or e
-        jr .st
-.clr:   ld a,e
-        cpl
-        and (hl)
-        jr .st
-.xor:   ld a,(hl)
-        xor e
-.st:    ld (hl),a
-        inc h
-        djnz .ln
-        pop de
+        jr z,.ml
+        ld e,0xFF
+.ml:    push bc
+        push hl
+        ld b,c
+.mb:    ld (hl),e
+        inc l
+        djnz .mb
+        pop hl
         pop bc
-        ; advance
-        ld a,(ps_n)
-        ld b,a
+        inc h
+        djnz .ml
+        jr .md
+.mx:    push bc
+        push hl
+        ld b,c
+.xb:    ld a,(hl)
+        cpl
+        ld (hl),a
+        inc l
+        djnz .xb
+        pop hl
+        pop bc
+        inc h
+        djnz .mx
+.md:    pop hl
+        pop bc
+        ld a,l
         add a,c
-        ld c,a
-        ld a,d
-        sub b
-        ld d,a
-        jr nz,.seg
+        ld l,a
+.last:  ld e,b
+.col:   push hl                 ; one byte column, E = mask
+        ld a,(ps_cnt)
+        ld b,a
+        ld a,(.op)
+        cp 0xA3
+        jr nz,.c
+        ld a,e
+        cpl
+        ld e,a
+.c:     ld a,(hl)
+.op:    or e                    ; (patched)
+        ld (hl),a
+        inc h
+        djnz .c
+        pop hl
+        ret
+.shr:   ld hl,shr_tab
+        add a,l
+        ld l,a
+        ld a,(hl)
         ret
 
 ; 0xFF >> n for n = 0..8 (must not cross a 256 byte page)
@@ -340,15 +484,7 @@ pt_tab:   db 0
 pt_skip:  db 0             ; glyph lines skipped at the top
 pt_down:  db 0             ; 1 = glyph drawn one line lower (last line dropped)
 pt_xmax:  db 255           ; glyphs ending past this x are not drawn
-pt_sh:    db 0
-pt_gp:    dw 0
-ps_line:                        ; L = count, H = first line (ld (ps_line),hl)
-ps_cnt:   db 0
-ps_first: db 0
-ps_op:    db 0
-ps_row:   db 0
-ps_n:     db 0
-ps_mask:  db 0
+ps_cnt:   db 0             ; lines
 
 ; ---- pt_tiny: HL = text, B = char row, C = x -> small letters (3-4 px wide,
 ;      pixel lines 2-6) for the type names of LD / FBD blocks
@@ -363,41 +499,34 @@ pt_tiny:
         ld a,(hl)
         ld (ft_w),a
         inc hl
+        push bc
+        ex de,hl
+        call pix_addr0          ; HL = address of the cell of x
         ld a,(ft_y)             ; first pixel line
-        ld e,a
-.row:   ld a,(hl)
-        inc hl
-        push hl
-        push bc
-        ld d,a                  ; bits, bit 7 = leftmost pixel
-.px:    sla d
-        jr nc,.n
-        push de
-        push bc
-        ld h,e
-        ld l,1
-        ld d,1
-        ld e,PX_SET
-        call px_span
+        add a,h
+        ld h,a
+        ld b,5
+        call pt_rows
         pop bc
-        pop de
-.n:     inc c
-        ld a,d
-        or a
-        jr nz,.px
-        pop bc
-        pop hl
-        inc e
-        ld a,(ft_y)             ; 5 lines
-        add a,5
-        cp e
-        jr nz,.row
         ld a,(ft_w)             ; next letter: width + 1 px gap
         inc a
         add a,c
         ld c,a
 .skip:  pop hl
         jr pt_tiny
+
+; pix_addr0: B = char row, C = x (px) -> HL = address of its first line
+pix_addr0:
+        push bc
+        ld a,c
+        rrca
+        rrca
+        rrca
+        and 31
+        ld c,a
+        call pix_addr
+        pop bc
+        ret
 
 ; ---- pt_tiny_c: HL = text, B = char row, C = x of a 3-cell block ->
 ;      small letters centred in the block (x+2 .. x+21)

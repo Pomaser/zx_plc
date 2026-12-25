@@ -12,21 +12,16 @@ status_draw:
         ld d,32
         ld e,ATTR_MENU
         call scr_fill_attr
-        ; clear pixels, separator on line 0
+        ld b,ST_ROW             ; clear pixels, separator on line 0
+        call pt_clear_row
         ld bc,ST_ROW*256
-        call pix_addr
-        ld e,8
-        ld a,0xFF
-.cl:    push hl
-        ld b,32
-.z:     ld (hl),a
-        inc l
-        djnz .z
-        pop hl
-        inc h
-        xor a
-        dec e
-        jr nz,.cl
+        ld de,0x8000+PX_SET     ; (two halves: a width of 256 is 0)
+        ld hl,0x0001
+        call px_span
+        ld bc,ST_ROW*256+128
+        ld de,0x8000+PX_SET
+        ld hl,0x0001
+        call px_span
         xor a
         ld (st_llast),a         ; force both parts to be drawn
         ld (st_last),a
@@ -52,9 +47,12 @@ status_left:
         call put_str
         xor a
         ld (de),a
+        ld a,(st_rcol)          ; clear pixel lines 1-7 of the part
+        add a,a
+        add a,a
+        add a,a
+        ld d,a
         ld c,0
-        ld a,(st_rcol)
-        ld b,a
         call st_clear
         call st_lim             ; clip before the right part
         ld (pt_xmax),a
@@ -64,26 +62,12 @@ status_left:
         ld (pt_xmax),a
         ret
 
-; st_clear: C = first cell, B = cells -> clears pixel lines 1-7 of the bar
+; st_clear: C = x, D = width -> clears pixel lines 1-7 of the bar
 st_clear:
-        push bc
         ld b,ST_ROW
-        call pix_addr
-        pop bc
-        inc h
-        ld e,7
-.cl:    push hl
-        push bc
-        xor a
-.z:     ld (hl),a
-        inc l
-        djnz .z
-        pop bc
-        pop hl
-        inc h
-        dec e
-        jr nz,.cl
-        ret
+        ld hl,0x0107
+        ld e,PX_CLR
+        jp px_span
 
 ; st_print: A = x (left) -> prints st_buf one line lower
 st_print:
@@ -232,24 +216,13 @@ status_right:
         ld (de),a
         ; clear pixel lines 1-7 of the right part (line 0 = separator)
         ld a,(st_rcol)
+        add a,a
+        add a,a
+        add a,a
         ld c,a
-        ld b,ST_ROW
-        call pix_addr
-        inc h
-        ld e,7
-.cl:    push hl
-        ld a,(st_rcol)
         neg
-        add a,32
-        ld b,a
-        xor a
-.z:     ld (hl),a
-        inc l
-        djnz .z
-        pop hl
-        inc h
-        dec e
-        jr nz,.cl
+        ld d,a
+        call st_clear
         ld a,ST_ROW
         ld (pt_row),a
         ld a,1

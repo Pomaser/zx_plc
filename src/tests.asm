@@ -1666,3 +1666,89 @@ op_cases:
         db "%Z1",0,0
         db 0xFF
     ENDIF
+
+; ============================================================
+; 8x8 text with the ROM font (the results of the tests)
+; Control codes of scr_puts: 0 end; 1,row,col AT; 2,attr attribute
+; ============================================================
+SC_AT   EQU 1
+SC_ATTR EQU 2
+
+; ---- scr_putc: A=char at cursor position, advances cursor. Preserves BC,DE,HL
+scr_putc:
+        push hl
+        push de
+        push bc
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld de,0x3C00
+        add hl,de
+        ex de,hl            ; DE = glyph
+        ld bc,(cur_col)     ; C=column, B=row
+        ld a,b
+        cp 24
+        jr nc,.done         ; off screen - ignore
+        call pix_addr
+        ld b,8
+.lp:    ld a,(de)
+        ld (hl),a
+        inc de
+        inc h
+        djnz .lp
+        ld bc,(cur_col)
+        call attr_addr
+        ld a,(cur_attr)
+        ld (hl),a
+        ld hl,cur_col
+        inc (hl)
+        ld a,(hl)
+        cp 32
+        jr c,.done
+        ld (hl),0
+        inc hl
+        inc (hl)
+        ld a,(hl)
+        cp 24
+        jr c,.done
+        ld (hl),0
+.done:  pop bc
+        pop de
+        pop hl
+        ret
+
+; ---- scr_puts: HL=string with control codes, on exit HL points past the 0
+scr_puts:
+        ld a,(hl)
+        inc hl
+        or a
+        ret z
+        cp SC_AT
+        jr z,.at
+        cp SC_ATTR
+        jr z,.attr
+        call scr_putc
+        jr scr_puts
+.at:    ld b,(hl)
+        inc hl
+        ld c,(hl)
+        inc hl
+        ld (cur_col),bc
+        jr scr_puts
+.attr:  ld a,(hl)
+        inc hl
+        ld (cur_attr),a
+        jr scr_puts
+
+; ---- scr_num: prints HL (signed)
+scr_num:
+        ld de,num_buf
+        call itoa16
+        ld hl,num_buf
+        jp scr_puts
+
+cur_col:  db 0
+cur_row:  db 0
+num_buf:  ds 8
