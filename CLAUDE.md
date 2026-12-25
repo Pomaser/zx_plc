@@ -29,6 +29,10 @@ editor and key for users.
   results of Run from RT / the compile error (`il_err`, `cp_line` via zxplc.sym). `--shots DIR`
   saves the checkpoint screenshots, test names select tests. Menu macros open the menu with EDIT and
   go through Help (H is no item hotkey) to the wanted title.
+- `tools/speed.py`: speed of the UI in T-states per key (results and method: RYCHLOST.md, in Czech).
+  `--json` / `--compare` before / after, `--profile "operation"` (where the time goes, per routine),
+  `--screens DIR`, `--fuzz SEED,N OTHER.sna` (the same random keys into two builds: screen and project must
+  be equal after every key; ends when the simulation opens). Run it after changes of the drawing or editors.
 - `make run`: runs the build in Fuse.
 - `make tap`: `zxplc.tap` (tools/mktap.py: BASIC, then a machine code loader that copies itself over the
   BASIC line (0x5CCB). It loads the loading screen `img/zxplc_load.scr` (its source `img/zxplc_load.json` is
@@ -98,7 +102,7 @@ editor and key for users.
   the build; run it after `make` when modules move or grow.
 - `python3 tools/fixjr.py main.asm`: builds and converts every out-of-range `jr` to `jp` in the source,
   then prints the remaining errors. Run it after edits that make code longer.
-- `python3 tools/xref.py --check "pou:R,app:E,il_edit:E,sym_edit:E,ld_edit:E,sim:E,st_view:E,demo:E,il_comp:R,vm:R,ld_comp:R,fbd_comp:R,st_comp:R,st_var:R,tape:R,tests:E,fbd_edit:F,st_edit:F,tools:D,clip:D,wexpr:D,mouse:D,undo:S,ur4:R,trend:D,sd:R,complete:D,il_check:A,globals:A,nav:A"`:
+- `python3 tools/xref.py --check "pou:R,app:E,il_edit:E,sym_edit:E,ld_edit:E,sim:E,st_view:E,demo:E,il_comp:R,vm:R,ld_comp:R,fbd_comp:R,st_comp:R,st_var:R,tape:R,tests:E,fbd_edit:F,st_edit:F,tools:D,clip:D,wexpr:D,mouse:D,undo:S,ur4:R,trend:D,sd:R,complete:D,complete_fb:D,scroll:R,scrolldn:R,il_check:A,globals:A,nav:A"`:
   reports labels referenced across paged banks without `BCALL`. Unlisted modules are core. The
   `run_tests` / `demo_build` hits in main.asm are expected. Extend the map when a module moves.
 - Headless emulator: `.scratch/venv/bin/python tools/zxrun.py zxplc.sna -f 30 -s "<script>"`
@@ -117,8 +121,10 @@ editor and key for users.
 
 ## Memory architecture (128K)
 - **Fixed memory:**
-  - 0x5B00 TEST_RES; the stack below 0x5E00.
-  - Core code at 0x5E00. The build prints the free space: about 80 B are left. New code goes into
+  - 0x5B00 TEST_RES; the interrupt handler's own stack below 0x5B80 (`ISR_STACK`), the stack below 0x5E00.
+    So SP may point into the screen while filling by PUSH (`scr_cls`, `pt_clear_row`): an interrupt
+    writes only its 2-byte return address below SP; fill downwards and write the last bytes normally.
+  - Core code at 0x5E00. The build prints the free space: about 250 B are left. New code goes into
     the banks; the menu tables and texts (src/menu.asm) are core too (the command dispatcher
     `menu_cmd` is in the DEMO bank, tools.asm).
   - RT runtime data at 0x8A00. These are EQUs in `src/vm.asm`: I/Q (2 bytes each, %IX0.0-1.7)/M/MW, FB instances, scratch bits,
@@ -128,11 +134,11 @@ editor and key for users.
     scan time words %SW0-2 = last / max / min, in shared.asm, written by `vm_sw_upd`).
   - The project at 0x9000-0xBFFF (12 KB).
 - **Paged banks at 0xC000.** `main.asm` decides which module goes where:
-  - EDIT 0: IL, LD and symbol editors, simulation screen, tests (~2.8 KB free).
+  - EDIT 0: IL, LD and symbol editors, simulation screen, tests (~140 B free).
   - RUN 4: compilers (also `src/st_comp.asm`, `src/st_var.asm`), VM, bytecode at 0xF000, POU list, tape,
     SD card (`src/sd.asm`), `src/ur4.asm` (also `menu_active`, the menu check marks). It is
-    uncontended, which tape timing needs (~160 B free). Above `BCODE_END`:
-    0xF800-0xFBFF the ST tokenizer of the compiler, 0xFC00 / 0xFD00 the ST locals (LV_INIT / LV_BASE).
+    uncontended, which tape timing needs (~60 B free). Above `BCODE_END`:
+    0xF800-0xFBFF the ST tokenizer of the compiler and `src/scroll.asm` (rows shifted by one), 0xFC00 / 0xFD00 the ST locals (LV_INIT / LV_BASE).
   - DATA 1: `src/il_check.asm` (the IL line check `il_check` / `il_check_label`, called through
     `il_chk` / `il_chk_label` in il_edit.asm, which copy the texts to fixed memory first),
     `src/globals.asm` (declarations of the global variables), `src/nav.asm` (BREAK back after Go to
@@ -145,16 +151,19 @@ editor and key for users.
     `src/wexpr.asm`, `src/mouse.asm`, `src/trend.asm` (its 256-aligned `tr_buf` is at the bank start,
     main.asm, so no ALIGN padding), `src/complete.asm` (ST name completion), `menu_cmd` (menu
     commands), the About box with twinkling stars and the top-border scroller (`tl_about`, `bd_*`)
-    and the demo image (under 10 B free in the normal build). The demo
+    and the demo image (~100 B free in the normal build). The demo
     image is ZX0 packed (`src/demo_proj.zx0`, made by make from the committed `src/demo_proj.bin`,
     git-ignored) and unpacked to PROJ by `demo_unpack` (main.asm, `dzx0_standard`).
-  - FBD 6: the FBD editor and the ST editor `src/st_edit.asm` (~20 B free; ST-only buffers such as
+  - FBD 6: the FBD editor and the ST editor `src/st_edit.asm` (~220 B free; ST-only buffers such as
     `sd_text` / `sf_buf` overlay the FBD drawing buffer `fs_span`).
   - SPARE 7: undo / redo (`src/undo.asm`): the code, the history records growing up from `UM_REC`, and
     the shadow copy of the project ending at the IM2 stub. The tape load copies the project to `UM_BAK`
     (= `UM_REC`) and calls `um_reset`.
 
-  Every paged bank carries the IM2 table + `JP isr` (`IM2STUB`); I = 0xFE.
+  Every paged bank carries the IM2 table + `JP isr` (`IM2STUB`); I = 0xFE. The 255 B above it
+  (0xFF01-0xFFFF) are usable: the ST keyword tables (`src/st_kw.asm`, RUN and FBD), `src/complete_fb.asm`
+  (DEMO); mktap.py then packs the whole bank.
+- Tables read with `add a,l` (`src/tables.asm`, the widths of font6.asm) must stay within one page (ASSERT).
 - **Cross-bank calls:** use `BCALL label` (macro in `src/defs.asm`, `bcall_` in `src/bank.asm`).
   AF/BC/DE/HL pass through in both directions.
   - Pointers passed across banks must point to fixed memory.
@@ -320,7 +329,7 @@ editor and key for users.
     Addresses (il_fmt_one; locals kept; C if longer than 60: then the stored text is used),
     `st_canon` = st_xform with View = Addresses (st_commit / st_add_line), `st_symline` = the status
     bar text (rec_buf) of the word at the cursor.
-  - `src/st_lex.asm`: the tokenizer and the keyword table, included twice inside `MODULE ste` (FBD bank,
+  - `src/st_lex.asm`: the tokenizer (keywords by length in `src/st_kw.asm`), included twice inside `MODULE ste` (FBD bank,
     the editor) and `MODULE stc` (RUN bank, the compiler); keyword ids `KW_*`, token types `T_*`, two-char
     symbols `S_*` are in defs.asm.
   - `src/st_edit.asm` (FBD bank): own line editor on the IL principles. `st_render` lays a line out:
