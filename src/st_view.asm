@@ -17,7 +17,7 @@ st_xform:
         ld (xf_ovf),a
 .l:     ld a,(hl)
         or a
-        jr z,.end
+        jp z,.end
         cp '/'                  ; "//": the rest is a comment
         jr nz,.n1
         inc hl
@@ -56,10 +56,14 @@ st_xform:
         ld de,cp_text
         ld b,31
 .wl:    ld a,(hl)
-        call xf_wch
-        jr nc,.we
         call to_upper
-        ld (de),a
+        cp 'A'
+        jr c,.wo
+        cp 'Z'+1
+        jr c,.wt
+.wo:    call xf_wch
+        jr nc,.we
+.wt:    ld (de),a
         inc de
         inc hl
         djnz .wl
@@ -83,7 +87,7 @@ st_xform:
         sbc hl,de
         add hl,de
         pop de
-        jr z,.l
+        jp z,.l
         call xf_put
         jr .kl
 .end:   xor a

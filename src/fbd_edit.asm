@@ -274,8 +274,14 @@ fb_editor:
         ld b,a
         ld a,(ld_row)
         add a,b
-        ld c,a
-        call fb_nrows
+        call fb_nrows           ; (not the wanted row: C = the area of the
+        dec a                   ; element at position 8 of the last row)
+        ld d,a
+        ld e,LD_CPOS-1
+        call ld_get
+        ld c,b
+        ld a,d
+        inc a
         cp c
         jr c,.mv
         ld a,c
@@ -2167,30 +2173,30 @@ fb_nrows:
         sub FT_MAXIN-1          ; blocks can only start in the last 3 rows
         jr nc,.r
         xor a
-.r:     ld (fn_r),a
-.row:   ld a,(fn_r)
-        ld hl,fn_n
-        cp (hl)
-        jr nc,.e
-        ld d,a
+.r:     ld d,a
         ld e,0
-.pos:   push de
-        call ld_get
-        ld c,b
+        call ld_find
+.l:     ld de,(lf_end)          ; all records from there: row + height
+        or a
+        sbc hl,de
+        add hl,de
+        jr nc,.e
+        push hl
+        ld d,(hl)
+        inc hl
+        inc hl
+        ld a,(hl)
+        inc hl
+        ld c,(hl)
         call fb_height_t
-        pop de
-        add a,d                 ; row + height
+        add a,d
         ld hl,fn_n
         cp (hl)
         jr c,.n
         ld (hl),a
-.n:     inc e
-        ld a,e
-        cp LD_CPOS
-        jr c,.pos
-        ld hl,fn_r
-        inc (hl)
-        jr .row
+.n:     pop hl
+        call ld_skip
+        jr .l
 .e:     ld a,(fn_n)
         ret
 
@@ -3911,7 +3917,6 @@ fb_oldc:  db 0
 fb_oldpt: dw 0
 fi_x:     db 0
 fn_n:     db 0
-fn_r:     db 0
 fb_key:   db 0
 fpt_row:    db 0
 fpt_pos:    db 0

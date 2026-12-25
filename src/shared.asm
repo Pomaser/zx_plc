@@ -360,35 +360,41 @@ ld_iscnt:
 
 ; ---- ld_tlen: A = type -> A = record length (keeps BC, DE, HL)
 ld_tlen:
+        push hl
         and LT_MASK
-        cp LT_CMP
-        jr c,.n
-        ld a,10                 ; compare
-        ret z
-        ld a,12                 ; arithmetic
-        ret
-.n:     call ld_isbox
-        ld a,7
-        ret z
-        ld a,5
+        ld hl,ld_lens
+        add a,l
+        ld l,a
+        ld a,(hl)
+        pop hl
+        add a,2
         ret
 
 ; ---- ld_rlen: HL = record -> A = its length (keeps BC, DE, HL)
 ld_rlen:
-        push hl
         inc hl
         inc hl
         ld a,(hl)
+        dec hl
+        dec hl
         and LT_MASK
         cp LT_CMT
-        jr nz,.t
+        jr nz,ld_tlen
+        inc hl
+        inc hl
         inc hl
         ld a,(hl)
+        dec hl
+        dec hl
+        dec hl
         add a,4
-        pop hl
         ret
-.t:     pop hl
-        jp ld_tlen
+
+; record lengths - 2 by type (0: a comment)
+        ALIGN 32
+ld_lens: db 3,3,3,3,3,3,5,5     ; (6, 7: TON, TOF)
+        db 3,3,3,3,5,3,0,3      ; (12: TP, 14: comment)
+        db 5,5,8,10             ; CTU, CTD, compare, arithmetic
 
 ; ---- ld_skip: HL = record -> next record (keeps BC)
 ld_skip:
@@ -412,23 +418,43 @@ ld_find:
         scf
         ret z
         inc hl                  ; header
-.l:     push hl
-        ld de,(lf_end)
-        or a
-        sbc hl,de
-        pop hl
-        jr nc,.nf
-        ld a,(lf_row)
-        cp (hl)
-        jr c,.nf
-        jr nz,.n
+        ld bc,(lf_end)
+        ld de,(lf_pos)
+.l:     ld a,l                  ; (a record ends exactly at the end)
+        cp c
+        jr nz,.r
+        ld a,h
+        cp b
+        jr z,.nf
+.r:     ld a,(hl)
+        cp d
+        jr c,.n
+        jr nz,.nf
         inc hl
-        ld a,(lf_pos)
-        cp (hl)
+        ld a,(hl)
         dec hl
-        jr c,.nf
+        cp e
         jr z,.f
-.n:     call ld_skip
+        jr nc,.nf
+.n:     inc hl                  ; the next record (ld_skip)
+        inc hl
+        ld a,(hl)
+        and LT_MASK
+        push hl
+        ld hl,ld_lens
+        add a,l
+        ld l,a
+        ld a,(hl)
+        pop hl
+        or a
+        jr nz,.a
+        inc hl
+        ld a,(hl)
+        inc a
+.a:     add a,l
+        ld l,a
+        jr nc,.l
+        inc h
         jr .l
 .f:     or a
         ret

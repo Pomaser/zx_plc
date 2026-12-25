@@ -133,10 +133,14 @@ lx_next:
         ld de,lx_word
         ld b,LX_WMAX
 .wl:    ld a,(hl)
-        call lx_wchar
-        jr nc,.we
         call to_upper
-        ld (de),a
+        cp 'A'
+        jr c,.wo
+        cp 'Z'+1
+        jr c,.wt
+.wo:    call lx_wchar
+        jr nc,.we
+.wt:    ld (de),a
         inc de
         inc hl
         djnz .wl                ; (too long: the rest is a new word)
@@ -202,40 +206,43 @@ lx_kwfind:
         push bc
         push de
         push hl
+        ld a,(hl)               ; (a number, %..: none)
+        cp 'A'
+        jr c,.no
         call strlen
-        ld (lx_wlen),a
-        ld c,1                  ; C = id
-        ld de,lx_kwtab
-.l:     ld a,(de)
+        ld b,a                  ; B = length, C = id
+        ld c,1
+        ld hl,lx_kwtab
+.l:     ld a,(hl)
         or a
         jr z,.e
-        ld b,a
-        inc de                  ; DE = text
-        ld a,(lx_wlen)
+        inc hl
         cp b
-        jr nz,.sk
-        pop hl
-        push hl
+        jr z,.t
+.sk:    ld e,a
+        ld d,0
+        add hl,de
+        inc c
+        jr .l
+.t:     pop de                  ; the same length: compare
         push de
+        push hl
 .c:     ld a,(de)
         cp (hl)
         jr nz,.ne
         inc de
         inc hl
         djnz .c
-        pop de
+        pop hl
         ld a,c                  ; found
         jr .e
-.ne:    pop de
-        ld a,(lx_wlen)
+.ne:    pop hl
+        dec hl
+        ld a,(hl)
+        inc hl
         ld b,a
-.sk:    ld a,e                  ; DE += length
-        add a,b
-        ld e,a
-        jr nc,.n
-        inc d
-.n:     inc c
-        jr .l
+        jr .sk
+.no:    xor a
 .e:     pop hl
         pop de
         pop bc
@@ -415,7 +422,6 @@ lx_type:  db 0
 lx_kw:    db 0
 lx_sym:   db 0
 lx_bad:   db 0
-lx_wlen:  db 0
 lx_word:  ds LX_WMAX+1
 vf_slot:  db 0
 vf_res:   db 0

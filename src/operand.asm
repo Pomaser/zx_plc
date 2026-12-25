@@ -440,7 +440,11 @@ op_gettok:
         ld b,0
 .c:     ld a,(hl)
         call to_upper
-        cp '-'
+        cp 'A'
+        jr c,.c1
+        cp 'Z'+1
+        jr c,.take
+.c1:    cp '-'
         jr nz,.c2
         ld c,a
         ld a,b
@@ -457,8 +461,6 @@ op_gettok:
         cp '_'
         jr z,.take
         call is_digit
-        jr nc,.take
-        call is_alpha
         jr c,.end
 .take:  ld c,a
         ld a,b

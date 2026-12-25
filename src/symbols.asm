@@ -11,14 +11,21 @@
 SYM_NMAX EQU 8
 SYM_CMAX EQU 30
 
-; ---- sym_first: HL = first record, sf_end = end of the table
+; ---- sym_first: HL = first record, sf_end = end of the table (from the end
+;      of the project: only the watch list lies behind the table)
 sym_first:
-        ld a,SYM_SLOT
-        call pou_body
-        push hl
-        add hl,bc
+        push de
+        ld hl,(PROJ+P_LEN)
+        ld de,(POU_TAB+WATCH_SLOT*POU_ESIZE+PE_LEN)
+        or a
+        sbc hl,de
+        ld de,PROJ
+        add hl,de
         ld (sf_end),hl
-        pop hl
+        ld de,(POU_TAB+SYM_SLOT*POU_ESIZE+PE_LEN)
+        or a
+        sbc hl,de
+        pop de
         ret
 
 ; ---- sym_at_end: HL = record -> NC if HL >= end (keeps HL)
@@ -40,27 +47,34 @@ sym_next:
 ; ---- sym_find_addr: A = area, C = index -> NC: HL = record
 ;      C: not found, HL = insertion point (keeps the order)
 sym_find_addr:
-        ld (sf_area),a
-        ld a,c
-        ld (sf_idx),a
+        ld b,a
         call sym_first
-.l:     call sym_at_end
-        jr nc,.nf
-        inc hl
-        ld a,(sf_area)
-        cp (hl)
+        ld de,(sf_end)
+.l:     ld a,l                  ; (a record ends exactly at the end)
+        cp e
+        jr nz,.r
+        ld a,h
+        cp d
+        jr z,.nf
+.r:     inc hl
+        ld a,(hl)               ; its area
         dec hl
-        jr c,.nf
-        jr nz,.n
+        cp b
+        jr c,.n
+        jr nz,.nf
         inc hl
         inc hl
-        ld a,(sf_idx)
-        cp (hl)
+        ld a,(hl)
         dec hl
         dec hl
-        jr c,.nf
+        cp c
         jr z,.found
-.n:     call sym_next
+        jr nc,.nf
+.n:     ld a,(hl)
+        add a,l
+        ld l,a
+        jr nc,.l
+        inc h
         jr .l
 .found: or a
         ret
@@ -74,19 +88,38 @@ sym_find_name:
         or a
         scf
         ret z
+        and 0xDF                ; the first letter in upper case
+        ld c,a
         call sym_first
-.l:     call sym_at_end
-        jr nc,.nf
-        push hl
-        ld de,3
-        add hl,de
+        ld de,(sf_end)
+.l:     ld a,l
+        cp e
+        jr nz,.r
+        ld a,h
+        cp d
+        jr z,.nf
+.r:     push hl
+        inc hl
+        inc hl
+        inc hl
+        ld a,(hl)               ; other first letters are skipped quickly
+        and 0xDF
+        cp c
+        jr z,.cmp
+.ne:    pop hl
+        ld a,(hl)
+        add a,l
+        ld l,a
+        jr nc,.l
+        inc h
+        jr .l
+.cmp:   push de
         ld de,(sf_name)
         call str_ieq
+        pop de
+        jr nz,.ne
         pop hl
-        jr z,.found
-        call sym_next
-        jr .l
-.found: inc hl
+        inc hl
         ld a,(hl)
         inc hl
         ld c,(hl)
@@ -339,8 +372,6 @@ sym_offset:
         ret
 
 sf_end:  dw 0
-sf_area: db 0
-sf_idx:  db 0
 sf_name: dw 0
 sv_area: db 0
 sv_idx:  db 0
