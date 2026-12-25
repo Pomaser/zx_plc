@@ -78,6 +78,7 @@ st_print:
         ld (pt_down),a
         xor a                   ; (no inverted run left from a clipped text)
         ld (st_in),a
+        call pt_set
         ld hl,st_buf
 .l:     ld a,(hl)
         inc hl
@@ -91,8 +92,11 @@ st_print:
         jr z,.tab
         cp ST_INV
         jr z,.inv
-        call st_desc
-        call pt_putc
+        cp 'g'
+        call nc,st_desc
+        push hl
+        call pt_ch
+        pop hl
         jr .l
 .tab:   ld a,(pt_x)             ; move on to column x
         cp (hl)

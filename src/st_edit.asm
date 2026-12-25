@@ -658,7 +658,7 @@ st_editor:
         ld de,(st_otop)         ; drawn again (only the old and the new
         ld a,(st_fold)          ; cursor rows)
         ld bc,ST_ROW0*256+ST_ROWS
-        call scr_vscr
+        BCALL scr_vscr
         jp c,.full
         ld hl,st_oldrow
         add a,(hl)
@@ -2655,22 +2655,8 @@ st_draw_row:
         ld a,(sr_row)           ; line number, fixed digit pitch
         ld (pt_row),a
         ld hl,(sr_line)
-        inc hl
-        ld de,sr_num
-        call dec3
-        ld hl,sr_num
-        ld a,ST_X_NUM-3*IL_NUM_PITCH
-        ld (sr_dx),a
-        ld b,3
-.dg:    ld a,(sr_dx)
-        ld (pt_x),a
-        ld a,(hl)
-        call pt_putc
-        inc hl
-        ld a,(sr_dx)
-        add a,IL_NUM_PITCH
-        ld (sr_dx),a
-        djnz .dg
+        ld a,ST_X_NUM-3*PT_NPIT
+        call pt_num3
         jr .txt
 .tclr:  ld a,(sr_row)           ; text only: clear cells 3-31
         ld b,a
@@ -3044,8 +3030,6 @@ sr_row:    db 0
 sr_line:   dw 0
 sr_txt:    dw 0
 sr_ind:    db 0
-sr_dx:     db 0
-sr_num:    ds 4
 rn_draw:   db 0
 rn_lim:    db 0
 rn_txt:    dw 0

@@ -95,99 +95,24 @@ cmt_trim:
         ld e,ATTR_NORMAL
         jp scr_fill_attr
 
-; ---- scr_vscr: after a cursor move, A = 0 (else C: redraw all), HL / DE =
-;      new / old top line, B = first row, C = rows: a move by one line
-;      shifts the rows by one character row (pixels + attributes) instead of
-;      a full redraw -> NC, A = -1 / +1 (how the old cursor row moved); C:
-;      not one line (redraw all)
-scr_vscr:
-        or a
-        jr nz,.full
-        sbc hl,de
-        inc hl                  ; 2: content up, 0: content down
-        ld a,h
-        or a
-        jr nz,.full
-        ld a,l
-        cp 2
-        jr z,.cu
-        or a
-        jr nz,.full
-        ld a,b                  ; down: from the bottom
-        add a,c
-        dec a
-        ld e,a
-        dec a
-        ld d,a
-        dec c
-.dl:    call scr_rowcp
-        dec d
-        dec e
-        dec c
-        jr nz,.dl
-        ld a,1
-        or a
-        ret
-.cu:    ld e,b                  ; up: from the top
-        ld d,b
-        inc d
-        dec c
-.ul:    call scr_rowcp
-        inc d
-        inc e
-        dec c
-        jr nz,.ul
-        ld a,0xFF
-        or a
-        ret
-.full:  scf
-        ret
-
-; scr_rowcp: character row D -> row E (8 pixel lines + attributes; keeps BC, DE)
-;      from cell scr_c0 on
-scr_rowcp:
+; ldir_f: LDIR in blocks of 32 LDI (BC may be 0; destroys A)
+ldir_f: ld a,c
+        and 31
+        jr z,.z
         push bc
-        push de
-        ld a,(scr_c0)
+        ld b,0
         ld c,a
-        add a,a
-        add a,ldi32&0xFF
-        ld (.pc+1),a
-        ld (.ac+1),a
-        ld b,d
-        call pix_addr
-        push hl
-        ld b,e
-        call pix_addr
-        ex de,hl
-        pop hl
-        ld a,8
-.l:     push hl
-        push de
-.pc:    call ldi32
-        pop de
-        pop hl
-        inc h
-        inc d
-        dec a
-        jr nz,.l
-        pop de
-        push de
-        ld a,(scr_c0)
-        ld c,a
-        ld b,d
-        call attr_addr
-        push hl
-        ld b,e
-        call attr_addr
-        ex de,hl
-        pop hl
-.ac:    call ldi32
-        pop de
+        ldir
         pop bc
+        ld a,c
+        and 0xE0
+        ld c,a
+.z:     ld a,b
+        or c
+        ret z
+.l:     call ldi32              ; (BC = a multiple of 32, not 0; keeps A)
+        jp pe,.l
         ret
-
-scr_c0: db 0                    ; scr_rowcp: first cell copied
 
 cls_sp:    dw 0
 cur_attr: db ATTR_NORMAL

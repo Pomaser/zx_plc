@@ -11,7 +11,6 @@
 IL_ROW0   EQU 1
 IL_ROWS   EQU 22
 IL_X_NUM  EQU 21            ; right edge of the line number
-IL_NUM_PITCH EQU 5          ; fixed digit pitch of line numbers
 IL_X_SEP  EQU 23
 IL_X_MNEM EQU 28
 SY_X_NAME EQU 28            ; cells 3-9
@@ -491,7 +490,7 @@ il_editor:
         ld de,(il_otop)         ; the old and the new cursor rows drawn
         xor a
         ld bc,IL_ROW0*256+IL_ROWS
-        call scr_vscr
+        BCALL scr_vscr
         jp c,.full
         ld hl,il_oldrow
         add a,(hl)
@@ -1594,22 +1593,8 @@ il_draw_row:
         ld a,(dr_row)
         ld (pt_row),a
         ld hl,(dr_line)
-        inc hl
-        ld de,dr_num
-        call dec3
-        ld hl,dr_num            ; fixed pitch: each digit in its own slot
-        ld a,IL_X_NUM-3*IL_NUM_PITCH
-        ld (dr_dx),a
-        ld b,3
-.dg:    ld a,(dr_dx)
-        ld (pt_x),a
-        ld a,(hl)
-        call pt_putc
-        inc hl
-        ld a,(dr_dx)
-        add a,IL_NUM_PITCH
-        ld (dr_dx),a
-        djnz .dg
+        ld a,IL_X_NUM-3*PT_NPIT
+        call pt_num3
 .text:  ld a,IL_X_MNEM
         ld (pt_x),a
         ld a,(dr_kind)
@@ -1840,8 +1825,6 @@ dr_kind:   db 0
 dr_m:      dw 0
 dr_o:      dw 0
 dr_c:      dw 0
-dr_num:    ds 6
-dr_dx:     db 0
 dr_text:   db 0
 rf_row:    db 0
 cm_kind:   db 0

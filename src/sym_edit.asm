@@ -400,7 +400,7 @@ scr_sym:
         ld de,(il_otop)         ; the old and the new cursor rows drawn
         xor a
         ld bc,IL_ROW0*256+IL_ROWS
-        call scr_vscr
+        BCALL scr_vscr
         jp c,.full
         ld hl,il_oldrow
         add a,(hl)
@@ -606,12 +606,23 @@ sy_match:
         pop hl
         ret
 ; sy_skip: HL = record -> the first shown record from there (or the end)
+;      (NC; DE = the end; keeps BC)
 sy_skip:
-.l:     call sym_at_end
-        ret nc
+        ld de,(sf_end)
+        ld a,(sy_filt)
+        or a
+        ret z
+.l:     or a
+        sbc hl,de
+        add hl,de
+        ret z
         call sy_match
         ret z
-        call sym_next
+        ld a,(hl)
+        add a,l
+        ld l,a
+        jr nc,.l
+        inc h
         jr .l
 ; sy_fall: the filter back to All
 sy_fall:
@@ -720,16 +731,20 @@ sy_rec: ld hl,(sy_newpos)
         push bc
         call sym_range
         pop bc
-.l:     call sy_skip
-        push bc
-        call sym_at_end
-        pop bc
-        jr nc,.new
+.l:     call sy_skip            ; DE = sf_end
+        or a
+        sbc hl,de
+        add hl,de
+        jr z,.new
         ld a,b
         or c
         ret z
         dec bc
-        call sym_next
+        ld a,(hl)               ; the next record
+        add a,l
+        ld l,a
+        jr nc,.l
+        inc h
         jr .l
 .new:   scf
         ret
@@ -1192,22 +1207,8 @@ sy_draw_row:
         cp K_NONE
         ret z
         ld hl,(dr_line)         ; line number, fixed pitch
-        inc hl
-        ld de,dr_num
-        call dec3
-        ld hl,dr_num
-        ld a,IL_X_NUM-3*IL_NUM_PITCH
-        ld (dr_dx),a
-        ld b,3
-.dg:    ld a,(dr_dx)
-        ld (pt_x),a
-        ld a,(hl)
-        call pt_putc
-        inc hl
-        ld a,(dr_dx)
-        add a,IL_NUM_PITCH
-        ld (dr_dx),a
-        djnz .dg
+        ld a,IL_X_NUM-3*PT_NPIT
+        call pt_num3
 .text:  ld a,SY_X_NAME
         ld (pt_x),a
         ld hl,(dr_m)

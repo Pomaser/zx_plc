@@ -200,8 +200,7 @@ memmove:
         sbc hl,de
         pop hl
         jr c,.back          ; src < dst -> copy from the end
-        ldir
-        ret
+        jp ldir_f
 .back:  add hl,bc
         dec hl
         ex de,hl

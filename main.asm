@@ -197,6 +197,7 @@ EDIT_END:
         INCLUDE "src/tape.asm"          ; tape (uncontended bank)
         INCLUDE "src/sd.asm"            ; SD card (divMMC / esxDOS)
         INCLUDE "src/ur4.asm"           ; UR-4 interface (physical I/O)
+        INCLUDE "src/rowcopy.asm"       ; (scroll.asm)
 RUN_END:
         DISPLAY "RUN:   free: ",/D,BCODE-RUN_END
         ASSERT RUN_END <= BCODE
@@ -204,6 +205,7 @@ RUN_END:
         MODULE stc                      ; the ST tokenizer of the compiler
         INCLUDE "src/st_lex.asm"
         ENDMODULE
+        INCLUDE "src/scroll.asm"        ; scrolling of the editors by one row
 RUN2_END:
         DISPLAY "RUN2:  free: ",/D,LV_INIT-RUN2_END
         ASSERT RUN2_END <= LV_INIT

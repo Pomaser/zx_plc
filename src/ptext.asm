@@ -65,6 +65,30 @@ pt_puts:
         pop de
         ret
 
+; pt_num3: HL = line - 1, A = x -> the line number, 3 digits in a fixed pitch
+PT_NPIT EQU 5
+pt_num3:
+        ld (pn_x),a
+        inc hl
+        ld de,pn_buf
+        call dec3
+        call pt_set
+        ld hl,pn_buf
+.l:     ld a,(pn_x)
+        ld (pt_x),a
+        add a,PT_NPIT
+        ld (pn_x),a
+        ld a,(hl)
+        or a
+        ret z
+        push hl
+        call pt_ch
+        pop hl
+        inc hl
+        jr .l
+pn_x:   db 0
+pn_buf: ds 4
+
 pt_chtab:                       ; TAB: on to pt_tab
         cp PT_TAB-32
         ret nz

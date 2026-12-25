@@ -67,8 +67,7 @@ um_scopy:
         ld (um_sbeg),hl
         ex de,hl
         ld hl,PROJ
-        ldir
-        ret
+        jp ldir_f
 
 ; ---- um_undo: the step before the cursor back -> C = nothing to undo
 um_undo:
@@ -287,17 +286,8 @@ um_fin: xor a
         ld de,HDR_LEN
         add hl,de
         ld de,POU_BODIES
-.pf:    ld a,b
-        or c
-        jr z,.pe
-        ld a,(de)
-        cp (hl)
-        jr nz,.pe
-        inc hl
-        inc de
-        dec bc
-        jr .pf
-.pe:    pop hl
+        call um_cmpu
+        pop hl
         or a
         sbc hl,bc
         ld (um_p),hl
@@ -312,17 +302,8 @@ um_fin: xor a
         add hl,de
         ex de,hl
         pop hl
-.sf:    ld a,b
-        or c
-        jr z,.se
-        ld a,(de)
-        cp (hl)
-        jr nz,.se
-        dec hl
-        dec de
-        dec bc
-        jr .sf
-.se:    pop hl
+        call um_cmpd
+        pop hl
         or a
         sbc hl,bc
         ex de,hl                ; DE = suffix
@@ -471,15 +452,29 @@ um_hdr: ld (um_wr),a
         ld hl,1                 ; (the terminator)
         ld (um_hsz),hl
         dec hl                  ; HL = offset
-.l:     ld de,HDR_LEN
+.l:     ex de,hl                ; the next differing byte
+        ld hl,HDR_LEN
         or a
         sbc hl,de
+        jp z,.end
+        jp c,.end
+        ld b,h
+        ld c,l
+        ld hl,(um_sbeg)
         add hl,de
-        jp nc,.end
-        call .cmp
-        jr nz,.run
-        inc hl
-        jr .l
+        push hl
+        ld hl,PROJ
+        add hl,de
+        ex de,hl
+        pop hl
+.eq:    ld a,(de)
+        inc de
+        cpi
+        jr nz,.df
+        jp pe,.eq
+        jp .end
+.df:    ld hl,-PROJ-1
+        add hl,de
 .run:   ld (um_rs),hl
         ld (um_rl),hl
 .r:     inc hl
@@ -571,6 +566,62 @@ um_hdr: ld (um_wr),a
         add hl,de
         cp (hl)
         pop hl
+        ret
+
+; um_cmpu / um_cmpd: HL, DE = two areas, BC = max. bytes -> BC = the bytes
+;      left after the equal ones, going up / down (8 bytes per loop)
+    MACRO UM_CMP step
+        push hl
+        push bc
+    DUP 3
+        srl b
+        rr c
+    EDUP
+        ld a,b
+        or c
+        jr z,.tail
+.blk:
+    DUP 8
+        ld a,(de)
+        cp (hl)
+        jr nz,.mis
+        step hl
+        step de
+    EDUP
+        dec bc
+        ld a,b
+        or c
+        jr nz,.blk
+.tail:  pop bc
+        push bc
+        ld a,c
+        and 7
+        jr z,.mis
+        ld b,a
+.t:     ld a,(de)
+        cp (hl)
+        jr nz,.mis
+        step hl
+        step de
+        djnz .t
+.mis:   pop bc
+        pop de                  ; DE = the start
+    ENDM
+um_cmpu:
+        UM_CMP inc
+        jr um_cmpd.l
+um_cmpd:
+        UM_CMP dec
+        ex de,hl
+.l:     or a
+        sbc hl,de               ; the equal bytes
+        ex de,hl
+        ld h,b
+        ld l,c
+        or a
+        sbc hl,de
+        ld b,h
+        ld c,l
         ret
 
 um_valid: db 0                  ; S holds a project

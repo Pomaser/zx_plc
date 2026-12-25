@@ -7,7 +7,7 @@ TB_LEN  EQU 65+20+9+FONT_N
         ALIGN 256
     ENDIF
 tables:
-; 32 x LDI: called at ldi32+2*n it copies 32-n bytes (scr_rowcp)
+; 32 x LDI (scr_rowcp, ldir_f)
 ldi32:
         DUP 32
         ldi
