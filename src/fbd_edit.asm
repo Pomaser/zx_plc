@@ -261,31 +261,25 @@ fb_editor:
 .setp:  ld (ld_pos),a
         call fb_snap
         jp .cur
-.pgup:  ld a,(ld_vn)
-        dec a
-        ld b,a
+.pgup:  call fb_pcmt            ; SS+UP: the comment above (the network's own
+        jr .mv                  ; one first), or row 0
+.pgdn:  ld a,(ld_row)           ; SS+DOWN: the next network = its comment row,
+        call fb_ncmt            ; or the row after the last
+        ld (ld_row),a
+        call fb_ncmt            ; its last row must be visible too, else its
+        ld b,a                  ; comment goes to the top of the screen
+        ld a,(ld_top)
+        ld c,a
+        ld a,(ld_vn)
+        add a,c
+        cp b
         ld a,(ld_row)
-        sub b
         jr nc,.mv
-        xor a
-        jr .mv
-.pgdn:  ld a,(ld_vn)
-        dec a
-        ld b,a
-        ld a,(ld_row)
-        add a,b
-        call fb_nrows           ; (not the wanted row: C = the area of the
-        dec a                   ; element at position 8 of the last row)
-        ld d,a
-        ld e,LD_CPOS-1
-        call ld_get
-        ld c,b
-        ld a,d
-        inc a
         cp c
-        jr c,.mv
-        ld a,c
-        jr .mv
+        jr z,.mv                ; (it is there already)
+        ld (ld_top),a
+        call fb_snap
+        jp .full
 .up:    ld a,(ld_row)
         or a
         jp z,.cur
@@ -2198,6 +2192,60 @@ fb_nrows:
         call ld_skip
         jr .l
 .e:     ld a,(fn_n)
+        ret
+
+; ---- fb_ncmt: A = row -> A = the next comment row below it, or the row
+;      after the last one
+fb_ncmt:
+        inc a
+        ld d,a
+        ld e,0
+        call ld_find
+.l:     call fb_atcmt
+        jr nc,.e
+        ret z
+        call ld_skip
+        jr .l
+.e:     call fb_nrows
+        cp LD_MAXROWS
+        ret c
+        ld a,LD_MAXROWS-1
+        ret
+
+; ---- fb_pcmt: A = the last comment row above ld_row, 0: none
+fb_pcmt:
+        ld de,0
+        call ld_find
+        ld bc,(ld_row-1)        ; B = ld_row, C = the result
+        ld c,0
+.l:     call fb_atcmt
+        jr nc,.e
+        jr nz,.n
+        cp b
+        jr nc,.e
+        ld c,a
+.n:     call ld_skip
+        jr .l
+.e:     ld a,c
+        ret
+
+; fb_atcmt: HL = record -> NC: past the last one; C: A = its row, Z = it is a
+;      comment (keeps BC, HL)
+fb_atcmt:
+        ld de,(lf_end)
+        or a
+        sbc hl,de
+        add hl,de
+        ret nc
+        inc hl
+        inc hl
+        ld a,(hl)
+        dec hl
+        dec hl
+        and FT_MASK
+        cp FT_CMT
+        ld a,(hl)
+        scf
         ret
 
 ; ---- fb_fix_top: keeps ld_row visible; NZ = ld_top changed

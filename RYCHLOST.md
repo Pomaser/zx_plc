@@ -2,7 +2,7 @@
 
 Měření menu a editorů před optimalizací a po ní. Výchozí stav je commit `62ecc68`.
 
-**Výsledek:** měří se 77 operací. 72 z nich je aspoň o 30 % rychlejších, zbylých 5 se vejde do 1 snímku. Žádná se nezpomalila.
+**Výsledek:** měří se 75 operací. 70 z nich je aspoň o 30 % rychlejších, zbylých 5 se vejde do 1 snímku. Žádná se nezpomalila.
 
 ## Jak se měří
 
@@ -31,7 +31,7 @@ Od původně nejpomalejší operace.
 | ST: page down (redraw) | 2 275 990 | 32.57 | 1 292 074 | 18.49 | 43 % |
 | ST: page up (redraw) | 2 240 382 | 32.06 | 1 266 119 | 18.12 | 43 % |
 | Global vars: open | 2 046 635 | 29.28 | 1 174 993 | 16.81 | 43 % |
-| FBD: scroll by one row | 2 029 036 | 29.03 | 825 283 | 11.81 | 59 % |
+| FBD: scroll by one row | 2 029 036 | 29.03 | 825 286 | 11.81 | 59 % |
 | ST: SS+ENTER, new line | 1 780 860 | 25.48 | 1 061 001 | 15.18 | 40 % |
 | Global vars: filter (redraw) | 1 696 506 | 24.27 | 1 056 746 | 15.12 | 38 % |
 | Global vars: page up (redraw) | 1 566 372 | 22.41 | 935 313 | 13.38 | 40 % |
@@ -42,20 +42,18 @@ Od původně nejpomalejší operace.
 | ST: name completion | 1 396 011 | 19.97 | 612 907 | 8.77 | 56 % |
 | LD: page up (redraw) | 1 340 374 | 19.18 | 847 142 | 12.12 | 37 % |
 | LD: scroll back by one row | 1 317 216 | 18.85 | 837 041 | 11.98 | 36 % |
-| FBD: scroll back by one row | 1 280 856 | 18.33 | 730 331 | 10.45 | 43 % |
+| FBD: scroll back by one row | 1 280 856 | 18.33 | 730 334 | 10.45 | 43 % |
 | Popup: open (Help > Controls) | 1 263 571 | 18.08 | 621 080 | 8.89 | 51 % |
 | LD: page down (redraw) | 1 254 595 | 17.95 | 774 909 | 11.09 | 38 % |
 | IL: open the editor | 1 252 576 | 17.92 | 742 657 | 10.63 | 41 % |
 | FBD: open the editor | 1 206 176 | 17.26 | 664 818 | 9.51 | 45 % |
-| FBD: page up (redraw) | 1 180 696 | 16.89 | 668 521 | 9.57 | 43 % |
 | IL: page up (redraw) | 1 170 026 | 16.74 | 731 861 | 10.47 | 37 % |
 | IL: ENTER, new line | 1 012 590 | 14.49 | 684 141 | 9.79 | 32 % |
 | IL: page down (redraw) | 955 801 | 13.68 | 621 804 | 8.90 | 35 % |
 | Command palette: open | 859 264 | 12.29 | 383 502 | 5.49 | 55 % |
 | POU list: open | 757 938 | 10.85 | 390 506 | 5.59 | 48 % |
-| FBD: element picker | 750 390 | 10.74 | 389 746 | 5.58 | 48 % |
+| FBD: element picker | 750 390 | 10.74 | 483 924 | 6.92 | 36 % |
 | LD: element picker | 670 470 | 9.59 | 335 843 | 4.81 | 50 % |
-| FBD: page down | 592 196 | 8.47 | 53 111 | 0.76 | 91 % |
 | ST: cursor up | 582 403 | 8.33 | 316 320 | 4.53 | 46 % |
 | ST: cursor down | 557 191 | 7.97 | 294 284 | 4.21 | 47 % |
 | Command palette: a letter | 538 185 | 7.70 | 291 960 | 4.18 | 46 % |
@@ -74,7 +72,7 @@ Od původně nejpomalejší operace.
 | Menu: open (POU list, File) | 244 033 | 3.49 | 142 365 | 2.04 | 42 % |
 | ST: DELETE | 227 965 | 3.26 | 98 052 | 1.40 | 57 % |
 | LD: picker close | 225 492 | 3.23 | 95 506 | 1.37 | 58 % |
-| FBD: picker close | 216 718 | 3.10 | 95 791 | 1.37 | 56 % |
+| FBD: picker close | 216 718 | 3.10 | 119 301 | 1.71 | 45 % |
 | Global vars: cursor down | 175 087 | 2.51 | 108 394 | 1.55 | 38 % |
 | IL: cursor down | 175 045 | 2.50 | 109 500 | 1.57 | 37 % |
 | Global vars: cursor up | 174 986 | 2.50 | 108 353 | 1.55 | 38 % |
@@ -105,6 +103,16 @@ Od původně nejpomalejší operace.
 | IL: cursor right | 10 057 | 0.14 | 9 260 | 0.13 | 8 % (do 1 snímku) |
 | IL: cursor left | 9 728 | 0.14 | 8 866 | 0.13 | 9 % (do 1 snímku) |
 
+### Klávesy se změněnou funkcí
+
+SS+DOWN a SS+UP ve FBD teď skáčou na další / předchozí síť. Dřív SS+DOWN kvůli chybě skákal většinou na začátek
+a SS+UP listoval o obrazovku. Čísla proto neporovnávají stejnou práci a do výsledku nahoře se nepočítají.
+
+| Operace | před (T) | snímků | po (T) | snímků |
+|---|--:|--:|--:|--:|
+| FBD: SS+DOWN | 592 196 | 8.47 | 538 376 | 7.70 |
+| FBD: SS+UP | 1 180 696 | 16.89 | 118 221 | 1.69 |
+
 ## Co operace brzdilo
 
 Podíl na čase původní verze z `--profile` (vlastní čas nejvytíženějších rutin). Pořadí je stejné jako výš.
@@ -131,7 +139,6 @@ Podíl na čase původní verze z `--profile` (vlastní čas nejvytíženější
 | LD: page down (redraw) | 17.95 | záznamy LD / FBD (`ld_find`, `ld_rlen`) 28 %, znaky textu 19 %, hledání symbolů 9 % |
 | IL: open the editor | 17.92 | znaky textu 53 %, mazání obrazovky (`scr_cls`) 13 %, mazání řádků (`pt_clear_row`) 6 % |
 | FBD: open the editor | 17.26 | znaky textu 30 %, plochy a čáry (`px_span`) 17 %, mazání obrazovky (`scr_cls`) 13 % |
-| FBD: page up (redraw) | 16.89 | znaky textu 31 %, plochy a čáry (`px_span`) 21 %, mazání řádků (`pt_clear_row`) 7 % |
 | IL: page up (redraw) | 16.74 | znaky textu 51 %, hledání symbolů 13 %, mazání řádků (`pt_clear_row`) 7 % |
 | IL: ENTER, new line | 14.49 | znaky textu 48 %, undo 8 %, mazání řádků (`pt_clear_row`) 7 % |
 | IL: page down (redraw) | 13.68 | znaky textu 53 %, mazání řádků (`pt_clear_row`) 8 %, procházení POU a řádků 6 % |
@@ -139,7 +146,6 @@ Podíl na čase původní verze z `--profile` (vlastní čas nejvytíženější
 | POU list: open | 10.85 | znaky textu 46 %, mazání obrazovky (`scr_cls`) 21 %, plochy a čáry (`px_span`) 6 % |
 | FBD: element picker | 10.74 | uložení / obnova okna 38 %, znaky textu 31 %, adresy obrazovky a atributy 10 % |
 | LD: element picker | 9.59 | uložení / obnova okna 32 %, znaky textu 26 %, adresy obrazovky a atributy 9 % |
-| FBD: page down | 8.47 | záznamy LD / FBD (`ld_find`, `ld_rlen`) 89 % |
 | ST: cursor up | 8.33 | hledání symbolů 20 %, klíčová slova ST (`lx_kwfind`) 16 %, znaky textu 11 % |
 | ST: cursor down | 7.97 | hledání symbolů 21 %, klíčová slova ST (`lx_kwfind`) 16 %, znaky textu 11 % |
 | Command palette: a letter | 7.70 | plochy a čáry (`px_span`) 38 %, znaky textu 30 %, seznam našeptávače 16 % |
@@ -223,7 +229,8 @@ Všechny skončí do 1 snímku, takže rychlejší reakci už není vidět. Velk
 Soubor `TESTY.md` v repozitáři ani v jeho historii není. Použily se tyto kontroly:
 
 - `make`, `make tap`, `make test` a `make uitest`.
-- Obrazovka po každé z měřených operací je bajt po bajtu stejná jako v původní verzi.
+- Obrazovka po každé z měřených operací byla po optimalizaci bajt po bajtu stejná jako v původní verzi. Pozdější
+  opravy (skok na síť ve FBD, kurzor v Global vars) chování záměrně mění.
 - Náhodné klávesy (`--fuzz`): po každé klávese se porovná obrazovka i projekt s původní verzí.
 - Scénáře obrázků z manuálu; lišily se jen věci závislé na čase (běžící simulace, hvězdy v okně About, blikání kurzoru).
 - Uložení na pásku a na SD kartu dává stejná data jako původní verze, načtení z SD karty a myš také fungují.

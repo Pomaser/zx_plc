@@ -370,7 +370,7 @@ scr_sym:
         or a
         jr z,.st2
         call sy_load            ; the row content changed
-        jp .full
+        jr .mfull
 .st2:
         call sy_draw_cur
         jp .loop
@@ -444,8 +444,10 @@ scr_sym:
         call sy_load
         ld a,(sy_dirty)
         or a
-        call nz,sy_redraw_all
-        call sy_draw_cur
+        jr z,.mn1
+        call il_fix_top         ; (the row may have moved)
+        call sy_redraw_all
+.mn1:   call sy_draw_cur
         call menu_key
         push af
         call sy_hint            ; (the menu ended the way back)
@@ -1032,7 +1034,9 @@ sy_commit:
         call sym_range          ; (changes DE)
         pop de
         ld bc,0
-.pos:   call sy_skip
+.pos:   push de                 ; (sy_skip changes DE)
+        call sy_skip
+        pop de
         or a
         sbc hl,de
         add hl,de

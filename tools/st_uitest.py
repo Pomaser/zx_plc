@@ -628,7 +628,61 @@ def t_godef(ui):
     check("godef: palette used -> BREAK opens the menu", scr() == 1 and ui.st_cur() == 1, ui.st_cur())
 
 
-TESTS = {"long": t_long, "edit": t_edit, "clip": t_clip, "autodecl": t_autodecl,
+def t_gvcursor(ui):
+    """Global vars: after a changed row the cursor goes on from that row (it was
+    lost at the end of the list) and stays visible"""
+    w = lambda n: int.from_bytes(ui.z.bank_bytes(0, ui.sym(n), 2), "little")
+    page = lambda: "k:SS+CS+7 w40 " * 4
+    top = lambda: "k:CS+SPACE w5 k:E w10 k:G w60 " + page()
+    ui.play(top() + "k:CS+6 w30 " * 2 + "t:x w4 k:CS+6 w60 shot:gvc_down ")
+    check("gvcursor: changed row, DOWN -> the next row", (w("il_cur"), w("il_top")) == (3, 0),
+          (w("il_cur"), w("il_top")))
+    ui.play("t:x w4 k:CS+7 w60 ")
+    check("gvcursor: changed row, UP -> the row above", w("il_cur") == 2, w("il_cur"))
+    ui.play("t:x w4 k:CS+SPACE w60 k:CS+SPACE w40 shot:gvc_menu ")
+    check("gvcursor: changed row, menu -> the same row", w("il_cur") == 2, w("il_cur"))
+    ui.play("k:SS+CS+6 w40 " * 5)
+    n = w("il_cur")
+    ui.play("k:CS+7 w30 t:x w4 k:CS+6 w60 k:CS+7 w30 shot:gvc_last ")
+    check("gvcursor: the last variable stays visible", w("il_cur") == n - 1 and
+          0 <= w("il_cur") - w("il_top") < 22, (n, w("il_cur"), w("il_top")))
+
+
+def t_fbdnet(ui):
+    """FBD: SS+DOWN jumps to the next network (its comment row, at the end the row
+    after the last), the whole network visible; SS+UP to the comment above"""
+    row = lambda: ui.mem(ui.sym("ld_row"))[0]
+    top = lambda: ui.mem(ui.sym("ld_top"))[0]
+    ui.play("k:CS+6 w4 " * 3 + "k:ENTER w80 " + "k:CS+7 w20 " * 12)
+    ui.play("k:SS+A w30 " + "k:CS+6 w8 " * 9 + "k:SS+D w60 k:CS+6 w20 k:SS+F w80 ")   # the networks twice
+    b, i, cmt = ui.body(ui.slot_of("DEMO_FBD")), 1, []
+    size = lambda t, r: 4 + r[3] if t == 14 else {6: 7, 7: 7, 12: 7, 16: 7, 17: 7, 18: 10, 19: 12}.get(t, 5)
+    while i < len(b):
+        t = b[i + 2] & 0x1F
+        if t == 14:
+            cmt.append(b[i])
+        i += size(t, b[i:])
+    ui.play("k:CS+7 w20 " * 25)
+    got, vis = [], True
+    for n in range(len(cmt) + 1):
+        ui.play("k:SS+CS+6 w70 shot:fn_%d " % n)
+        got.append(row())
+        nxt = ([c for c in cmt if c > row()] or [row()])[0]
+        vis = vis and top() <= row() and nxt - top() <= 11
+    ui.play("k:SS+CS+6 w60 ")
+    check("fbdnet: SS+DOWN: the comments, then the end", len(cmt) >= 4 and got[:len(cmt) - 1] == cmt[1:]
+          and got[-1] == got[-2] == row() > cmt[-1], (cmt, got, row()))
+    check("fbdnet: the whole network is visible", vis, (row(), top()))
+    back = []
+    for n in range(len(cmt)):
+        ui.play("k:SS+CS+7 w60 ")
+        back.append(row())
+    check("fbdnet: SS+UP: the comments back", back == cmt[::-1], (cmt, back))
+    ui.play("k:CS+6 w30 k:CS+6 w30 k:SS+CS+7 w60 ")
+    check("fbdnet: SS+UP inside a network -> its comment", row() == cmt[0], row())
+
+
+TESTS = {"gvcursor": t_gvcursor, "fbdnet": t_fbdnet, "long": t_long, "edit": t_edit, "clip": t_clip, "autodecl": t_autodecl,
          "manual": t_manual, "compl": t_compl, "autorun": t_autorun,
          "errors": t_errors, "semicolon": t_semicolon, "varpaste": t_varpaste, "toolong": t_toolong,
          "view": t_view, "palette": t_palette, "palmouse": t_palmouse, "globals": t_globals,

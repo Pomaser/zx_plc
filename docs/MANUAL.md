@@ -72,7 +72,7 @@ The cursor keys are CAPS SHIFT + 5 / 6 / 7 / 8, DELETE is CAPS SHIFT + 0. Combin
 | Arrows | move; in a menu: other title / item |
 | SS + LEFT / RIGHT | one word back / forward in a text (IL, ST, comments, symbols, input fields; Ctrl + arrows in the browser); in the LD / FBD grid: first position / output column |
 | SS + DELETE (CS + SS + 0) | delete the character right of the cursor (Delete in the browser) |
-| SS + UP / DOWN | one screen up / down (POU list: first / last POU) |
+| SS + UP / DOWN | one screen up / down (FBD: previous / next network; POU list: first / last POU) |
 | SS + ENTER | IL: new line below; LD / FBD: start of the next row |
 | ENTER | confirm, open, edit |
 | DELETE | delete |
@@ -423,6 +423,8 @@ ENTER opens the picker. On a block input, outputs are not offered:
 * **Chaining:** a compare or compute block placed right behind the result of a compute block takes that
   result as its A (`MW3--ADD--MW3--GE`); A is then not asked.
 * **The cursor** stands only on block inputs, blocks and outputs. It skips the cells inside a block.
+  SS+DOWN jumps to the next network (its `//` comment row; below the last one to the free row under the
+  diagram), SS+UP to the comment above.
 * **Outputs and wires** need a signal from the left. Inputs placed left of a block input are wired to
   it automatically.
 * **Networks:** FBD has no vertical links, so rows belong together only through blocks: a network is the
