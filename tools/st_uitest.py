@@ -715,6 +715,27 @@ def t_ldnet(ui):
     check("ldnet: SS+UP inside a network -> its comment", row() == stops[0], row())
 
 
+def t_simscroll(ui):
+    """LD / FBD in the simulation: after scrolling by a row the colours are those
+    of a full redraw (the FBD ones stayed on the old rows and blinked)"""
+    for name, line, keys in (("LD", 2, "k:4 w9 "), ("FBD", 3, "k:B w9 k:0 w9 k:1 w9 ")):
+        ui.play(("" if name == "LD" else MENU + "k:H w8 k:P w10 k:M w60 " + U * 8)
+                + D * line + "k:ENTER w80 " + run() + "w40 " + keys + "w30 ")
+        bad, green = [], 0
+        for n, k in enumerate([D] * 6 + [U] * 6):
+            ui.play(k + "w40 ")
+            seen = set()
+            for _ in range(12):
+                ui.z.run(1)
+                seen.add(ui.mem(0x5800 + 32, 32 * 18))
+            ui.play("k:W w60 k:M w60 ")
+            full = ui.mem(0x5800 + 32, 32 * 18)
+            green += full.count(0x60)
+            if seen != {full}:
+                bad.append(n)
+        check("simscroll: %s: colours after a scroll = full redraw" % name, not bad and green > 20, (bad, green))
+
+
 def t_limits(ui):
     """a diagram comment longer than the input limit (the demo has one of 38
     characters) takes no more text (it ran over nav_arm behind ld_cbuf); LD with
@@ -774,7 +795,7 @@ def t_cycle(ui):
           not ui.sim_running() and st() == 0 and ui.mw(4) == 1, (ui.sim_running(), st(), ui.status_left()))
 
 
-TESTS = {"limits": t_limits, "cycle": t_cycle, "gvcursor": t_gvcursor, "fbdnet": t_fbdnet, "ldnet": t_ldnet, "long": t_long, "edit": t_edit, "clip": t_clip, "autodecl": t_autodecl,
+TESTS = {"limits": t_limits, "cycle": t_cycle, "gvcursor": t_gvcursor, "fbdnet": t_fbdnet, "ldnet": t_ldnet, "simscroll": t_simscroll, "long": t_long, "edit": t_edit, "clip": t_clip, "autodecl": t_autodecl,
          "manual": t_manual, "compl": t_compl, "autorun": t_autorun,
          "errors": t_errors, "semicolon": t_semicolon, "varpaste": t_varpaste, "toolong": t_toolong,
          "view": t_view, "palette": t_palette, "palmouse": t_palmouse, "globals": t_globals,

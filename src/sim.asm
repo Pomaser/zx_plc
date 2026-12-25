@@ -763,6 +763,7 @@ sim_scroll:
         xor a
         BCALL scr_vscr
         inc a
+        BCALL fb_sp_scr         ; (FBD: the colour columns move too; keeps AF)
         ld a,(sm_top)
         ld bc,0x0101
         jr nz,.d                ; (content down: the first row)

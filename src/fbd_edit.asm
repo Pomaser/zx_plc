@@ -3638,6 +3638,19 @@ fs_ent: ld a,b
         add hl,de
         ret
 
+; ---- fb_sp_scr: the simulation screen was shifted by one diagram row (2 screen
+;      rows, 1-18): the fs_span entries too; Z = content up (keeps AF)
+fb_sp_scr:
+        push af
+        ld hl,fs_span+3*20
+        ld de,fs_span+1*20
+        jr z,.m
+        ex de,hl
+.m:     ld bc,16*20
+        call memmove
+        pop af
+        ret
+
 ; ---- fb_info: status bar: block / operand, symbol name and comment
 fb_info:
         call fb_pt_cell         ; PT input: info of its timer
