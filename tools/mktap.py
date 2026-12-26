@@ -54,15 +54,12 @@ LED_ATTR = 0x5800 + 10 * 32 + 17        # green LEDs: row 10, columns 17-22 and 
 MESSAGE = [(22, 2, "Press any key to start"),   # (row, x px, text) in the app font,
            (23, 2, "ZX PLC Editor")]           # in the free area left of the wires
 
-# The DIN rail in the border, one picture line per item: (colour, slot). The PLC
-# in the picture covers lines 64-159, the rail (35 of its 90 mm) the middle. Black
-# and white like the PLC: the edges, a line at each bend, the web with its slots. A
-# slot is a black hole next to the PLC, so many pixels of it are seen on both sides
-# (a multiple of 8, the ULA's border step; the rest is behind the PLC).
+# The DIN rail in the border, the colour of each picture line. The PLC in the
+# picture covers lines 64-159, the rail (35 of its 90 mm) the middle. Black and
+# white like the PLC: the edges and a line at each bend. (No slots: they need
+# colour changes inside a line, which come out 8 pixels apart in different emulators.)
 RAIL_TOP = 94
-RAIL = ([(c, 0) for c in (0, 7, 7, 7, 7, 7, 0)]                     # upper flange, bend
-        + [(7, n) for n in [0] * 8 + [8, 16, 16, 16, 16, 8] + [0] * 8]
-        + [(c, 0) for c in (0, 7, 7, 7, 7, 7, 0)])                  # bend, lower flange
+RAIL = [0, 7, 7, 7, 7, 7, 0] + [7] * 22 + [0, 7, 7, 7, 7, 7, 0]
 PAPER_T = 14361                         # 128K: the first paper pixel after the interrupt
 LINE_T = 228
 
@@ -196,30 +193,18 @@ def wait_code(t):
 
 def rail_code():
     """the DIN rail: waits for the interrupt, then writes the border colours of
-    RAIL at fixed times. All the writes are outside the paper area, where the
-    ULA delays them: the line colour in the horizontal blanking, a slot from the
-    left border (black) to the right one (the line colour again). The ULA changes
-    the border only every 4 T (8 pixels): 2 T earlier is the middle of that step."""
+    RAIL at fixed times, in the middle of the horizontal blanking (some 20 T of
+    tolerance on both sides)"""
     reg = {0: "d", 7: "e"}
-    ev, last = [], 7
-    for i, (col, slot) in enumerate(RAIL + [(7, 0)]):
-        t = PAPER_T + (RAIL_TOP + i) * LINE_T
-        if col != last:
-            ev.append((t - 48, col))
-            last = col
-        if slot:
-            ev += [(t - slot // 2 - 2, 0), (t + 128 + slot // 2 - 2, col)]
     out = ["ei", "halt", "ld de,7", "ld c,0xFE", "xor a"]
     now = 19 + 10 + 10 + 7 + 4                      # IM2, its RET, the above; HALT adds 0-3
-    # a read of the ULA port two lines above the rail removes that jitter: the ULA
-    # delays it (6 5 4 3 2 1 0 0 T, repeated every 8 T) to a fixed phase
-    t = PAPER_T + (RAIL_TOP - 2) * LINE_T + 64
-    out += wait_code(t + 1 - 8 - now) + ["in a,(0xFE)"]         # read at phase 1-4 -> 6
-    now = t + 6 + 3
-    for t, col in ev:
-        t -= 9                                      # OUT (C),r writes 9 T after its start
-        out += wait_code(t - now) + ["out (c),%s" % reg[col]]
-        now = t + 12
+    last = 7
+    for i, col in enumerate(RAIL + [7]):
+        if col != last:
+            t = PAPER_T + (RAIL_TOP + i) * LINE_T - 50 - 9      # (OUT writes 9 T after its start)
+            out += wait_code(t - now) + ["out (c),%s" % reg[col]]
+            now = t + 12
+            last = col
     return "\n".join("        " + x for x in out + ["ret"])
 
 

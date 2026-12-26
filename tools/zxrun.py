@@ -145,8 +145,7 @@ class Spectrum:
         if port & 1:
             return 0xFF
         if self.is128 and self.tape_i >= len(self.tape or ()):
-            # the ULA delays a read of its port while it draws the paper (the DIN
-            # rail of the tape loader synchronises with that)
+            # the ULA delays a read of its port while it draws the paper
             t = 69888 - self.m.ticks_to_stop - 2 - 14361
             if 0 <= t < 192 * 228 and t % 228 < 128:
                 self.m.ticks_to_stop -= (6, 5, 4, 3, 2, 1, 0, 0)[t % 228 % 8]
