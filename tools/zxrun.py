@@ -66,6 +66,7 @@ class Spectrum:
             self.m.set_memory_block(0, open(rom, "rb").read())
         self.load_sna(data)
         self.frames = 0
+        self.irq_t = 0                  # T states of the last interrupt acknowledge
 
     def load_sna(self, d):
         m = self.m
@@ -143,6 +144,12 @@ class Spectrum:
                 return self.my
         if port & 1:
             return 0xFF
+        if self.is128 and self.tape_i >= len(self.tape or ()):
+            # the ULA delays a read of its port while it draws the paper (the DIN
+            # rail of the tape loader synchronises with that)
+            t = 69888 - self.m.ticks_to_stop - 2 - 14361
+            if 0 <= t < 192 * 228 and t % 228 < 128:
+                self.m.ticks_to_stop -= (6, 5, 4, 3, 2, 1, 0, 0)[t % 228 % 8]
         hi = port >> 8
         v = 0x1F
         for (r, b) in self.pressed:
@@ -180,7 +187,8 @@ class Spectrum:
 
     def frame(self):
         m = self.m
-        m.ticks_to_stop = 69888
+        m.ticks_to_stop = 69888 - self.irq_t
+        self.irq_t = 0
         while True:
             ev = m.run()
             if ev & m._TICKS_LIMIT_HIT:
@@ -204,6 +212,7 @@ class Spectrum:
             m.memory[m.sp] = m.pc & 0xFF
             m.memory[(m.sp + 1) & 0xFFFF] = m.pc >> 8
             im = self.m._Z80State__int_mode[0]
+            self.irq_t = 19 if im == 2 else 13
             if im == 2:
                 v = (m.i << 8) | 0xFF
                 m.pc = m.memory[v] | (m.memory[(v + 1) & 0xFFFF] << 8)

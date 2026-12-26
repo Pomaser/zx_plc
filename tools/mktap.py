@@ -21,13 +21,15 @@ The tape holds:
      tone, which is long enough for that.
 With a loading screen the fixed block also carries the effect code right after
 the program (that memory is zero in the snapshot); the loader calls it, then
-clears it again. The effect fills the pixels of "STOP" in the picture (row 12,
-columns 2-4, plus the empty blue cells 1 and 5) with noise for 2 s, with AY
-noise on channel A, then copies the pixels of the hidden "RUN" label (white on
-white, character row 0, columns 29-31) there and clears cells 1 and 5 again
-(the attributes stay), so the PLC in the picture switches to RUN, and writes
-MESSAGE bottom left in the app font (tools/font6.txt). While it
-waits for a key, the BRIGHT bit of the green LED cells (row 10, columns 17-22
+clears it again. All the time the border left and right of the picture shows a
+35 mm DIN rail the PLC is mounted on (RAIL, rail_code: border writes timed for
+the 128K, 228 T per line, drawn again in every frame). The effect
+fills the pixels of "STOP" in the picture (row 12, columns 2-4, plus the empty
+blue cells 1 and 5) with noise for 2 s, with AY noise on channel A, then copies
+the pixels of the hidden "RUN" label (white on white, character row 0, columns
+29-31) there and clears cells 1 and 5 again (the attributes stay), so the PLC in
+the picture switches to RUN, and writes MESSAGE bottom left in the app font
+(tools/font6.txt). While it waits for a key, the BRIGHT bit of the green LED cells (row 10, columns 17-22
 and 25-30) toggles at random times (100-720 ms, each cell on its own). When
 the key is pressed and released again, the loader jumps to START.
 A failed block (or BREAK) turns the border red.
@@ -51,6 +53,18 @@ NOISE_FRAMES = 100                      # 2 s of noise before RUN appears
 LED_ATTR = 0x5800 + 10 * 32 + 17        # green LEDs: row 10, columns 17-22 and 25-30
 MESSAGE = [(22, 2, "Press any key to start"),   # (row, x px, text) in the app font,
            (23, 2, "ZX PLC Editor")]           # in the free area left of the wires
+
+# The DIN rail in the border, one picture line per item: (colour, slot). The PLC
+# in the picture covers lines 64-159, the rail (35 of its 90 mm) the middle. Black
+# and white like the PLC: the edges, a line at each bend, the web with its slots. A
+# slot is a black hole next to the PLC, so many pixels of it are seen on both sides
+# (a multiple of 8, the ULA's border step; the rest is behind the PLC).
+RAIL_TOP = 94
+RAIL = ([(c, 0) for c in (0, 7, 7, 7, 7, 7, 0)]                     # upper flange, bend
+        + [(7, n) for n in [0] * 8 + [8, 16, 16, 16, 16, 8] + [0] * 8]
+        + [(c, 0) for c in (0, 7, 7, 7, 7, 7, 0)])                  # bend, lower flange
+PAPER_T = 14361                         # 128K: the first paper pixel after the interrupt
+LINE_T = 228
 
 
 def read_sna(path):
@@ -163,6 +177,50 @@ def message_data():
                 str(int("".join(map(str, line[c * 8:c * 8 + 8])), 2)) for c in range(cells)))
     out.append("        dw 0")
     return "\n".join(out)
+
+
+def wait_code(t):
+    """instructions that take exactly t T states (B lost, needs Z set)"""
+    out = []
+    if t >= 60:
+        n = min(255, (t - 14) // 13)
+        out += ["ld b,%d" % n, "djnz $"]            # 7 + 13n - 5
+        t -= 13 * n + 2
+        if t >= 60:
+            return out + wait_code(t)
+    for fives in range(4):
+        if t >= 5 * fives and (t - 5 * fives) % 4 == 0:
+            return out + ["ret nz"] * fives + ["nop"] * ((t - 5 * fives) // 4)
+    sys.exit("no code for a delay of %d T" % t)
+
+
+def rail_code():
+    """the DIN rail: waits for the interrupt, then writes the border colours of
+    RAIL at fixed times. All the writes are outside the paper area, where the
+    ULA delays them: the line colour in the horizontal blanking, a slot from the
+    left border (black) to the right one (the line colour again). The ULA changes
+    the border only every 4 T (8 pixels): 2 T earlier is the middle of that step."""
+    reg = {0: "d", 7: "e"}
+    ev, last = [], 7
+    for i, (col, slot) in enumerate(RAIL + [(7, 0)]):
+        t = PAPER_T + (RAIL_TOP + i) * LINE_T
+        if col != last:
+            ev.append((t - 48, col))
+            last = col
+        if slot:
+            ev += [(t - slot // 2 - 2, 0), (t + 128 + slot // 2 - 2, col)]
+    out = ["ei", "halt", "ld de,7", "ld c,0xFE", "xor a"]
+    now = 19 + 10 + 10 + 7 + 4                      # IM2, its RET, the above; HALT adds 0-3
+    # a read of the ULA port two lines above the rail removes that jitter: the ULA
+    # delays it (6 5 4 3 2 1 0 0 T, repeated every 8 T) to a fixed phase
+    t = PAPER_T + (RAIL_TOP - 2) * LINE_T + 64
+    out += wait_code(t + 1 - 8 - now) + ["in a,(0xFE)"]         # read at phase 1-4 -> 6
+    now = t + 6 + 3
+    for t, col in ev:
+        t -= 9                                      # OUT (C),r writes 9 T after its start
+        out += wait_code(t - now) + ["out (c),%s" % reg[col]]
+        now = t + 12
+    return "\n".join("        " + x for x in out + ["ret"])
 
 
 def mc_loader(table, fixed_len, fixed_plen, screen_plen, start, isr, start_bank, screen):
@@ -278,14 +336,18 @@ end:
         ORG {fixed}+{flen}
 effect:
         IF {screen}
+        ld a,0xC9               ; IM2 with an empty handler (RET in the stub of the
+        ld (0xFDFD),a           ; paged bank): the same delay in every frame
+        ld a,0xFE
+        ld i,a
+        im 2
         ld de,0x08 * 256 + 15   ; AY: noise on channel A, full volume
         call ay
         ld de,0x07 * 256 + 0xF7
         call ay
         ld b,{nframes}          ; noise in the pixels of the STOP cells
-noise:  ei                      ; (the ROM interrupt counts the frames)
-        halt
-        push bc
+noise:  push bc
+        call rail
         ld a,r                  ; a new noise period every frame
         and 0x1F
         ld e,a
@@ -309,7 +371,6 @@ ncell:  res 7,h                 ; random bytes: ROM contents xor R
         jr nz,nline
         pop bc
         djnz noise
-        di
         ld de,0x08 * 256 + 0    ; AY silent
         call ay
         ld de,0x07 * 256 + 0xFF
@@ -355,13 +416,13 @@ mpix:   push de
         dec a
         jr nz,mpix
         jr mline
-release:xor a                   ; wait until no key is held
+release:call rail               ; wait until no key is held
+        xor a
         in a,(0xFE)
         cpl
         and 0x1F
         jr nz,release
-blink:  ei                      ; the LEDs blink until a key is pressed
-        halt
+blink:  call rail               ; the LEDs blink until a key is pressed
         ld hl,cnt               ; one frame countdown per LED cell
         ld de,{led}
         ld b,12
@@ -398,14 +459,20 @@ lgap:   djnz led
         cpl
         and 0x1F
         jr z,blink
-up:     ei                      ; the key released first, so that the
-        halt                    ; program does not see it (ENTER would open
-        xor a                   ; a POU)
+up:     call rail               ; the key released first, so that the
+        xor a                   ; program does not see it (ENTER would open
         in a,(0xFE)
         cpl
         and 0x1F
-        jr nz,up
+        jr nz,up                ; a POU)
+        im 1
+        ld a,0xC3               ; the JP of the IM2 stub again
+        ld (0xFDFD),a
         ret
+; the DIN rail in the border (rail_code); DI at the end, all registers lost
+rail:
+{rail}
+        ASSERT rail >= 0x8000   ; not in contended memory
 cnt:    db 3, 17, 9, 25, 6, 13, 21, 4, 11, 28, 7, 15
 message:
 {message}
@@ -418,7 +485,7 @@ ay:     ld bc,0xFFFD            ; AY register D = E
         ENDIF
 effect_end:
 """.format(org=LOADER_ORG, run=LOADER_RUN, screen=1 if screen else 0,
-           rsrc=RUN_SRC, rdst=RUN_DST, rw=RUN_W, nframes=NOISE_FRAMES, led=LED_ATTR, message=message_data(), fplen=fixed_plen, splen=screen_plen, bufend=BUF_END,
+           rsrc=RUN_SRC, rdst=RUN_DST, rw=RUN_W, nframes=NOISE_FRAMES, led=LED_ATTR, message=message_data(), rail=rail_code(), fplen=fixed_plen, splen=screen_plen, bufend=BUF_END,
            dzx0=os.path.join(HERE, "zx0", "dzx0_standard.asm"), fixed=FIXED, isr=isr, sbank=start_bank, flen=fixed_len,
            start=start, table="\n".join("        db %d\n        dw %d" % t for t in table),
            out="{out}", eout="{eout}")

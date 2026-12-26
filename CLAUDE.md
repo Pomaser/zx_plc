@@ -42,6 +42,9 @@ editor and key for users.
   for the SEIE editor), every used bank and the fixed part from the snapshot, all packed with ZX0
   (`tools/zx0`, vendored C packer built by make, plus `dzx0_standard.asm`), rebuilds the IM2 stubs, runs the
   picture effect, then jumps to START). The loader must stay below 0x5DE0; mktap.py checks it.
+  The effect also draws a DIN rail in the border beside the PLC (`RAIL` / `rail_code`): unrolled code
+  timed for 228 T lines, synchronised by a contended `IN A,(0xFE)`. The ULA changes the border in 4 T
+  (8 px) steps, so slot widths are multiples of 8; zxrun / mkvideo model both.
 - `tools/mkvideo.py`: a demo video (`.scratch/zxplc_demo.mp4`, ffmpeg, ~2:20) of a small project typed in
   from scratch, then symbols, the simulation in IL / LD / FBD, watch and force, the trend page (drawn
   live with `x:1`) and Help > About at the end. `x:N` fast-forwards (every N-th frame), `hold:N` shows

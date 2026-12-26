@@ -176,7 +176,9 @@ class Recorder(Spectrum):
 
     def out(self, port, val):
         if not port & 1:
-            self.blog.append((69888 - self.m.ticks_to_stop, val & 7))
+            # the ULA changes the border every 4 T (measured in JSSpeccy)
+            t = 69888 - self.m.ticks_to_stop - 2 - 14361
+            self.blog.append((14361 + t // 4 * 4 + 4, val & 7))
         super().out(port, val)
 
     def frame(self):
